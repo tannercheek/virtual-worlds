@@ -1,8 +1,6 @@
 # Virtual Worlds
 
-A home for my renderable worlds: virtual sets for music videos and loops. The homepage is an overworld map. Every world is an island; pick one and go in to set up shots and render clips.
-
-No build step and no dependencies. It's plain HTML, CSS and JS, so it runs on GitHub Pages or straight from your disk.
+A home for my renderable worlds. Set up shots and render clips.
 
 ```
 virtual-worlds/
