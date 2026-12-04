@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Virtual Worlds</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%23070a0f'/%3E%3Cpath d='M2 2h4v1h1v3H5v1H2V6H1V3h1z' fill='%2327301f'/%3E%3Crect x='3' y='3' width='2' height='2' fill='%23e0954a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Silkscreen&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/portal.css">
+<!-- The list of worlds lives in worlds.js. That's the only file you edit to add one. -->
+<script src="worlds.js"></script>
+<script src="assets/portal.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <main class="map" id="map" aria-label="World map">
+    <canvas id="mapCanvas" aria-hidden="true"></canvas>
+    <div class="pins" id="pins"></div>
+  </main>
+
+  <aside class="rail">
+    <header class="brand">
+      <h1 id="siteTitle">Virtual Worlds</h1>
+      <p id="siteSub"></p>
+    </header>
+
+    <section class="focus" id="focus" aria-live="polite">
+      <h2 id="wTitle">Loading map</h2>
+      <p class="tag" id="wTag"></p>
+      <dl class="facts" id="wFacts">
+        <dt id="wProjectLabel">Project</dt><dd id="wProject"></dd>
+        <dt>Files</dt><dd id="wFiles"></dd>
+      </dl>
+      <p class="warn" id="wWarn" hidden></p>
+      <button class="enter" id="enter" type="button">
+        <span id="enterLabel">Enter</span>
+        <svg viewBox="0 0 12 11" width="18" height="16" aria-hidden="true" shape-rendering="crispEdges"><path d="M0 4H6V0H7V1H8V2H9V3H10V4H11V5H12V6H11V7H10V8H9V9H8V10H7V11H6V7H0Z" fill="currentColor"/></svg>
+      </button>
+    </section>
+
+    <nav class="index" aria-labelledby="indexTitle">
+      <h3 id="indexTitle">All worlds</h3>
+      <ol id="list"></ol>
+    </nav>
+
+    <p class="keys">Use <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> to move between worlds and <kbd>Enter</kbd> to go in.</p>
+  </aside>
+</div>
+<div class="veil" id="veil" aria-hidden="true"></div>
+<noscript><p class="noscript">The world map needs JavaScript. The worlds are in the <code>worlds/</code> folder.</p></noscript>
+</body>
+</html>
