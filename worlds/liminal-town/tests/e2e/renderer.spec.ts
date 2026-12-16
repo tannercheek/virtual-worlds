@@ -157,3 +157,27 @@ test.describe('on a high-resolution screen', () => {
     expect(picture).toMatchObject({ width: (480 * 4) / 2, height: (270 * 4) / 2 });
   });
 });
+
+test.describe("in a browser that can't watch real screen pixels, like Safari", () => {
+  test.beforeEach(async ({ page }) => {
+    // Safari throws when asked for this, which once stopped the picture from ever drawing.
+    await page.addInitScript(() => {
+      const observe = ResizeObserver.prototype.observe;
+      ResizeObserver.prototype.observe = function (target, options) {
+        if (options?.box === 'device-pixel-content-box') throw new TypeError('Type error');
+        observe.call(this, target, options);
+      };
+    });
+    await openApp(page);
+  });
+
+  test('the picture still draws and follows the window', async ({ page }) => {
+    await expect(page.locator('#screen')).toHaveJSProperty('width', 480);
+    expect(await countColors(page)).toBeGreaterThan(1);
+
+    await page.setViewportSize({ width: 1000, height: 500 });
+    await expect
+      .poll(async () => (await page.locator('#screen').boundingBox())?.height)
+      .toBeLessThanOrEqual(500);
+  });
+});

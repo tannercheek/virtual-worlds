@@ -63,8 +63,7 @@ The owner is **not** a programmer or 3D artist. They review results by looking a
 - Everything must work from GitHub Pages: relative paths only (Vite `base: './'`), and no server code.
 
 **Files the app writes**
-- Only into the save folder the owner picked, through `src/engine/io.ts` (SPEC §6.12). Never write anywhere else from the app.
-- Never delete the owner's files in the save folder, except a cancelled export's own partial folder.
+- Only as browser downloads, through `src/engine/io.ts` (SPEC §6.12), plus the owner's shots and moods in browser storage. No folder access, and never write anywhere else from the app.
 - The project's `presets/` holds built-ins only. They're bundled into the app and the app never writes them.
 
 ## Commands

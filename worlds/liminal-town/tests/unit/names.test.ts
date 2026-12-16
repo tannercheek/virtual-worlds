@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { BUILTIN_MOODS, BUILTIN_SHOTS } from '../../src/engine/io';
-import { describePath, safeName } from '../../src/engine/save-folder';
+import { safeName } from '../../src/engine/names';
 
 const BAD_NAMES = [
   ['empty', ''],
@@ -41,15 +41,6 @@ describe('safeName', () => {
     (name) => {
       expect(safeName(name)).toBe(name);
     },
-  );
-});
-
-test('paths inside the save folder are shown the way Finder would show them', () => {
-  expect(describePath({ folders: ['stills'], name: 'one', extension: '.png' })).toBe(
-    'stills/one.png',
-  );
-  expect(describePath({ folders: ['presets', 'moods'], name: 'fog', extension: '.json' })).toBe(
-    'presets/moods/fog.json',
   );
 });
 

@@ -4,12 +4,12 @@ A small, empty, PS1-style 3D town that runs in your browser. It's for rendering 
 
 It's one of the worlds on the Virtual Worlds site (https://tannercheek.github.io/virtual-worlds/), and it also runs on your own computer. This folder is `worlds/liminal-town/` in the virtual-worlds repo.
 
-The app is built in small steps, listed in [PLAN.md](PLAN.md). Right now it shows a test picture, with brick and concrete boxes in fog, and a side panel where you choose your save folder.
+The app is built in small steps, listed in [PLAN.md](PLAN.md). Right now it shows a test picture, with brick and concrete boxes in fog, and a side panel with the saving options.
 
 ## What you need
 
 - **Node.js** 22.12 or newer on the 22 line, any 24, or 26 and newer: https://nodejs.org
-- A current version of **Chrome** or **Edge**
+- A current version of **Safari**, **Chrome** or **Edge**
 
 ## Install (first time only)
 
@@ -29,18 +29,19 @@ npm run dev
 
 Open the address it prints (usually http://localhost:5173). To stop the app, press **Ctrl + C** in Terminal.
 
-## Your save folder
+## Saving
 
-Stills, loops, and the shots and moods you save go into one folder that you pick:
+Everything the app saves is a normal download, so it lands in your **Downloads** folder:
 
-1. In the side panel, click **Choose…** next to **Save folder**.
-2. Pick a folder, for example a new "Liminal Town saves" folder in Documents, and allow access when Chrome asks.
+- A **still** is one PNG. Its settings are stored inside the picture, so nothing else needs keeping.
+- A **loop** is one `.zip`. Double-click it to get the folder of frames and its `README.txt` for DaVinci Resolve. (Loops arrive in step 1.10.)
 
-The app remembers the folder. Now and then Chrome asks again whether the app may keep saving there. Click **Allow** in the panel when it does. The app never saves anywhere else.
+Post them, then delete them whenever you like. The app needs nothing from Downloads.
 
-The website and `npm run dev` each keep their own copy of your shots and moods in the browser. Choose the same folder in both and they stay in step, because the folder's copy wins. It's also your backup if the browser's data is ever cleared.
+**Your own shots and moods** stay in the browser. The website and `npm run dev` each keep their own copy, and so does each browser. To bring them across, or to keep a safety copy:
 
-Saving needs Chrome or Edge. Other browsers don't have the folder picker.
+1. In the side panel, click **Back up**. A `liminal-town-presets_<date>.json` file downloads.
+2. In the other place, click **Restore…** and pick that file. Its shots and moods are added. Where both have the same one, the file's wins. Nothing else is removed.
 
 ## Publish to the website
 

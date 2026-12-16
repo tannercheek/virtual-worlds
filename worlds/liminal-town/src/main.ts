@@ -6,7 +6,7 @@ import '@fontsource/archivo/latin-400.css';
 import '@fontsource/archivo/latin-500.css';
 import '@fontsource/archivo/latin-600.css';
 import './ui/style.css';
-import { mountSaveFolderRow } from './ui/save-folder-row';
+import { mountPresetsRow } from './ui/presets-row';
 import { createTestScene } from './world/test-scene';
 import { loadTextures } from './world/textures';
 
@@ -59,7 +59,7 @@ function tick(now: number): void {
 drawPreview();
 requestAnimationFrame(tick);
 
-// After the first frame, so reconnecting the save folder never delays the picture.
-mountSaveFolderRow(element('rail', HTMLElement));
+// After the first frame, so nothing in the rail can delay the picture.
+mountPresetsRow(element('rail', HTMLElement));
 
 if (import.meta.env.DEV) window.__town = { renderer, psxGlobals };

@@ -41,14 +41,14 @@ The owner is not a 3D artist and does not want to learn Blender or a game engine
 
 ### 2.2 Later (nice to have, only after v1)
 
-- Optional: encode loops to a ProRes `.mov` with `ffmpeg`. Since saving now happens in the browser (§13, D16), this would need a separate local helper.
+- Optional: encode loops to a ProRes `.mov` with `ffmpeg`. Since saving now happens in the browser (§13, D18), this would need a separate local helper.
 - Lightning flashes at fixed loop times, loop-safe handheld camera sway, and an "animation step" for choppy PS1-style motion.
 - Extra interiors: laundromat, gas station store, school hallway.
 - A top-down map view with click-to-teleport.
 
 ### 2.3 Out of scope
 
-Walking or animated characters, gameplay, collision, physics, audio, mobile support, browsers other than Chrome and Edge, VR, realistic or PBR rendering, AI-generated assets, and any asset that isn't CC0.
+Walking or animated characters, gameplay, collision, physics, audio, mobile support, browsers other than Safari, Chrome and Edge, VR, realistic or PBR rendering, AI-generated assets, and any asset that isn't CC0.
 
 ---
 
@@ -91,7 +91,7 @@ Walking or animated characters, gameplay, collision, physics, audio, mobile supp
 
 **Why these choices:** the prototype already proves this exact stack. A plain-DOM panel generated from a parameter schema is simple enough that a framework only adds weight. Vite builds the TypeScript into plain files that GitHub Pages can serve.
 
-Browser: current **Chrome or Edge**, on the Virtual Worlds site or locally. They're needed for the folder picker that saving uses (§6.12). The app loads only its own files and makes no requests to other sites, and fonts are bundled locally (Archivo, via `@fontsource/archivo`, which is the one pre-approved extra package).
+Browser: current **Safari, Chrome or Edge**, on the Virtual Worlds site or locally. Saving is plain downloads, which all three handle (§6.12). The automated tests run in Chromium. Where Safari is known to differ, a test imitates it (for example, `ResizeObserver` refusing `device-pixel-content-box`). The app loads only its own files and makes no requests to other sites, and fonts are bundled locally (Archivo, via `@fontsource/archivo`, which is the one pre-approved extra package).
 
 ### 4.1 Hosting and publishing
 
@@ -119,10 +119,9 @@ liminal-town/
 │  │  └─ quaternius/<pack>/
 │  ├─ textures/               # optional PNG overrides for procedural textures (same name = override)
 │  └─ ASSETS.md               # generated: which files are used, source URL, licence
-├─ presets/                   # built-ins only, bundled into the app (the owner's own go in the save folder, §6.11)
+├─ presets/                   # built-ins only, bundled into the app (the owner's own stay in the browser, §6.11)
 │  ├─ moods/*.json            # built-in moods
 │  └─ shots.json              # built-in shots
-├─ exports/                   # git-ignored: a handy save folder when running locally
 ├─ src/
 │  ├─ main.ts                 # boot: renderer, world, UI, main loop
 │  ├─ engine/
@@ -137,9 +136,11 @@ liminal-town/
 │  │  ├─ water.ts
 │  │  ├─ camera.ts            # fly controls, shots
 │  │  ├─ batch.ts             # merge static meshes by material
-│  │  ├─ save-folder.ts       # the chosen save folder: picker, permission, safe names, writes
-│  │  ├─ io.ts                # typed save/load functions for presets and exports (§6.12)
-│  │  └─ export.ts            # still + loop export, write queue
+│  │  ├─ names.ts             # the safe-name rule for files and presets
+│  │  ├─ download.ts          # hands a file to the browser as a download
+│  │  ├─ png-text.ts          # stores a still's settings inside its PNG
+│  │  ├─ io.ts                # typed save/load functions for presets and downloads (§6.12)
+│  │  └─ export.ts            # still + loop export, zip building
 │  ├─ world/
 │  │  ├─ textures/            # procedural texture generators (PixelBuffer + recipes)
 │  │  ├─ kit/                 # box, ground, quad, windows, gable, cyl, tree, wires … (pure builders)
@@ -152,7 +153,7 @@ liminal-town/
 │  │  ├─ params.ts            # parameter schema (single source for UI, presets, validation)
 │  │  └─ moods.ts             # load/validate/apply moods
 │  └─ ui/
-│     ├─ panel.ts  shots.ts  transport.ts  toast.ts  hud.ts  save-folder-row.ts
+│     ├─ panel.ts  shots.ts  transport.ts  toast.ts  hud.ts  presets-row.ts
 │     └─ style.css
 └─ tests/
    ├─ unit/*.test.ts
@@ -294,8 +295,10 @@ The `phase` column in code marks keys that arrive later. Superscripts here: ² a
 ### 6.11 Presets
 
 - **Built-ins** (shots and moods) are part of the project, in `presets/`. They're bundled into the app at build time and can't be changed from the app.
-- **The owner's own** shots and moods, and the list of hidden built-ins, are kept in the browser's storage and copied into the save folder's `presets/` (`shots.json`, `moods/<id>.json`).
-- When a save folder is connected, its `presets/` wins, and anything that's only in the browser is added to it. The Virtual Worlds site and `localhost` have separate browser storage, so the folder is what keeps the owner's shots the same in both. It's also the backup if browser data is cleared.
+- **The owner's own** shots and moods, and the list of hidden built-ins, are kept in the browser's storage.
+- **Back up** downloads them all as one file, `liminal-town-presets_<YYYY-MM-DD>.json`: `{ "app": "liminal-town", "kind": "presets", "version": 1, "shots": […], "moods": […] }`.
+- **Restore…** reads such a file and adds its shots and moods to the browser's. Where both have the same id, the file's wins. Nothing the browser has is removed. A file that isn't a backup, or holds a bad name or a built-in mood, is refused with a message and changes nothing.
+- The Virtual Worlds site and `localhost` have separate browser storage, and so does each browser. Back up in one and Restore in the other to bring shots across. The backup is also the safety copy if browser data is cleared.
 
 **Mood file** `presets/moods/<id>.json`:
 
@@ -310,34 +313,32 @@ A mood may set any schema key except `res`, `fov`, `loop`, `fps` and `out`. When
 
 ### 6.12 Saving and export
 
-**The save folder.** The app saves into one folder the owner picks with the browser's folder picker (the File System Access API in Chrome and Edge). It remembers the folder between visits. The browser may ask the owner to confirm access again, at most once per visit. The same code runs on the site and under `npm run dev`, and there's no server. Inside the folder:
+**Downloads.** Everything the app saves is a normal browser download, so it lands in the owner's Downloads folder (§13, D18). There's no folder to choose and no permission to give. The same code runs on the site and under `npm run dev`, in Safari, Chrome and Edge, and there's no server.
 
 ```
-<save folder>/
-├─ stills/<YYYY-MM-DD_HHmmss>_<shot-or-view>_<mood>.png   (+ a .json snapshot beside it)
-├─ <YYYY-MM-DD_HHmmss>_<shot>_<mood>_<L>s_<fps>fps_<W>x<H>/   frame_00000.png …, render.json, README.txt
-└─ presets/shots.json, presets/moods/<id>.json, presets/thumbs/*.png (Phase 5)
+Downloads/
+├─ <YYYY-MM-DD_HHmmss>_<shot-or-view>_<mood>.png                 a still, its settings stored inside
+├─ <YYYY-MM-DD_HHmmss>_<shot>_<mood>_<L>s_<fps>fps_<W>x<H>.zip   a loop: double-click it for the folder
+│     └─ <same name>/frame_00000.png …, render.json, README.txt
+└─ liminal-town-presets_<YYYY-MM-DD>.json                         a backup of the owner's shots and moods
 ```
 
-- **Save still:** renders the current frame, upscales it (integer nearest) on an offscreen canvas, encodes a PNG in the browser, and writes the PNG and its `.json` snapshot into `stills/` together. An existing file is never overwritten: a taken name gets `-2`, `-3`, …
-- **Export loop:** pauses the preview, then renders frames `0…N−1` at `t01 = i/N` and writes each one straight into a new loop folder (at most 4 writes in flight). A half-second `<L>` is written with a dash, so 2.5 s becomes `2-5s`. When it finishes it writes `render.json` (snapshot, N, fps, size, app version, start and end time) and `README.txt` (the Resolve import steps from §3.1). It shows progress and a Cancel button. A cancelled export deletes its own partial folder and nothing else.
-- The UI shows the new file's or folder's path inside the save folder when it's done.
-- **No folder chosen yet:** saving opens the folder picker first. If the owner cancels, a toast says nothing was saved.
+- **Save still:** renders the current frame, upscales it (integer nearest) on an offscreen canvas, encodes a PNG in the browser, stores the settings snapshot inside the PNG (an `iTXt` chunk with the keyword `liminal-town`, which image apps ignore), and downloads it. One file, so the picture and its settings can't get separated. If the name is taken in Downloads, the browser adds a number itself.
+- **Export loop** (step 1.10): pauses the preview, then renders frames `0…N−1` at `t01 = i/N` and adds each PNG to one `.zip` (stored, not compressed: PNGs are already compressed, and it keeps the export fast). A half-second `<L>` is written with a dash, so 2.5 s becomes `2-5s`. At the end it adds `render.json` (snapshot, N, fps, size, app version, start and end time) and `README.txt` (the Resolve import steps from §3.1), then downloads the zip. It shows progress and a Cancel button. Cancel downloads nothing. Step 1.10 measures how big a 6 s 4K loop gets and checks that Safari and Chrome both handle it.
+- The UI shows the downloaded file's name when it's done.
 
 **Save functions** (`src/engine/io.ts`, all async, all errors thrown with a plain message):
 
 | Function | Effect |
 |---|---|
-| `startSaving()` | when the app opens: reconnect last visit's folder and bring the presets in step |
-| `chooseSaveFolder()` · `allowSaveFolder()` · `connectSaveFolder(folder)` | open the picker / ask the browser for access again / use a given folder (the tests' private folder) |
-| `folderState()` · `onFolderChange(listener)` | no folder, needs permission, ready, or no picker in this browser |
 | `BUILTIN_SHOTS` · `BUILTIN_MOODS` | the built-ins, bundled from the project's `presets/` |
 | `getShots()` · `putShots(shots)` | read / replace the owner's own shots (§6.11) |
 | `getMoods()` · `putMood(mood)` · `deleteMood(id)` | list (built-in + own) / write / delete one of the owner's moods (built-ins are protected) |
-| `saveStill(name, png, snapshot)` | write the still and its `.json`, return `{ path }` |
-| `beginLoop(snapshot)` · `writeFrame(id, i, png)` · `endLoop(id, { cancelled })` | (step 1.10) create the loop folder and return `{ id, path }` / write one frame / write `render.json` and `README.txt`, or delete the folder if cancelled |
+| `backUpPresets(date)` · `restorePresets(file)` | download the owner's shots and moods as one file / add a backup's to the browser's (§6.11) |
+| `saveStill(name, png, snapshot)` · `readStillSettings(png)` | download the still with its settings inside, return `{ fileName }` / read them back |
+| `beginLoop(snapshot)` · `addFrame(id, i, png)` · `endLoop(id, { cancelled })` | (step 1.10) start the loop's zip / add one frame / add `render.json` and `README.txt` and download it, or drop it if cancelled |
 
-Names are limited to `[a-z0-9-_]`. Anything with `..`, a slash or other characters is refused. Writes happen only inside the save folder, and only into `stills/`, `presets/` and loop folders the app created.
+Names are limited to `[a-z0-9-_]`. Anything with `..`, a slash or other characters is refused (`src/engine/names.ts`). The app writes nothing on the computer except these downloads.
 
 ### 6.13 World building
 
@@ -362,7 +363,7 @@ Names are limited to `[a-z0-9-_]`. Anything with `..`, a slash or other characte
 
 The prototype's layout and style (see `DESIGN.md` §16): the viewport on the left, a 330 px control rail on the right, and a transport bar under the viewport.
 
-- **Rail sections:** Shots (area dropdown, then shot buttons, Save this view, Copy settings), Atmosphere, Weather, Lights, Detail, PSX look, Camera, Loop & export (including the Save folder row with "Choose…"), Paste settings.
+- **Rail sections:** Shots (area dropdown, then shot buttons, Save this view, Copy settings), Atmosphere, Weather, Lights, Detail, PSX look, Camera, Loop & export (including the Saving row: where files go, and Back up / Restore… for shots and moods), Paste settings.
 - **Transport:** Play/Pause, a scrubber over the loop, a time readout, Save still, Export loop, Cancel.
 - **Keys:** H hides the panels (by putting the `hide-ui` class on `<body>`, which also hides the site's "Worlds" link), Space plays or pauses, F toggles the performance HUD (fps, draw calls, triangles, lights in use).
 - **Mood save:** "Save as mood…" asks for a name inside the page (no browser `prompt`) and saves it as described in §6.11.
@@ -478,12 +479,13 @@ Commands: `npm run typecheck`, `npm test`, `npm run e2e`, `npm run check` (all t
 | D8 | Plain DOM UI generated from one parameter schema | One list feeds the UI, presets, validation and metadata. |
 | D9 | CC0-only assets | "No strings attached" requirement. |
 | D10 | Added `@types/three` and `@types/node` as developer-only packages (owner approved) | three.js and Node don't include the type descriptions that strict TypeScript needs. These packages never become part of the running app. |
-| D11 | The loop-export endpoints (`begin`, `frame`, `end`) are built in step 1.10, not 0.2 (owner's choice). Since D16 they're the `beginLoop`, `writeFrame` and `endLoop` functions | PLAN listed them in both steps. Their tests and the Export button are in 1.10. |
-| D12 | ~~A still's settings travel in a header of the same request as its PNG~~ Replaced by D16: one `saveStill` call writes both (owner approved) | The picture and its `.json` can't get separated or mixed up. |
+| D11 | The loop-export endpoints (`begin`, `frame`, `end`) are built in step 1.10, not 0.2 (owner's choice). Since D18 they're the `beginLoop`, `addFrame` and `endLoop` functions | PLAN listed them in both steps. Their tests and the Export button are in 1.10. |
+| D12 | ~~A still's settings travel in a header of the same request as its PNG~~ Replaced by D16: one `saveStill` call writes both (owner approved). Since D18 the settings are stored inside the PNG | The picture and its settings can't get separated or mixed up. |
 | D13 | Half-second loop lengths use a dash in folder names, e.g. `2-5s` (owner's choice) | Keeps the strict `[a-z0-9-_]` naming rule. `render.json` keeps the exact number. |
 | D14 | Phase 1 copies the prototype where it and DESIGN disagree on four wall details: stucco grime hangs down (DESIGN: rises), siding planks are 0.3 m (0.2 m), green-grey stucco is `#768074` (`#76806f`) and beige siding is `#969280` (`#96927f`). DESIGN stays as written, and the owner chooses again at M1 (owner's choice) | Step 1.7 checks that the new town matches the prototype. |
 | D15 | Runs on GitHub Pages as the `worlds/liminal-town/` folder of the Virtual Worlds site, built and published by a GitHub Actions workflow. `npm run dev` stays for local work. Replaces D2 (owner's choice) | The owner keeps every world on one site in one repo. The workflow means no built files are committed. §4.1 |
-| D16 | Saving goes into a folder the owner picks with the browser's folder picker, on the site and locally. The dev-server file bridge from step 0.2 is removed (owner's choice) | GitHub Pages has no server. One way of saving means what's tested locally is exactly what runs online. Chrome and Edge, which have the picker, were already the target browsers. §6.12 |
-| D17 | Built-in shots and moods are bundled into the app. The owner's own are kept in the browser and copied to the save folder's `presets/`, and the folder's copy wins (owner's choice) | The site and `localhost` have separate browser storage. The folder keeps them in step, and it's the backup. §6.11 |
+| D16 | ~~Saving goes into a folder the owner picks with the browser's folder picker, on the site and locally. The dev-server file bridge from step 0.2 is removed~~ Replaced by D18, except that the file bridge stays removed (owner's choice) | GitHub Pages has no server. One way of saving means what's tested locally is exactly what runs online. Chrome and Edge, which have the picker, were already the target browsers. §6.12 |
+| D17 | Built-in shots and moods are bundled into the app. The owner's own are kept in the browser ~~and copied to the save folder's `presets/`, and the folder's copy wins~~; since D18 a backup file carries them (owner's choice) | The site and `localhost` have separate browser storage. The folder keeps them in step, and it's the backup. §6.11 |
+| D18 | Saving is plain browser downloads into Downloads: a still is one PNG with its settings stored inside, a loop is one `.zip`, and the owner's shots and moods are backed up and restored as one `.json`. No folder picker. Safari joins Chrome and Edge as a target browser. Replaces D16 (owner's choice, step 1.4 review) | The owner downloads, posts and deletes, and keeps no render folder. Chrome won't let a site pick Downloads itself, and Safari has no folder picker, which the owner uses. Downloads work the same everywhere. §6.11, §6.12 |
 
 Add a row whenever a new decision is made (with the owner's approval if it changes scope).

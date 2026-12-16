@@ -78,7 +78,7 @@ The "Your check" list is written for the owner: plain steps, about 5–10 minute
 
 ## Phase 1: Port the prototype
 
-Milestone: the new app renders the downtown block and the diner so that it's **indistinguishable from `reference/prototype.html`**, runs on the Virtual Worlds site, and can export to the save folder.
+Milestone: the new app renders the downtown block and the diner so that it's **indistinguishable from `reference/prototype.html`**, runs on the Virtual Worlds site, and can export stills and loops as downloads.
 
 ### 1.1 Renderer and post pass
 **Goal:** the low-res render pipeline from the prototype.
@@ -137,32 +137,35 @@ Milestone: the new app renders the downtown block and the diner so that it's **i
 - [x] Owner checked
 - [x] **Done**
 
-### 1.4 Publish on GitHub Pages and save to a chosen folder
-**Goal:** the app runs on the Virtual Worlds site (GitHub Pages) as well as with `npm run dev`, and saves into a folder the owner picks instead of through the local server (SPEC §4.1, §6.11, §6.12; §13 D15–D17).
+### 1.4 Publish on GitHub Pages and save as downloads
+**Goal:** the app runs on the Virtual Worlds site (GitHub Pages) as well as with `npm run dev`, in Safari, Chrome and Edge, and saves as plain downloads instead of through the local server (SPEC §4.1, §6.11, §6.12; §13 D15, D17, D18).
+
+*Changed at the owner's first check: the folder picker did nothing when Downloads was picked, and the site stayed black in Safari. Saving became plain downloads (D18), and the renderer no longer relies on a Chrome-only way of watching the screen size.*
 **Build:**
 - Build for a subfolder: `base: './'` in `vite.config.ts`, so the built app works at `worlds/liminal-town/` on the site. Add `npm run preview`, which builds the whole site the same way and opens it locally.
 - Publish workflow at the virtual-worlds repo root, `.github/workflows/pages.yml`, plus `scripts/build-site.mjs`, which every world shares (SPEC §4.1). On every push to `main` it copies plain worlds as they are, and installs, checks (`typecheck`, `test`) and builds any world folder with a `package.json`, publishing its built files in place of its source. If a check fails nothing is published, so the live site keeps the last good version. Pin the action versions.
-- `engine/save-folder.ts`: choose a folder with the browser's folder picker, remember it between visits, ask again for permission when the browser needs it, sanitise names, and write only inside that folder.
-- `engine/io.ts` keeps its typed functions but saves through the save folder and browser storage (SPEC §6.11, §6.12). There is no server.
+- `engine/names.ts` (the safe-name rule), `engine/download.ts` (hand a file to the browser as a download) and `engine/png-text.ts` (store a still's settings inside its PNG).
+- `engine/io.ts` keeps its typed functions: shots and moods in browser storage, Back up / Restore as one `.json`, stills as one PNG download (SPEC §6.11, §6.12). There is no server.
+- Renderer: watch the view's size in a way Safari supports too.
 - Built-in shots and moods ship inside the app, read from the project's `presets/` at build time.
 - Remove `server/` (`local-io.ts`, `safe-path.ts`, `storage.ts`), the Vite plugin, `LIMINAL_DATA_ROOT` and their tests. Move the name rules and their unit tests to the browser side.
-- Rail: a "Save folder" row showing the folder's name, with a "Choose…" button. Choosing a folder creates `presets/shots.json` in it if missing.
+- Rail: a "Saving" section saying files go to Downloads, with "Back up" and "Restore…" buttons for the owner's shots and moods.
 - Back link: load the portal's `shared/world-kit.js` on the site, so the "Worlds" link to the map shows at top left. It must not cause console errors under `npm run dev`.
-- Update both READMEs: Liminal Town (running, the save folder, publishing) and the portal (the Pages source is now GitHub Actions, and a world may have a build step).
+- Update both READMEs: Liminal Town (running, saving, publishing) and the portal (the Pages source is now GitHub Actions, and a world may have a build step).
 - One-time setting, changed by Claude once the owner approves it: the repo's Settings → Pages → Source → "GitHub Actions".
 
 **Claude's tests:**
 - Unit: the name rules (moved from the server tests). Built-in shots and moods load with no folder chosen.
-- e2e (the browser's private test folder stands in for the folder picker): a still writes its PNG and `.json`; shots and moods round-trip and survive a reload; names with `..` or odd characters are refused; nothing is written outside the folder.
-- e2e: saving with no folder chosen gives a clear message, never a silent failure.
+- Unit: settings stored in a PNG read back exactly, with a correct checksum, and the picture's bytes are otherwise unchanged.
+- e2e (Playwright catches the downloads): a still downloads as one PNG that still opens and carries its settings; shots and moods survive a reload; Back up then Restore in a fresh browser brings them across, the backup winning on the same id; a file that isn't a backup is refused with a message; names with `..` or odd characters are refused.
+- e2e: with Safari's behaviour imitated (the screen-pixel size watcher refused), the picture still draws and follows the window.
 - Build: the site assembled the same way as the workflow does it, served locally, loads both the map and `worlds/liminal-town/` with zero console errors.
 
 **Your check:**
-1. Run `npm run dev` and open http://localhost:5173.
-2. Click "Choose…" next to Save folder and pick a new, empty folder (for example "Liminal Town saves" in Documents). Allow access when Chrome asks.
-3. Open that folder in Finder. It should now hold a `presets` folder with `shots.json` inside.
-4. Reload the page. The folder's name should still show. Chrome may ask once more for permission.
-5. When you're ready to push (or ask Claude to): on github.com, open the repo's **Actions** tab and wait for a green tick (a few minutes). Then open https://tannercheek.github.io/virtual-worlds/, select Liminal Town and click Enter. You should see the same test scene, with a "Worlds" link at the top left that takes you back to the map.
+1. Run `npm run dev` and open http://localhost:5173 in Safari. You should see the test scene, and a "Saving" section in the side panel that says "To Downloads".
+2. Click **Back up**. A file called `liminal-town-presets_<today>.json` should appear in your Downloads folder, and the panel should say "Downloaded …". (It holds no shots yet; those come in step 1.5.)
+3. Click **Restore…** and pick that file. The panel should say "Restored 0 shots and 0 moods." Then delete the file.
+4. When you're ready to push (or ask Claude to): on github.com, open the repo's **Actions** tab and wait for a green tick (a few minutes). Then open https://tannercheek.github.io/virtual-worlds/ in Safari, select Liminal Town and click Enter. You should see the same test scene (not a black screen), with a "Worlds" link at the top left that takes you back to the map. If it's still black, reload once: Safari may be showing the old version.
 
 - [x] Built
 - [x] Tests pass
@@ -270,22 +273,22 @@ Milestone: the new app renders the downtown block and the diner so that it's **i
 - [ ] Owner checked
 - [ ] **Done**
 
-### 1.10 Export to the save folder
-**Goal:** stills and seamless loops written straight into the save folder (SPEC §6.12).
+### 1.10 Export stills and loops
+**Goal:** stills and seamless loops downloaded straight into Downloads (SPEC §6.12).
 **Build:**
-- `engine/export.ts`: integer nearest upscale to 1080 or 2160, PNG encode in the browser, write queue (max 4 in flight), progress bar, Cancel.
-- Through `engine/io.ts`: the loop folder, `render.json`, `README.txt` with the Resolve steps (SPEC §3.1), and removing the partial folder on cancel.
-- On completion, a toast shows the loop folder's path inside the save folder.
+- `engine/export.ts`: integer nearest upscale to 1080 or 2160, PNG encode in the browser, progress bar, Cancel.
+- Through `engine/io.ts`: one `.zip` (stored, not compressed) holding the loop folder's frames, `render.json` and `README.txt` with the Resolve steps (SPEC §3.1). Cancel downloads nothing.
+- On completion, a toast shows the downloaded file's name.
 
 **Claude's tests:**
-- e2e (in the browser's private test folder): export a 2 s, 24 fps, 1080p loop. Check 48 files named `frame_00000.png`…`frame_00047.png`, each 1920×1080. `render.json` is valid.
+- e2e (Playwright catches the download): export a 2 s, 24 fps, 1080p loop. The zip opens and holds one folder with 48 files named `frame_00000.png`…`frame_00047.png`, each 1920×1080, plus a valid `render.json` and `README.txt`.
 - e2e seam: the decoded `frame_00000.png` equals a fresh 1080p render at `t01 = 1`.
-- e2e: Cancel removes the partial folder.
-- Measure: frames per second exporting at 4K. Report it (target ≥ 4).
+- e2e: Cancel downloads nothing.
+- Measure: frames per second exporting at 4K, and the zip's size for a 6 s 4K loop. Report both (target ≥ 4 fps). If the size is too much for Safari or Chrome to hold, stop and ask the owner before changing the approach.
 
 **Your check:**
 1. Pick "Diner booth" with the "Rain, late" mood. Export a 6 s loop at 4K, 24 fps.
-2. In your save folder, open the new loop folder. In DaVinci Resolve, follow the steps in its `README.txt`. You should get one clip that loops with no visible jump when duplicated end to end.
+2. In Downloads, double-click the new `.zip` to get the loop folder, and open it. In DaVinci Resolve, follow the steps in its `README.txt`. You should get one clip that loops with no visible jump when duplicated end to end.
 3. Save a still and open it. The pixels should be perfectly crisp squares.
 
 - [ ] Built
@@ -533,7 +536,7 @@ Hero framing follows ref 2. The optional lone figure is added here (DESIGN §11)
 ## Phase 5: Finish and ship
 
 ### 5.1 Shot browser with thumbnails
-**Build:** an area dropdown with a thumbnail grid of shots (thumbnails rendered on demand into the save folder's `presets/thumbs/`), shot rename, reorder, and a per-shot default mood.
+**Build:** an area dropdown with a thumbnail grid of shots (thumbnails rendered on demand and kept in the browser's storage), shot rename, reorder, and a per-shot default mood.
 **Claude's tests:** thumbnails regenerate when a shot changes. Every built-in shot has a thumbnail.
 **Your check:**
 1. Browse areas by thumbnail and open a few shots.

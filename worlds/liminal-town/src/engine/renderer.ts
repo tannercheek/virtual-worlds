@@ -80,10 +80,7 @@ export class TownRenderer {
     this.post = new PostPass(this.target.texture);
 
     this.setRenderHeight(DEFAULT_RENDER_HEIGHT);
-    // Watching real pixels also catches the window moving to a screen with a different ratio.
-    new ResizeObserver(() => this.fit()).observe(options.view, {
-      box: 'device-pixel-content-box',
-    });
+    watchSize(options.view, () => this.fit());
   }
 
   /** Resizing clears the canvas, so call `render` afterwards. */
@@ -111,4 +108,30 @@ export class TownRenderer {
     canvas.style.width = `${fitted.width}px`;
     canvas.style.height = `${fitted.height}px`;
   }
+}
+
+/**
+ * Calls `onChange` when the view's size changes or the window moves to a screen with a
+ * different pixel ratio. Chrome can watch real screen pixels, which catches both at once.
+ * Safari can't, and throws if asked, so there it watches the size and the ratio separately.
+ */
+function watchSize(view: HTMLElement, onChange: () => void): void {
+  const observer = new ResizeObserver(onChange);
+  try {
+    observer.observe(view, { box: 'device-pixel-content-box' });
+    return;
+  } catch {
+    observer.observe(view);
+  }
+  const watchRatio = (): void => {
+    matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener(
+      'change',
+      () => {
+        onChange();
+        watchRatio();
+      },
+      { once: true },
+    );
+  };
+  watchRatio();
 }

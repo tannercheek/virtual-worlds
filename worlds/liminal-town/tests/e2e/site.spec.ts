@@ -28,7 +28,7 @@ test('the built world loads inside the site with no errors and draws its picture
 
   await expect(page).toHaveTitle('Liminal Town');
   await expect(page.locator('#rail h1')).toHaveText('Liminal Town');
-  await expect(page.locator('#saveFolderName')).toHaveText('None chosen');
+  await expect(page.getByRole('region', { name: 'Saving' })).toContainText('To Downloads');
   // The canvas takes the render size once the first frame is drawn.
   await expect(page.locator('#screen')).toHaveAttribute('width', '480');
   expect(problems).toEqual([]);
