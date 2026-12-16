@@ -11,10 +11,13 @@ virtual-worlds/
 │   └── portal.js         draws the map from worlds.js
 ├── shared/
 │   └── world-kit.js      optional include for worlds (back link + downloads)
-└── worlds/
-    ├── liminal-town/     a folder world
-    │   └── index.html
-    └── neon-coast.html   a single-file world
+├── worlds/
+│   ├── liminal-town/     a built world (Vite + TypeScript, has a package.json)
+│   └── neon-coast/       a folder world (prototype; becomes a built world)
+├── scripts/
+│   └── build-site.mjs    builds the site the way GitHub Pages publishes it
+└── .github/workflows/
+    └── pages.yml         publishes the site on every push to main
 ```
 
 ## Add a world
@@ -30,6 +33,14 @@ A world can be **a folder** or **a single HTML file**. Both work the same way.
 
 1. Drop the file in as `worlds/<name>.html`.
 2. Add an entry to `worlds.js` with `entry: 'worlds/<name>.html'`.
+
+**Built world** (a project with its own build step, such as Vite)
+
+1. Make `worlds/<name>/` with a `package.json` whose `npm run build` writes the finished site into `dist/` (with `dist/index.html`). If it has `typecheck` or `test` scripts, they run first, and a failure stops the publish.
+2. Build with relative paths (for Vite, `base: './'`), because the world is served from `worlds/<name>/`.
+3. Add an entry to `worlds.js` with `entry: 'worlds/<name>/'`.
+
+Only the built `dist/` is published. The world's source files stay in the repo but aren't put on the site.
 
 The entry in `worlds.js`:
 
@@ -82,22 +93,28 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000.
 
+A built world doesn't run from its source folder like this. To see the site exactly as it will be published, built worlds included, build it first:
+
+```
+node scripts/build-site.mjs --quick
+cd _site
+python3 -m http.server 8000
+```
+
+`--quick` skips the checks, and installs that are already done. Inside a built world, `npm run preview` does all of this and opens the world. `_site/` is never committed.
+
 ## Publish on GitHub Pages
 
-1. On github.com, create a new repository called `virtual-worlds`. Leave "Add a README" unticked, because this one is already here.
-2. Upload these files, either by dragging the folder's contents into "uploading an existing file" on the empty repo page, or with git:
-   ```
-   cd virtual-worlds
-   git init -b main
-   git add .
-   git commit -m "Virtual Worlds portal"
-   git remote add origin https://github.com/<you>/virtual-worlds.git
-   git push -u origin main
-   ```
-3. In the repo, go to **Settings → Pages**. Under **Build and deployment → Source**, choose **Deploy from a branch**, then pick **main** and **/ (root)**, and click **Save**.
-4. After a minute or so the site is live at `https://<you>.github.io/virtual-worlds/`.
+The site is published by a GitHub Actions workflow (`.github/workflows/pages.yml`) every time you push to `main`:
 
-On a free GitHub plan, Pages only works for public repos. Private repos need a paid plan. The `.nojekyll` file tells Pages to serve the files exactly as they are. If a drag-and-drop upload skips it (hidden files often don't get dragged), nothing breaks.
+1. It runs `scripts/build-site.mjs`. Plain worlds are copied as they are. Built worlds are installed, checked and built.
+2. If everything passes, it publishes the result to `https://<you>.github.io/virtual-worlds/`. If anything fails, nothing is published and the live site keeps its last good version.
+
+To follow a publish, open the repo's **Actions** tab. A green tick means it's live, usually within a few minutes. A red cross means something failed: click it to see which step and why. **Run workflow** on that tab publishes again without a new push.
+
+One-time setup: in the repo, go to **Settings → Pages**, and under **Build and deployment → Source**, choose **GitHub Actions**.
+
+On a free GitHub plan, Pages only works for public repos. Private repos need a paid plan.
 
 ## Keys on the map
 

@@ -1,0 +1,135 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b0c0d;
+  --rail: #121315;
+  --rail2: #17181b;
+  --line: #25272b;
+  --ink: #d8d3c8;
+  --mute: #8d897f;
+  --acc: #e0954a;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.45 Archivo, system-ui, sans-serif;
+  overflow: hidden;
+}
+
+.app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  height: 100dvh;
+}
+
+.stage {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.view {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #040404;
+}
+
+#screen {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.rail {
+  overflow-y: auto;
+  border-left: 1px solid var(--line);
+  background: var(--rail);
+  padding: 16px 16px 48px;
+}
+
+.rail h1 {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0 0 2px;
+}
+
+/* Controls, from the prototype (DESIGN §16). */
+button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--rail2);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 8px 12px;
+  min-height: 36px;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: #3a3d42;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 1px;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.row {
+  margin: 10px 0 0;
+}
+
+.row .pair {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.row .pair b {
+  font-weight: 500;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.note {
+  font-size: 13px;
+  color: var(--mute);
+  margin: 8px 0 0;
+}
+
+.note:empty {
+  display: none;
+}
+
+.save-folder {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 4px;
+}

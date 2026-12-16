@@ -1,0 +1,252 @@
+
+/* ---------------- the city: art-deco hotels along Ocean Drive (facades face +x at x=7) ---------------- */
+const WARM=K('#ffc890');
+const TCYAN=tubeMat('#00e5ff',hum(101)), TPINK=tubeMat('#ff2e97',hum(102)), TVIO=tubeMat('#c86bff',hum(103)), TTEAL=tubeMat('#1fd1c1',hum(104)), TORANGE=tubeMat('#ff8a3d',hum(105)), TMAG=tubeMat('#ff6ec7',hum(106));
+function railing(x0,x1,y,z0,z1,mat=MAT.rail){
+  for(const h of [0.35,0.65,0.98]){B(x1-0.05,x1,y+h,y+h+0.05,z0,z1,mat,{seg:9});B(x0,x1,y+h,y+h+0.05,z0,z0+0.05,mat);B(x0,x1,y+h,y+h+0.05,z1-0.05,z1,mat)}
+  for(const z of [z0,(z0+z1)/2,z1])B(x1-0.06,x1,y,y+1.03,z-0.03,z+0.03,mat);
+}
+function hotel(o){
+  const xf=7,x0=xf-o.depth,z0=o.z0,z1=o.z1,r=o.r??3.5,H=4+(o.floors-1)*3.2,PH=H+0.9,zc=(z0+z1)/2;
+  const {pts,front}=foot(x0,xf,z0,z1,r,0,6), zA=z0+r, zB=z1-r, wall=o.wall, st=o.stripe, tube=o.tube;
+  shell(pts,0,PH,wall,{skip:[front]}); facadeHole(xf,zA,zB,0,PH,o.room?o.room.hole:null,wall);
+  shell(pts,H,PH,wall,{out:-0.25,inner:true}); ringTop(pts,PH,-0.25,0.03,MAT.trim); cap(pts,H,MAT.roof);
+  for(const y of [H-1.45,H-1.0,H-0.55])shell(pts,y,y+0.2,st,{out:0.05,vseg:20});
+  shell(pts,3.72,4.02,st,{out:0.06,vseg:20});
+  shell(pts,PH-0.14,PH,tube,{out:0.07,vseg:9});
+  for(let k=2;k<o.floors;k++){const y=4+(k-1)*3.2-0.32;B(xf,xf+0.42,y,y+0.1,zA,zB,MAT.trim,{seg:8,max:12})}
+  // windows
+  const skipZ=(o.balc||[]).map(z=>[z,2.6]); if(o.finZ!==undefined)skipZ.push([o.finZ,1.5]);
+  const span=zB-zA-1.2,nw=Math.max(1,Math.floor(span/3)),sp=span/nw;
+  for(let k=2;k<=o.floors;k++){const yb=4+(k-2)*3.2;
+    for(let i=0;i<nw;i++){const z=zA+0.6+(i+0.5)*sp;if(skipZ.some(([s,w])=>Math.abs(z-s)<w))continue;win(xf,yb+1.6,z,1.5,1.7,'px')}
+    for(const dx of [r+1.6,r+4.8,r+8]){if(dx>o.depth-1.5)continue;win(xf-dx,yb+1.6,z0,1.4,1.7,'nz');win(xf-dx,yb+1.6,z1,1.4,1.7,'pz')}
+  }
+  // balconies
+  for(const bz of o.balc||[])for(let k=2;k<=o.floors;k++){const yb=4+(k-2)*3.2;
+    B(xf,xf+1.8,yb-0.2,yb,bz-2.2,bz+2.2,MAT.trim,{seg:4}); railing(xf,xf+1.8,yb,bz-2.2,bz+2.2);
+    if(!(o.room&&bz===o.room.z&&k===o.room.floor))win(xf,yb+1.25,bz,2.6,2.4,'px',2,1);
+  }
+  // vertical neon fin with the hotel name
+  if(o.finTex){
+    const fz=o.finZ,img=o.finTex.image,fw=1.25,fh=fw*img.height/img.width,y1=PH+3.6,y0=Math.min(4.4,y1-fh-2),fm=signMat(o.finTex,o.fn),fy=y1-1-fh/2;
+    B(xf,xf+1.5,y0,y1,fz-0.25,fz+0.25,[st,st,st,st,MAT.finDark,MAT.finDark],{seg:4});
+    quad(xf+0.76,fy,fz+0.27,fw,fh,'pz',fm); quad(xf+0.76,fy,fz-0.27,fw,fh,'nz',fm);
+    B(xf+1.5,xf+1.58,y0,y1+0.08,fz-0.05,fz+0.05,tube); B(xf,xf+1.58,y1,y1+0.08,fz-0.05,fz+0.05,tube);
+    light(LIGHTS,xf+2.6,fy,fz,18,K(o.neonHex),o.fn);
+  }
+  // stepped deco tower on the roof
+  if(o.tower){const tz=o.finZ??zc,tw=o.towerW||3.4;
+    B(xf-6,xf-0.4,H,H+3.4,tz-tw,tz+tw,B6(wall,MAT.roof));B(xf-5,xf-1.2,H+3.4,H+5.6,tz-tw*0.62,tz+tw*0.62,B6(wall,MAT.roof));
+    for(const y of [H+2.6,H+3.0])B(xf-0.47,xf-0.35,y,y+0.16,tz-tw,tz+tw,st);
+    if(o.towerTex){const sm=signMat(o.towerTex,o.fn),sw=tw*1.85,sh=sw*0.25;quad(xf-0.37,H+0.3+sh/2,tz,sw,sh,'px',sm);light(LIGHTS,xf+3,H+1.4,tz,16,K(o.neonHex),o.fn)}
+  }
+  // horizontal sign on a roof frame
+  if(o.roofTex){const sw=o.roofW,sh=sw*o.roofAsp,x=xf-1.2,sm=signMat(o.roofTex,o.fn);
+    for(let z=zc-sw/2+0.6;z<=zc+sw/2-0.5;z+=2.6)B(x-0.06,x+0.06,PH,PH+sh+0.4,z-0.06,z+0.06,MAT.darkMetal);
+    B(x-0.08,x-0.03,PH+0.25,PH+sh+0.35,zc-sw/2,zc+sw/2,MAT.finDark);quad(x+0.02,PH+0.3+sh/2,zc,sw,sh,'px',sm);
+    light(LIGHTS,xf+2,PH+1,zc,17,K(o.neonHex),o.fn);
+  }
+  // lobby, canopy, awnings
+  const lz0=zA+0.8,lz1=zB-0.8,ez=o.entZ??o.finZ??zc;
+  quad(xf+0.03,1.85,(lz0+lz1)/2,lz1-lz0,2.9,'px',DYN.lobby,{meters:true});
+  for(let z=lz0;z<=lz1+0.01;z+=3)B(xf+0.02,xf+0.14,0.3,3.35,z-0.07,z+0.07,MAT.trim);
+  B(xf,xf+2.8,3.35,3.55,ez-2.3,ez+2.3,[st,st,MAT.trim,MAT.canopyUnder,st,st]); B(xf+2.8,xf+2.86,3.38,3.5,ez-2.3,ez+2.3,tube);
+  light(LIGHTS,xf+1.9,3.0,ez,11,WARM,()=>0.9*P.interior,{dir:[0.25,-1,0],cos:0.2});
+  if(ez-2.6>lz0+1)awning(xf,3.25,lz0,ez-2.6,1.4,o.awn); if(lz1>ez+2.6+1)awning(xf,3.25,ez+2.6,lz1,1.4,o.awn);
+  const jr=mulberry((o.z0*7|0)+999);
+  for(let i=0;i<3;i++){const x=xf-3-jr()*(o.depth-6),z=z0+3+jr()*(z1-z0-6);B(x-0.8,x+0.8,H,H+1.1,z-0.6,z+0.6,MAT.metal)}
+  return {H,PH};
+}
+hotel({z0:-126,z1:-102,depth:18,floors:5,r:4,wall:MAT.wPeach,stripe:MAT.sTeal,tube:TCYAN,finTex:TX.nPalmetto,finZ:-114,fn:hum(11),neonHex:'#00e5ff',tower:1,awn:MAT.awnTeal});
+hotel({z0:-98,z1:-62,depth:20,floors:9,wall:MAT.wMint,stripe:MAT.sMag,tube:TPINK,finTex:TX.nCoral,finZ:-88,fn:hum(12),neonHex:'#ff2e97',tower:1,awn:MAT.awnPink,balc:[-80,-73],
+  room:{z:-73,floor:7,hole:{z0:-74.5,z1:-71.5,y0:20,y1:22.6}}});
+hotel({z0:-58,z1:-34,depth:16,floors:4,wall:MAT.wLilac,stripe:MAT.sTeal,tube:TTEAL,roofTex:TX.nMoonglow,roofW:12,roofAsp:48/256,fn:buzz(13),neonHex:'#1fd1c1',awn:MAT.awnMint});
+hotel({z0:17,z1:43,depth:18,floors:6,wall:MAT.wCream,stripe:MAT.sTeal,tube:TMAG,tower:1,towerW:5.6,towerTex:TX.nSeabreeze,fn:hum(14),neonHex:'#ff6ec7',balc:[23.5,36.5],awn:MAT.awnPink});
+hotel({z0:88,z1:120,depth:20,floors:7,wall:MAT.wBlush,stripe:MAT.sViolet,tube:TVIO,finTex:TX.nOrchid,finZ:104,fn:dropout(15),neonHex:'#c86bff',tower:1,awn:MAT.awnMint,balc:[96,112]});
+// (the corner lot z 124..140 is the Last Call bar, built below)
+
+/* ---------------- hotel room, 7th floor of The Coral ---------------- */
+const RM={X0:0.6,X1:6.85,Z0:-75.5,Z1:-70.5,Y0:20,Y1:23,OZ0:-74.5,OZ1:-71.5,OY1:22.6};
+const SCR={pos:[],uv:[],mode:[]};
+function screenQuad(g,m,mode){g=g.toNonIndexed();if(m)g.applyMatrix4(m);const p=g.attributes.position.array,u=g.attributes.uv.array;for(let i=0;i<p.length;i++)SCR.pos.push(p[i]);for(let i=0;i<u.length;i++)SCR.uv.push(u[i]);for(let i=0;i<p.length/3;i++)SCR.mode.push(mode)}
+function chair(x,y,z,ry,mat){const m=xf(x,y,z,ry);
+  B(-0.32,0.32,0.36,0.46,-0.3,0.3,mat,{parent:m});B(-0.34,-0.24,0.36,0.95,-0.32,0.32,mat,{parent:m});
+  for(const s of [-1,1])B(-0.34,0.34,0.36,0.66,s*0.3-0.04,s*0.3+0.04,mat,{parent:m});
+  for(const [a,b] of [[-0.28,-0.26],[0.28,-0.26],[-0.28,0.26],[0.28,0.26]])B(a-0.03,a+0.03,0,0.36,b-0.03,b+0.03,mat,{parent:m});
+}
+function hotelRoom(){
+  const {X0,X1,Z0,Z1,Y0,Y1,OZ0,OZ1,OY1}=RM;
+  ground(X0,7,Z0,Z1,Y0+0.004,MAT.carpet,2); ceilQ(X0,7,Z0,Z1,Y1,MAT.ceil);
+  rectX(X0,Z0,-72.6,Y0,Y1,'px',MAT.paper); rectX(X0,-71.6,Z1,Y0,Y1,'px',MAT.paper); rectX(X0,-72.6,-71.6,Y0+2.15,Y1,'px',MAT.paper); rectZ(Z0,X0,7,Y0,Y1,'pz',MAT.paper);
+  // bathroom behind the back wall: door ajar, light spilling into the room
+  { const bx=-1.8;
+    ground(bx,X0,-73.3,-70.6,Y0+0.004,MAT.tile,1); ceilQ(bx,X0,-73.3,-70.6,Y0+2.6,MAT.tile);
+    rectX(bx,-73.3,-70.6,Y0,Y0+2.6,'px',MAT.tile); rectZ(-73.3,bx,X0,Y0,Y0+2.6,'pz',MAT.tile); rectZ(-70.6,bx,X0,Y0,Y0+2.6,'nz',MAT.tile);
+    B(bx+0.05,bx+0.6,Y0,Y0+0.85,-72.4,-71.6,MAT.intTrim); rectX(bx+0.01,-72.3,-71.7,Y0+1.1,Y0+1.9,'px',MAT.mirror);
+    B(-0.8,-0.4,Y0+2.55,Y0+2.6,-72.2,-71.8,DYN.lamp);
+    B(X0,X0+0.05,Y0,Y0+2.2,-72.68,-72.6,MAT.intTrim); B(X0,X0+0.05,Y0,Y0+2.2,-71.6,-71.52,MAT.intTrim); B(X0,X0+0.05,Y0+2.15,Y0+2.23,-72.68,-71.52,MAT.intTrim);
+    B(-0.025,0.025,0,2.12,0,0.95,MAT.intTrim,{parent:xf(X0+0.04,Y0,-71.6,0.5)});
+    light(ILIGHTS,-0.6,Y0+2.2,-72.0,5.5,K('#fff0d8'),()=>1.3*P.interior);
+  } rectZ(Z1,X0,7,Y0,Y1,'nz',MAT.paper);
+  rectX(X1,Z0,OZ0,Y0,Y1,'nx',MAT.paper); rectX(X1,OZ1,Z1,Y0,Y1,'nx',MAT.paper); rectX(X1,OZ0,OZ1,OY1,Y1,'nx',MAT.paper);
+  rectZ(OZ0,X1,7,Y0,OY1,'pz',MAT.intTrim); rectZ(OZ1,X1,7,Y0,OY1,'nz',MAT.intTrim); ceilQ(X1,7,OZ0,OZ1,OY1,MAT.intTrim);
+  B(X0,X1,Y0,Y0+0.12,Z0,Z0+0.03,MAT.intTrim);B(X0,X1,Y0,Y0+0.12,Z1-0.03,Z1,MAT.intTrim);B(X0,X0+0.03,Y0,Y0+0.12,Z0,Z1,MAT.intTrim);
+  B(X0,7,Y1-0.12,Y1,Z0,Z0+0.04,MAT.intTrim);B(X0,7,Y1-0.12,Y1,Z1-0.04,Z1,MAT.intTrim);
+  // bed, headboard on the north wall
+  B(1.9,3.7,Y0,Y0+0.42,Z0+0.05,Z0+2.2,MAT.rattan); B(1.95,3.65,Y0+0.42,Y0+0.66,Z0+0.1,Z0+2.15,MAT.linen);
+  B(1.93,3.67,Y0+0.66,Y0+0.72,Z0+0.75,Z0+2.17,MAT.cover);
+  B(2.05,2.75,Y0+0.66,Y0+0.82,Z0+0.15,Z0+0.6,MAT.linen); B(2.85,3.55,Y0+0.66,Y0+0.82,Z0+0.15,Z0+0.6,MAT.linen);
+  B(1.8,3.8,Y0,Y0+1.35,Z0,Z0+0.1,MAT.rattan);
+  B(0.9,1.6,Y0,Y0+0.6,Z0+0.05,Z0+0.55,MAT.rattan); cyl(1.25,Y0+0.6,Z0+0.3,0.05,0.3,MAT.intMetal,6); cyl(1.25,Y0+0.9,Z0+0.3,0.21,0.28,DYN.lamp,14,0.13);
+  B(4.0,4.7,Y0,Y0+0.6,Z0+0.05,Z0+0.55,MAT.rattan);
+  quad(2.8,Y0+2.0,Z0+0.03,1.4,0.85,'pz',MAT.art);
+  // dresser and the CRT
+  B(2.0,4.2,Y0,Y0+0.85,Z1-0.5,Z1,MAT.intWood); B(2.75,3.55,Y0+0.85,Y0+1.5,Z1-0.6,Z1-0.05,MAT.beige);
+  B(3.0,3.3,Y0+1.5,Y0+1.53,Z1-0.4,Z1-0.2,MAT.intMetal);
+  { const g=new THREE.PlaneGeometry(0.6,0.46); g.rotateY(Math.PI); g.translate(3.15,Y0+1.18,Z1-0.61); screenQuad(g,null,6); }
+  // rattan chairs, glass table, plant
+  chair(5.95,Y0,Z0+0.5,Math.PI*0.75,MAT.rattan); chair(5.2,Y0,Z1-0.6,-Math.PI*0.6,MAT.rattan);
+  cyl(4.9,Y0,Z0+0.95,0.04,0.5,MAT.intMetal,6); cyl(4.9,Y0+0.5,Z0+0.95,0.42,0.03,MAT.intGlass,12);
+  cyl(6.45,Y0,Z1-0.35,0.2,0.42,MAT.intTrim,8);
+  for(const a of [0,Math.PI/2]){const g=new THREE.PlaneGeometry(0.9,1.1);g.rotateY(a);put(g,MAT.plant,xf(6.45,Y0+0.95,Z1-0.35))}
+  // French doors swung inward
+  for(const [hz,th] of [[OZ0,-1.309],[OZ1,-1.833]]){const m=xf(X1-0.02,Y0,hz,th);
+    B(-0.03,0.03,0,2.55,0,0.06,MAT.intTrim,{parent:m});B(-0.03,0.03,0,2.55,1.39,1.45,MAT.intTrim,{parent:m});
+    B(-0.03,0.03,0,0.12,0,1.45,MAT.intTrim,{parent:m});B(-0.03,0.03,2.43,2.55,0,1.45,MAT.intTrim,{parent:m});B(-0.03,0.03,1.2,1.26,0,1.45,MAT.intTrim,{parent:m});
+    const g=new THREE.PlaneGeometry(1.35,2.4);g.rotateY(Math.PI/2);g.translate(0,1.28,0.725);put(g,MAT.clearGlass,m);
+  }
+  B(X1-0.05,X1+0.02,OY1+0.18,OY1+0.22,OZ0-0.7,OZ1+0.7,MAT.intMetal);  // curtain rod
+  // balcony chair + table
+  chair(8.25,Y0,-74.2,Math.PI,MAT.rattan); cyl(8.2,Y0,-72.9,0.04,0.55,MAT.metal,6); cyl(8.2,Y0+0.55,-72.9,0.32,0.03,MAT.white,10);
+  // interior lights: bedside lamp, CRT glow, fan bowl
+  halo(light(ILIGHTS,1.25,Y0+1.0,Z0+0.35,6,K('#ffb070'),()=>1.1*P.interior),1.25,Y0+1.04,Z0+0.3,0.9,0.6);
+  cyl(4.35,Y0+0.6,Z0+0.3,0.05,0.3,MAT.intMetal,6); cyl(4.35,Y0+0.9,Z0+0.3,0.21,0.28,DYN.lamp,14,0.13);
+  halo(light(ILIGHTS,4.35,Y0+1.0,Z0+0.35,6,K('#ffb070'),()=>0.95*P.interior),4.35,Y0+1.04,Z0+0.3,0.9,0.6);
+  light(ILIGHTS,3.15,Y0+1.2,Z1-1.3,4.5,K('#6fb0ff'),t=>P.interior*(0.7+0.3*pnoise(t,cyc(18),61)));
+  light(ILIGHTS,3.6,Y1-0.55,-73,6.5,colI,()=>0.45*P.interior);
+}
+hotelRoom();
+
+/* ---------------- Sunset Motor Inn: motel block, parking court, pylon sign with chase bulbs ---------------- */
+function motel(){
+  const x0=-13,x1=-4,z0=-17,z1=13,H=6.4;
+  B(x0,x1,0,H+0.8,z0,z1,[MAT.wCream,MAT.wCream,MAT.roof,null,MAT.wCream,MAT.wCream],{seg:4});
+  B(x1,x1+0.06,H+0.2,H+0.6,z0,z1,MAT.sOrange); B(x1,x1+0.06,H-0.1,H+0.08,z0,z1,MAT.sYellow);
+  B(x1,x1+1.6,3.0,3.2,z0,z1,MAT.trim,{seg:6}); B(x1,x1+1.8,H,H+0.15,z0,z1,MAT.trim,{seg:6});
+  for(const h of [0.45,0.95])B(x1+1.52,x1+1.6,3.2+h,3.25+h,z0,z1,MAT.rail);
+  for(let z=z0;z<=z1;z+=3)B(x1+1.5,x1+1.62,0,H,z-0.06,z+0.06,MAT.rail);
+  for(let i=0;i<8;i++){const z=z0+2+i*3.6;for(const yb of [0,3.2]){quad(x1+0.03,yb+1.05,z,0.95,2.1,'px',MAT.door,{meters:true});win(x1,yb+1.6,z+1.4,1.3,1.1,'px')}}
+  B(x1+0.1,x1+0.8,0,1.6,z1-1.6,z1-0.6,[DYN.ice,MAT.metal,MAT.metal,null,MAT.metal,MAT.metal]);
+  light(LIGHTS,x1+1.2,2.8,-8,9,K('#ffd8a0'),()=>0.8*P.lamp); light(LIGHTS,x1+1.2,2.8,6,9,K('#ffd8a0'),()=>0.8*P.lamp);
+  ground(-4,7,-17,13,0.04,MAT.asphalt,4);
+  for(let z=-15;z<=11;z+=3.2)ground(-3.8,1.2,z-0.06,z+0.06,0.07,MAT.paint,2);
+  const px=9.8,pz=10.5;
+  B(px-1.2,px-1.0,0,10.4,pz-0.1,pz+0.1,MAT.darkMetal); B(px+1.0,px+1.2,0,10.4,pz-0.1,pz+0.1,MAT.darkMetal);
+  B(px-2.2,px+2.2,6.2,10.2,pz-0.2,pz+0.2,[MAT.sTeal,MAT.sTeal,MAT.sTeal,MAT.sTeal,DYN.motel,DYN.motel]);
+  const vac=signMat(TX.nVacancy,dropout(21),2.4);
+  B(px-1.6,px+1.6,5.2,5.9,pz-0.12,pz+0.12,MAT.finDark); quad(px,5.55,pz+0.13,3.0,0.56,'pz',vac); quad(px,5.55,pz-0.13,3.0,0.56,'nz',vac);
+  for(const s of [1,-1]){const z=pz+s*0.24,per=[],arrow=[];
+    for(let x=px-2.1;x<=px+2.1;x+=0.3)per.push([x,10.1]); for(let y=9.8;y>=6.3;y-=0.3)per.push([px+2.1,y]);
+    for(let x=px+2.1;x>=px-2.1;x-=0.3)per.push([x,6.3]); for(let y=6.6;y<=9.8;y+=0.3)per.push([px-2.1,y]);
+    per.forEach(([x,y],k)=>bulb(x,y,z,'#ffe2a0',2,k,3,1,0.16));
+    for(let y=4.9;y>=3.8;y-=0.3)arrow.push([px+1.6,y]); for(let x=px+1.3;x>=px-2.4;x-=0.3)arrow.push([x,3.8]);
+    arrow.push([px-2.15,4.05],[px-2.15,3.55],[px-1.9,4.3],[px-1.9,3.3]);
+    arrow.forEach(([x,y],k)=>bulb(x,y,z,'#ff6ec7',2,k,4,1,0.18));
+  }
+  light(LIGHTS,px,8,pz,15,K('#ffb060'),hum(22));
+}
+motel();
+
+/* ---------------- Hi-Score arcade: storefront onto the strip, cabinets inside ---------------- */
+const CAB=(()=>{const s=new THREE.Shape(),pts=[[0,0],[0.78,0],[0.78,0.9],[0.84,0.94],[0.84,1.0],[0.56,1.08],[0.47,1.64],[0.62,1.7],[0.62,1.96],[0,1.96]];
+  s.moveTo(...pts[0]);pts.slice(1).forEach(p=>s.lineTo(...p));s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:0.74,bevelEnabled:false});g.translate(0,0,-0.37);return g})();
+DYN.marquee=M({map:TX.marquee,color:'#000000',unlit:1}); DYN.arcTube=M({color:'#000000',unlit:1});
+function cabinet(x,y,z,ry,mat,mode,title){
+  const m=xf(x,y,z,ry); put(CAB,mat,m);
+  const sg=new THREE.PlaneGeometry(0.58,0.46);sg.rotateY(Math.PI/2);sg.rotateZ(0.16);sg.translate(0.535,1.36,0);screenQuad(sg,m,mode);
+  const mg=new THREE.PlaneGeometry(0.7,0.24),uv=mg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,1-(title+1)/4+uv.getY(i)*0.25);
+  mg.rotateY(Math.PI/2);mg.translate(0.625,1.83,0);put(mg,DYN.marquee,m);
+  B(0.74,0.8,1.0,1.06,-0.2,-0.14,MAT.chrome,{parent:m}); B(0.74,0.8,1.0,1.04,0.05,0.25,DYN.arcTube,{parent:m});
+}
+const GLASSES=[];
+function arcade(){
+  const xf=7,x0=-7,z0=46,z1=73,r=2.5,H=7.8,PH=8.6,wall=MAT.wPink,st=MAT.sViolet;
+  const {pts,front}=foot(x0,xf,z0,z1,r,0,5);
+  shell(pts,0,PH,wall,{skip:[front]}); facadeHole(xf,z0+r,z1-r,0,PH,{z0:52,z1:62,y0:0.15,y1:3.4},wall);
+  shell(pts,H,PH,wall,{out:-0.25,inner:true}); ringTop(pts,PH,-0.25,0.03,MAT.trim); cap(pts,H,MAT.roof);
+  for(const y of [H-1.2,H-0.8])shell(pts,y,y+0.2,st,{out:0.05,vseg:20});
+  shell(pts,PH-0.14,PH,TCYAN,{out:0.07,vseg:9});
+  for(let z=50.5;z<=70;z+=3.4)win(xf,6.0,z,1.6,1.5,'px');
+  const sm=signMat(TX.nArcade,hum(31),1.7); quad(xf+0.05,4.25,57,6.8,1.7,'px',sm);
+  light(LIGHTS,xf+2.5,4.3,57,13,K('#40d8ff'),hum(31));
+  quad(xf+0.04,1.7,67.5,4.6,3.1,'px',MAT.shutter,{meters:true}); awning(xf,3.4,65,70,1.2,MAT.awnTeal);
+  for(const z of [52,55.3,58.6,62])B(xf-0.08,xf+0.06,0.15,3.4,z-0.07,z+0.07,MAT.chrome);
+  B(xf-0.08,xf+0.06,3.3,3.42,52,62,MAT.chrome); B(xf-0.08,xf+0.06,1.1,1.16,58.6,62,MAT.chrome);
+  GLASSES.push({x:xf-0.01,y0:0.15,y1:3.3,z0:52,z1:62});
+  light(LIGHTS,xf+1.6,2.0,57,9,K('#c060ff'),()=>0.9*P.interior);
+  // interior
+  const X0=-6,Z0=52,Z1=62,Y0=0.15,Y1=3.6;
+  ground(X0,7,Z0,Z1,Y0+0.005,MAT.checker,2); ceilQ(X0,7,Z0,Z1,Y1,MAT.arcCeil);
+  rectX(X0,Z0,Z1,Y0,Y1,'px',MAT.arcWall); rectZ(Z0,X0,7,Y0,Y1,'pz',MAT.arcWall); rectZ(Z1,X0,7,Y0,Y1,'nz',MAT.arcWall); rectX(6.85,Z0,Z1,3.4,Y1,'nx',MAT.arcWall);
+  const pm=signMat(TX.nPlay,hum(32),2.4); quad(X0+0.04,2.55,57,5.6,1.4,'px',pm);
+  for(const z of [54.5,59.5])B(-4,4,Y1-0.05,Y1,z-0.04,z+0.04,DYN.arcTube);
+  const cm=[MAT.cabBlack,MAT.cabPurple,MAT.cabTeal];
+  for(let i=0;i<10;i++)cabinet(-5.2+i*0.95,Y0,Z0+0.02,-Math.PI/2,cm[i%3],i%6,i%4);
+  for(let i=0;i<6;i++)cabinet(-5.2+i*0.95,Y0,Z1-0.02,Math.PI/2,cm[(i+1)%3],(i+3)%6,(i+2)%4);
+  B(4.6,5.4,Y0,Y0+1.6,Z1-0.6,Z1,[MAT.cabTeal,MAT.cabTeal,MAT.cabTeal,null,MAT.cabTeal,MAT.cabTeal]);
+  light(ILIGHTS,0.5,3.2,57,9,K('#c8a8ff'),()=>0.45*P.interior);
+  light(ILIGHTS,-0.5,1.5,53.4,5,K('#ff4fa8'),()=>P.interior);
+  light(ILIGHTS,-2.8,1.5,60.6,4.5,K('#3fe0ff'),()=>P.interior);
+  light(ILIGHTS,-5.3,2.6,57,6,K('#ff6ec7'),hum(32));
+}
+arcade();
+
+/* ---------------- Last Call: a small bar, neon on the back wall, window onto the street ---------------- */
+DYN.bottles=M({map:TX.bottles,color:'#000000',unlit:1}); DYN.juke=M({map:TX.juke,color:'#000000',unlit:1}); DYN.pendant=M({color:'#000000',unlit:1,side:THREE.DoubleSide});
+function bar(){
+  const xf=7,x0=-7,z0=124,z1=140,r=2.5,H=7.2,PH=8.0,wall=MAT.wSand,st=MAT.sOrange;
+  const {pts,front}=foot(x0,xf,z0,z1,r,0);
+  shell(pts,0,PH,wall,{skip:[front]}); facadeHole(xf,z0+r,z1-r,0,PH,{z0:127.5,z1:136.5,y0:0.15,y1:3.3},wall);
+  shell(pts,H,PH,wall,{out:-0.25,inner:true}); ringTop(pts,PH,-0.25,0.03,MAT.trim); cap(pts,H,MAT.roof);
+  for(const y of [H-1.2,H-0.8])shell(pts,y,y+0.2,st,{out:0.05,vseg:20});
+  shell(pts,PH-0.14,PH,TORANGE,{out:0.07,vseg:9});
+  for(let z=127.5;z<=137;z+=3)win(xf,5.6,z,1.5,1.5,'px');
+  const sw=10,sh=sw*48/256,x=xf-1.2,lc=signMat(TX.nLastCall,hum(81),2.2);
+  for(let z=132-sw/2+0.6;z<=132+sw/2-0.5;z+=2.6)B(x-0.06,x+0.06,PH,PH+sh+0.4,z-0.06,z+0.06,MAT.darkMetal);
+  B(x-0.08,x-0.03,PH+0.25,PH+sh+0.35,132-sw/2,132+sw/2,MAT.finDark); quad(x+0.02,PH+0.3+sh/2,132,sw,sh,'px',lc);
+  light(LIGHTS,xf+2,PH+1,132,16,K('#ff6ec7'),hum(81));
+  quad(xf+0.05,3.95,132,4.4,1.1,'px',signMat(TX.nCocktails,hum(82),2.0));
+  for(const z of [127.5,130.5,133.5,136.5])B(xf-0.08,xf+0.06,0.15,3.3,z-0.07,z+0.07,MAT.chrome);
+  B(xf-0.08,xf+0.06,3.2,3.32,127.5,136.5,MAT.chrome);
+  GLASSES.push({x:xf-0.01,y0:0.15,y1:3.2,z0:127.5,z1:136.5});
+  light(LIGHTS,xf+1.6,2.0,132,9,K('#ffa0c8'),()=>0.9*P.interior);
+  const X0=-6,X1=6.85,Z0=126,Z1=138,Y0=0.15,Y1=3.5;
+  ground(X0,7,Z0,Z1,Y0+0.005,MAT.checker,2); ceilQ(X0,7,Z0,Z1,Y1,MAT.panel);
+  rectX(X0,Z0,Z1,Y0,Y1,'px',MAT.panel); rectZ(Z0,X0,7,Y0,Y1,'pz',MAT.panel); rectZ(Z1,X0,7,Y0,Y1,'nz',MAT.panel);
+  rectX(X1,Z0,127.5,Y0,Y1,'nx',MAT.panel); rectX(X1,136.5,Z1,Y0,Y1,'nx',MAT.panel); rectX(X1,127.5,136.5,3.3,Y1,'nx',MAT.panel);
+  rectZ(127.5,X1,7,Y0,3.3,'pz',MAT.intTrim); rectZ(136.5,X1,7,Y0,3.3,'nz',MAT.intTrim);
+  // back bar: backlit bottles, shelves, neon tubes, script sign
+  B(X0,X0+0.6,Y0,Y0+1.0,127.4,136.6,[MAT.panel,MAT.panel,MAT.barTop,null,MAT.panel,MAT.panel]);
+  quad(X0+0.03,Y0+1.85,132,7.6,1.5,'px',DYN.bottles);
+  for(const y of [Y0+1.18,Y0+1.6,Y0+2.02,Y0+2.6])B(X0,X0+0.32,y-0.03,y,128.2,135.8,MAT.intWood);
+  quad(X0+0.04,Y0+3.0,132,2.6,0.65,'px',signMat(TX.nCocktails,hum(83),2.2));
+  B(X0+0.02,X0+0.07,Y0+2.78,Y0+2.83,127.2,136.8,TPINK); B(X0+0.02,X0+0.07,Y0+0.95,Y0+3.2,127.0,127.06,TCYAN); B(X0+0.02,X0+0.07,Y0+0.95,Y0+3.2,136.94,137.0,TCYAN);
+  // counter, foot rail, stools, pendants
+  B(-3.6,-2.95,Y0,Y0+1.02,127.8,136.2,[MAT.panel,MAT.panel,null,null,MAT.panel,MAT.panel]);
+  B(-3.75,-2.75,Y0+1.02,Y0+1.1,127.6,136.4,MAT.barTop); B(-2.8,-2.74,Y0+0.22,Y0+0.27,127.9,136.1,MAT.chrome);
+  for(let z=128.4;z<136;z+=1.25){cyl(-2.15,Y0,z,0.035,0.72,MAT.chrome,10);cyl(-2.15,Y0+0.72,z,0.2,0.09,MAT.vinyl,16);cyl(-2.15,Y0,z,0.18,0.03,MAT.chrome,16)}
+  const pl=[];
+  for(const z of [129.5,132,134.5]){B(-3.23,-3.21,Y0+2.65,Y1,z-0.01,z+0.01,MAT.darkMetal);put(new THREE.CylinderGeometry(0.06,0.24,0.26,16,1,true),DYN.pendant,new THREE.Matrix4().makeTranslation(-3.22,Y0+2.52,z));pl.push(z)}
+  // jukebox, tables by the window
+  B(3.0,4.1,Y0,Y0+1.55,Z1-0.6,Z1,[MAT.cabPurple,MAT.cabPurple,MAT.chrome,null,MAT.cabPurple,MAT.cabPurple]); quad(3.55,Y0+0.9,Z1-0.61,0.95,1.4,'nz',DYN.juke);
+  for(const z of [128.6,131.8]){cyl(4.6,Y0,z,0.05,0.72,MAT.chrome,10);cyl(4.6,Y0+0.72,z,0.42,0.04,MAT.barTop,18);chair(4.6,Y0,z-0.75,-Math.PI/2,MAT.vinyl);chair(4.6,Y0,z+0.75,Math.PI/2,MAT.vinyl)}
+  light(ILIGHTS,-5.2,Y0+2.0,132,7.5,K('#ff9ad0'),t=>1.3*hum(83)(t));
+  B(-6,6.8,Y1-0.06,Y1-0.01,Z0+0.02,Z0+0.08,TPINK); B(-6,6.8,Y1-0.06,Y1-0.01,Z1-0.08,Z1-0.02,TCYAN);
+  light(ILIGHTS,0.5,Y1-0.3,Z0+0.4,7,K('#ff4fa8'),t=>0.7*hum(102)(t)); light(ILIGHTS,0.5,Y1-0.3,Z1-0.4,7,K('#00d8ff'),t=>0.7*hum(101)(t));
+  const p1=light(ILIGHTS,-3.2,Y0+2.3,129.8,5.5,K('#ffc890'),()=>1.4*P.interior), p2=light(ILIGHTS,-3.2,Y0+2.3,134.2,5.5,K('#ffc890'),()=>1.4*P.interior);
+  halo(p1,-3.22,Y0+2.4,129.5,0.8,0.7); halo(p1,-3.22,Y0+2.4,132,0.8,0.35); halo(p2,-3.22,Y0+2.4,132,0.8,0.35); halo(p2,-3.22,Y0+2.4,134.5,0.8,0.7);
+  light(ILIGHTS,3.55,Y0+1.0,Z1-1.4,4.5,K('#40d8ff'),()=>0.8*P.interior);
+  light(ILIGHTS,2,Y1-0.3,131.5,9,K('#c8a8ff'),()=>0.55*P.interior);
+}
+bar();

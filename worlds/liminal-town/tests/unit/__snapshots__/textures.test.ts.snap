@@ -1,0 +1,35 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`recipes > every texture has the same pixels on every run 1`] = `
+{
+  "asphalt": "09241beea9a1",
+  "bark": "ab7016c43d91",
+  "beigeSiding": "749679528578",
+  "blueSiding": "067b9c44186f",
+  "brownBrick": "186182a3e00c",
+  "ceilingTiles": "d00b9915a4cd",
+  "chainLink": "ff1f8097a418",
+  "checkerFloor": "8636172065e8",
+  "concrete": "7d6d5055bfb2",
+  "corrugated": "1daa780f19be",
+  "dinerStucco": "504f840bcbf8",
+  "dinerWall": "222aaa5d31f4",
+  "dirt": "bab61269e6ad",
+  "foliage": "a8d174a2a4b8",
+  "formica": "ab2e43abcfd2",
+  "glassDrops": "08d19b852bdb",
+  "grass": "ead1ae08bf11",
+  "gravel": "114f1cc367e5",
+  "greenStucco": "68a72dd0bf3f",
+  "laundromat": "19a87594a1b7",
+  "metal": "ced2dc6b45bb",
+  "redBrick": "618abed68565",
+  "shingles": "719fc0374824",
+  "vinyl": "debd414d6915",
+  "warmStucco": "4f549bee0af3",
+  "whitePaint": "bb70cca231f0",
+  "windowPane": "2c6562aa72e3",
+  "wood": "953bb4457690",
+  "yellowPaint": "1586f4aa1dbd",
+}
+`;

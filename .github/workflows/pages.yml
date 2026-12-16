@@ -1,0 +1,51 @@
+# Publishes the Virtual Worlds site to GitHub Pages on every push to main.
+#
+# Plain worlds are published as they are. Worlds with a package.json are checked and built
+# first (see scripts/build-site.mjs). If anything fails, nothing is published, and the live
+# site keeps its last good version.
+#
+# Needs the repo's Settings -> Pages -> Source set to "GitHub Actions".
+name: Publish site
+
+on:
+  push:
+    branches: [main]
+  # Adds a "Run workflow" button on the Actions tab, to publish again without a push.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One publish at a time. A newer push waits instead of cancelling one halfway.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # Each action is pinned to the exact release it was written against.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: worlds/*/package-lock.json
+      - name: Check and build every world
+        run: node scripts/build-site.mjs
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

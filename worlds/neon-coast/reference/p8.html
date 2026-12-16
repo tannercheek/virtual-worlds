@@ -1,0 +1,216 @@
+
+/* ---------------- UI ---------------- */
+const moodOpts=Object.entries(MOODS).map(([k,v])=>[k,v.label]);
+const GROUPS=[
+  {name:'Atmosphere',open:true,items:[
+    {k:'mood',type:'select',label:'Mood preset',opts:moodOpts},
+    {k:'fog',label:'Fog density',min:0,max:0.02,step:0.0002},{k:'haze',label:'Low haze / sea mist',min:0,max:2,step:0.01},{k:'hazeHeight',label:'Haze height (m)',min:1,max:40,step:0.5},
+    {k:'fogColor',type:'color',label:'Horizon colour'},{k:'skyMid',type:'color',label:'Sky colour (middle)'},{k:'skyTop',type:'color',label:'Sky colour (overhead)'},
+    {k:'ambientColor',type:'color',label:'Ambient colour'},{k:'ambient',label:'Ambient strength',min:0,max:1.5,step:0.01},
+    {k:'keyColor',type:'color',label:'Sun / moon light colour'},{k:'key',label:'Sun / moon light strength',min:0,max:1.5,step:0.01},
+    {k:'shafts',label:'Light shafts & glow in the air',min:0,max:2,step:0.01}]},
+  {name:'Sky & sun',items:[
+    {k:'sunElev',label:'Sun height (°)',min:-20,max:40,step:0.5},{k:'sunAz',label:'Sun & moon direction (°)',min:0,max:360,step:1},
+    {type:'button',id:'sunToView',label:'Put the sun in this view'},
+    {k:'sunSize',label:'Sun size (°)',min:2,max:20,step:0.5},{k:'sunStripes',label:'Sun stripes',min:0,max:12,step:1},
+    {k:'sunTop',type:'color',label:'Sun colour (top)'},{k:'sunBottom',type:'color',label:'Sun colour (bottom)'},{k:'sunGlow',label:'Sun glow',min:0,max:1.5,step:0.01},
+    {k:'moon',label:'Moon',min:0,max:1.5,step:0.01},{k:'moonElev',label:'Moon height (°)',min:2,max:60,step:0.5},
+    {k:'stars',label:'Stars',min:0,max:1.5,step:0.01},{k:'mountains',label:'Mountain silhouette',min:0,max:1.5,step:0.01},{k:'skyline',label:'Distant skyline',min:0,max:1.5,step:0.01},
+    {k:'synthGrid',label:'Neon grid on the water',min:0,max:1.5,step:0.01}]},
+  {name:'Weather',open:true,items:[
+    {k:'rain',label:'Rain',min:0,max:1,step:0.01},{k:'wet',label:'Wet streets',min:0,max:1,step:0.01},{k:'wind',label:'Wind',min:0,max:1,step:0.01},
+    {k:'waves',label:'Waves',min:0,max:1.5,step:0.01},{k:'heat',label:'Heat shimmer',min:0,max:1.5,step:0.01},{k:'dust',label:'Dust in the air',min:0,max:1,step:0.01},
+    {k:'drops',label:'Drops on window glass',min:0,max:1,step:0.01}]},
+  {name:'Lights',items:[
+    {k:'neon',label:'Neon signs',min:0,max:2,step:0.01},{k:'neonFlicker',label:'Neon flicker',min:0,max:1,step:0.01},
+    {k:'lampA',type:'color',label:'Streetlight colour A'},{k:'lampB',type:'color',label:'Streetlight colour B'},{k:'lamp',label:'Streetlights',min:0,max:2,step:0.01},
+    {k:'windows',label:'Lit windows',min:0,max:1,step:0.01},{k:'interiorColor',type:'color',label:'Interior light colour'},{k:'interior',label:'Interiors & lobbies',min:0,max:2,step:0.01},
+    {k:'search',label:'Searchlights',min:0,max:1.5,step:0.01}]},
+  {name:'Glow & reflections',items:[
+    {k:'bloom',label:'Glow',min:0,max:2,step:0.01},{k:'bloomThr',label:'Glow threshold',min:0.2,max:1.5,step:0.01},{k:'bloomRadius',label:'Glow radius',min:0.5,max:3,step:0.05},
+    {k:'halos',label:'Light halos',min:0,max:2,step:0.01},
+    {k:'reflect',label:'Wet reflections',min:0,max:2,step:0.01},{k:'reflectLen',label:'Reflection length',min:0.1,max:0.8,step:0.01},{k:'shadows',label:'Blob shadows',min:0,max:1,step:0.01}]},
+  {name:'Render style',open:true,items:[
+    {type:'button',id:'stylePS4',label:'PS4 look'},{type:'button',id:'stylePS3',label:'PS3 look'},{type:'button',id:'stylePS2',label:'PS2 look'},
+    {k:'res',type:'select',label:'Preview resolution',opts:[[360,'640 × 360'],[540,'960 × 540'],[720,'1280 × 720'],[1080,'1920 × 1080']]},
+    {k:'smoothTex',type:'select',label:'Texture filtering',opts:[[1,'Smooth (mipmapped)'],[0,'Pixel (nearest)']]},
+    {k:'pixel',type:'select',label:'Lighting',opts:[[1,'Per-pixel'],[0,'Per-vertex (Gouraud)']]},
+    {k:'pbr',type:'select',label:'Materials',opts:[[1,'Physically based (PS4)'],[0,'Classic (PS3)']]},
+    {k:'shadowStr',label:'Sun / moon shadows',min:0,max:1,step:0.01},{k:'cascades',type:'select',label:'Shadow detail',opts:[[3,'3 cascades (sharp near, far reach)'],[1,'Single map']]},
+    {k:'ao',label:'Ambient occlusion',min:0,max:1.5,step:0.01},
+    {k:'ssr',label:'Screen-space reflections',min:0,max:1.5,step:0.01},{k:'volQ',type:'select',label:'Volumetric light',opts:[[1,'On'],[0,'Off']]},
+    {k:'taa',type:'select',label:'Temporal anti-aliasing',opts:[[1,'On (TAA)'],[0,'Off']]},{k:'fxaa',type:'select',label:'FXAA (when TAA is off)',opts:[[1,'On'],[0,'Off']]},
+    {k:'sharpen',label:'Sharpen (with TAA)',min:0,max:1,step:0.01},
+    {k:'tonemap',type:'select',label:'Highlights',opts:[[2,'Filmic'],[1,'Soft roll-off'],[0,'Hard clip']]},{k:'exposure',label:'Exposure',min:0.5,max:2,step:0.01},
+    {k:'snap',label:'Vertex wobble',min:0,max:1,step:0.05},{k:'affine',label:'Texture warp',min:0,max:1,step:0.05},
+    {k:'bits',label:'Colour depth (bits)',min:4,max:8,step:1},{k:'dither',label:'Dither',min:0,max:1.5,step:0.05},
+    {k:'grain',label:'Grain',min:0,max:0.3,step:0.01},{k:'vignette',label:'Vignette',min:0,max:1.5,step:0.05},
+    {k:'sat',label:'Saturation',min:0,max:1.5,step:0.01},{k:'contrast',label:'Contrast',min:0.5,max:1.6,step:0.01},{k:'bright',label:'Brightness',min:-0.3,max:0.3,step:0.01}],
+    note:'PS4 look: 1080p, physically based materials, cascaded shadows, screen-space reflections, volumetric light, TAA. If it stutters, drop the preview resolution or turn off volumetric light first. PS3 look: the previous renderer. PS2 look: the original 360p pixel style.'},
+  {name:'VHS layer',items:[
+    {k:'vhsScan',label:'Scanlines',min:0,max:1,step:0.01},{k:'vhsChroma',label:'Colour bleed',min:0,max:1,step:0.01},
+    {k:'vhsWobble',label:'Tracking wobble',min:0,max:1,step:0.01},{k:'vhsNoise',label:'Tape noise',min:0,max:1,step:0.01}],
+    note:'Off by default. Everything here is loop-safe.'},
+  {name:'Camera',items:[{k:'fov',label:'Field of view',min:20,max:100,step:1},
+    {k:'camMove',type:'select',label:'Camera move',opts:[[0,'Off (still camera)'],[1,'Handheld drift'],[2,'Dolly in and back'],[3,'Truck side to side'],[4,'Orbit swing'],[5,'Crane up and back']]},
+    {k:'camAmt',label:'Move amount',min:0,max:3,step:0.05},{k:'camCycles',label:'Moves per loop',min:1,max:4,step:1}],
+    note:'Moves are offsets from the current view and land exactly back on it at the loop point.'},
+  {name:'Loop & export',open:true,items:[
+    {k:'loop',label:'Loop length (s)',min:2,max:20,step:0.5},
+    {k:'fps',type:'select',label:'Frame rate',opts:[[24,'24 fps'],[30,'30 fps']]},
+    {k:'out',type:'select',label:'Output size',opts:[[0,'Same as preview'],[1080,'1080p'],[2160,'4K (2160p)']]},
+    {k:'exportMode',type:'select',label:'Export rendering',opts:[[0,'Render at output size (sharp)'],[1,'Upscale preview pixels (PS2)']]},
+    {k:'exportAA',type:'select',label:'Export anti-aliasing',opts:[[1,'1 sample (fastest)'],[4,'4 samples'],[8,'8 samples'],[16,'16 samples']]},
+    {k:'motionBlur',label:'Motion blur (exports)',min:0,max:1,step:0.05},
+    {k:'ssaa',type:'select',label:'Supersampling',opts:[[0,'Off'],[1,'2× (1080p output)']]}],
+    note:'Loops export as numbered PNG frames. Zips are built from stored frames and split into parts under 3.5 GB; Export to folder (shown when the page is opened on its own in Chrome or Edge) writes each frame straight to disk. The last frame flows straight into the first.'}
+];
+const fmt=(it,v)=>it.type==='color'||it.type==='select'?'':(+v).toFixed(it.step>=1?0:it.step>=0.01?2:it.step>=0.001?3:4);
+const ctl=document.getElementById('controls');
+ctl.innerHTML=GROUPS.map(g=>`<details${g.open?' open':''}><summary>${g.name}</summary>${g.items.map(it=>{
+  if(it.type==='button')return `<div class="btns"><button id="${it.id}">${it.label}</button></div>`;
+  const id='p-'+it.k;
+  if(it.type==='select')return `<div class="row"><label for="${id}">${it.label}</label><select id="${id}" data-k="${it.k}">${it.opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></div>`;
+  if(it.type==='color')return `<div class="row"><label for="${id}">${it.label}</label><input type="color" id="${id}" data-k="${it.k}"></div>`;
+  return `<div class="row"><label for="${id}">${it.label}<b id="v-${it.k}"></b></label><input type="range" id="${id}" data-k="${it.k}" min="${it.min}" max="${it.max}" step="${it.step}"></div>`;
+}).join('')}${g.note?`<p class="note">${g.note}</p>`:''}</details>`).join('');
+const ITEMS={}; GROUPS.forEach(g=>g.items.forEach(it=>{if(it.k)ITEMS[it.k]=it}));
+function syncControl(k){const el=document.getElementById('p-'+k);if(!el)return;el.value=P[k];const v=document.getElementById('v-'+k);if(v)v.textContent=fmt(ITEMS[k],P[k])}
+function syncAll(){Object.keys(ITEMS).forEach(syncControl);updateTime()}
+function applyMood(name){if(!MOODS[name])return;Object.assign(P,MOODS[name]);delete P.label;P.mood=name}
+ctl.addEventListener('input',e=>{
+  const k=e.target.dataset.k;if(!k)return;const it=ITEMS[k];
+  P[k]=it.type==='color'||k==='mood'?e.target.value:+e.target.value; syncControl(k);
+  if(k==='res')setRes(P.res);
+  if(k==='smoothTex'){setTexFilter(!!P.smoothTex);fit()}
+  if(k==='mood'){applyMood(P.mood);syncAll()}
+  if(k==='loop'||k==='fps'){t=t%P.loop;updateTime()}
+});
+function applyStyle(st){Object.assign(P,st);resetTAA();setTexFilter(!!P.smoothTex);setRes(P.res);syncAll();toast('Render style applied')}
+document.getElementById('stylePS4').onclick=()=>applyStyle(STYLE_PS4); document.getElementById('stylePS3').onclick=()=>applyStyle(STYLE_PS3); document.getElementById('stylePS2').onclick=()=>applyStyle(STYLE_PS2);
+document.getElementById('sunToView').onclick=()=>{const f=new THREE.Vector3();cam.getWorldDirection(f);P.sunAz=Math.round(((Math.atan2(f.z,f.x)/D2R)+360)%360);syncControl('sunAz');toast('Sun moved into view')};
+// shots
+const shotsEl=document.getElementById('shots'); let mine=[];
+try{mine=JSON.parse(localStorage.getItem('neoncoast-shots')||'[]')}catch(e){mine=[]}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function drawShots(){
+  shotsEl.innerHTML=SHOTS.map((s,i)=>`<button data-shot="${i}">${s.name}</button>`).join('')+
+    mine.map((s,i)=>`<span class="mine"><button data-mine="${i}">${esc(s.name)}</button><button data-del="${i}" aria-label="Delete ${esc(s.name)}">×</button></span>`).join('');
+}
+drawShots();
+shotsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.shot)setShot(SHOTS[+b.dataset.shot]);
+  if(b.dataset.mine){const s=mine[+b.dataset.mine];cam.position.set(...s.p);yaw=s.yaw;pitch=s.pitch;P.fov=s.fov;syncControl('fov');if(s.sun!==undefined){P.sunAz=s.sun;syncControl('sunAz')}}
+  if(b.dataset.del){mine.splice(+b.dataset.del,1);storeShots();drawShots()}});
+function storeShots(){try{localStorage.setItem('neoncoast-shots',JSON.stringify(mine))}catch(e){}}
+document.getElementById('saveShot').onclick=()=>{mine.push({name:'View '+(mine.length+1),p:cam.position.toArray().map(v=>+v.toFixed(2)),yaw:+yaw.toFixed(4),pitch:+pitch.toFixed(4),fov:P.fov,sun:P.sunAz});storeShots();drawShots();toast('View saved')};
+document.getElementById('copyLook').onclick=async()=>{
+  const data=JSON.stringify({settings:P,camera:{p:cam.position.toArray().map(v=>+v.toFixed(2)),yaw:+yaw.toFixed(4),pitch:+pitch.toFixed(4)}},null,1);
+  try{await navigator.clipboard.writeText(data);toast('Settings copied')}catch(e){document.getElementById('pasteBox').value=data;document.querySelector('#pasteBox').closest('details').open=true;toast('Copy blocked: settings placed in the paste box')}
+};
+document.getElementById('applyPaste').onclick=()=>{
+  try{const o=JSON.parse(document.getElementById('pasteBox').value);const s=o.settings||o;
+    for(const k of Object.keys(DEFAULTS)) if(k in s && typeof s[k]===typeof DEFAULTS[k]) P[k]=s[k];
+    if(o.camera){cam.position.set(...o.camera.p);yaw=o.camera.yaw;pitch=o.camera.pitch}
+    setTexFilter(!!P.smoothTex);setRes(P.res);syncAll();toast('Settings applied')}catch(e){toast('That doesn’t look like copied settings')}
+};
+// transport
+let t=0,playing=true,last=performance.now(),exporting=false,cancelReq=false;
+const playBtn=document.getElementById('play'), scrub=document.getElementById('scrub'), timeEl=document.getElementById('time');
+function togglePlay(){playing=!playing;playBtn.textContent=playing?'Pause':'Play'}
+playBtn.onclick=togglePlay;
+scrub.addEventListener('input',()=>{t=scrub.value/1000*P.loop;if(playing)togglePlay();updateTime()});
+function updateTime(){timeEl.textContent=`${t.toFixed(2)} / ${P.loop.toFixed(2)} s`;scrub.value=Math.round(t/P.loop*1000)}
+const toastEl=document.getElementById('toast'); let tt;
+function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2600)}
+
+/* ---------------- export ---------------- */
+let DL=null;
+(async()=>{try{if(window.claude&&window.claude.use)DL=await window.claude.use('downloads')}catch(e){DL=null}})();
+const oc=document.createElement('canvas'), octx=oc.getContext('2d');
+function outSize(){const oh=P.out||H;return [Math.round(oh*16/9/2)*2,oh]}
+// sharp exports render at the output size (2x for supersampling), pixel exports upscale the preview
+function renderHeight(){return P.exportMode===0&&P.out?Math.min(2160,P.out*(P.ssaa&&P.out<=1080?2:1)):H}
+async function atExportRes(fn){const prev=H,target=renderHeight();if(target!==H)setRes(target);try{return await fn()}finally{if(H!==prev)setRes(prev)}}
+function drawOut(){const [ow,oh]=outSize();if(oc.width!==ow||oc.height!==oh){oc.width=ow;oc.height=oh}octx.imageSmoothingEnabled=P.exportMode===0;octx.imageSmoothingQuality='high';octx.drawImage(canvas,0,0,ow,oh)}
+const toBlob=()=>new Promise(r=>oc.toBlob(r,'image/png'));
+function anchorSave(name,blob){try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);return true}catch(e){return false}}
+async function save(name,blob,isImage){
+  if(DL){for(let tries=0;tries<40;tries++){try{await DL.save({filename:name,data:blob});toast('Saved '+name);return true}catch(e){const c=e&&e.code;
+    if(c==='rate_limited'){await new Promise(r=>setTimeout(r,1500));continue}if(c==='declined'){toast('Save cancelled');return false}break}}}
+  anchorSave(name,blob);
+  if(isImage){document.getElementById('modalImg').src=URL.createObjectURL(blob);document.getElementById('modal').classList.add('on')}
+  else toast('Download started: '+name);
+  return true;
+}
+document.getElementById('modalClose').onclick=()=>document.getElementById('modal').classList.remove('on');
+const stamp=()=>new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
+document.getElementById('still').onclick=async()=>{
+  await atExportRes(async()=>{const N=Math.round(P.loop*P.fps);renderAt(t/P.loop,Math.floor(t/P.loop*N),P.exportAA);drawOut()});resetTAA();
+  const b=await toBlob(); save(`coast_${stamp()}_${oc.width}x${oc.height}.png`,b,true);
+};
+const CRC=(()=>{const tb=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;tb[n]=c>>>0}return tb})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+// stored zip built from Blobs (the browser keeps frame data, not the JS heap)
+function makeZip(files){
+  const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  for(const f of files){
+    const nm=enc.encode(f.name),n=f.size,h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(12,0x21,true);h.setUint32(14,f.crc,true);h.setUint32(18,n,true);h.setUint32(22,n,true);h.setUint16(26,nm.length,true);
+    parts.push(h.buffer,nm,f.blob);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(14,0x21,true);c.setUint32(16,f.crc,true);c.setUint32(20,n,true);c.setUint32(24,n,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cd.push(c.buffer,nm);off+=30+nm.length+n;
+  }
+  const cdSize=cd.reduce((s,p)=>s+p.byteLength,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdSize,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cd,e.buffer],{type:'application/zip'});
+}
+const prog=document.getElementById('prog'), loopBtn=document.getElementById('loopx'), cancelBtn=document.getElementById('cancel'), stillBtn=document.getElementById('still'), folderBtn=document.getElementById('folderx');
+if('showDirectoryPicker' in window&&window.self===window.top)folderBtn.hidden=false;
+cancelBtn.onclick=()=>cancelReq=true;
+loopBtn.onclick=()=>exportLoop(null);
+folderBtn.onclick=async()=>{let dir;try{dir=await window.showDirectoryPicker({mode:'readwrite'})}catch(e){if(!(e&&e.name==='AbortError'))toast('Folder export isn’t available here. Use Export loop.');return}exportLoop(dir)};
+async function exportLoop(dir){
+  const N=Math.round(P.loop*P.fps),[ow,oh]=outSize(),parts=[[]],LIMIT=3.5e9;let bytes=0;
+  exporting=true;cancelReq=false;loopBtn.disabled=stillBtn.disabled=folderBtn.disabled=true;cancelBtn.hidden=false;
+  try{
+    await atExportRes(async()=>{
+      for(let i=0;i<N;i++){
+        if(cancelReq)break;
+        renderAt(i/N,i,P.exportAA); drawOut();
+        const blob=await toBlob(), name=`frame_${String(i).padStart(5,'0')}.png`;
+        if(dir){const fh=await dir.getFileHandle(name,{create:true}),w=await fh.createWritable();await w.write(blob);await w.close()}
+        else{const buf=new Uint8Array(await blob.arrayBuffer());if(bytes+buf.length>LIMIT&&parts[parts.length-1].length){parts.push([]);bytes=0}
+          parts[parts.length-1].push({name,blob,crc:crc32(buf),size:buf.length});bytes+=buf.length+120}
+        prog.style.transform=`scaleX(${(i+1)/N})`; timeEl.textContent=`Frame ${i+1} / ${N}`;
+        await new Promise(r=>setTimeout(r,0));
+      }
+    });
+  }catch(e){toast('Export stopped: '+((e&&e.message)||e));cancelReq=true}
+  finally{exporting=false;resetTAA();loopBtn.disabled=stillBtn.disabled=folderBtn.disabled=false;cancelBtn.hidden=true;prog.style.transform='scaleX(0)';updateTime()}
+  if(cancelReq){toast('Export cancelled');return}
+  const info=new TextEncoder().encode(`Neon Coast loop\nFrames: ${N}\nFrame rate: ${P.fps} fps\nLength: ${P.loop} s\nSize: ${ow} x ${oh}\n${parts.length>1?`Parts: ${parts.length} zips; unzip them into one folder.\n`:''}\nImport the PNGs as an image sequence at ${P.fps} fps.\nThe sequence loops seamlessly: frame_00000 follows the last frame.\n\nSettings:\n${JSON.stringify(P)}\n`);
+  if(dir){const fh=await dir.getFileHandle('loop_info.txt',{create:true}),w=await fh.createWritable();await w.write(info);await w.close();toast(`Saved ${N} frames to the folder`);return}
+  parts[parts.length-1].push({name:'loop_info.txt',blob:new Blob([info]),crc:crc32(info),size:info.length});
+  const base=`coast_loop_${P.loop}s_${P.fps}fps_${ow}x${oh}`;
+  for(let k=0;k<parts.length;k++)await save(parts.length>1?`${base}_part${k+1}of${parts.length}.zip`:`${base}.zip`,makeZip(parts[k]),false);
+}
+
+/* ---------------- main loop ---------------- */
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min(0.1,(now-last)/1000); last=now;
+  if(exporting)return;
+  move(dt);
+  if(playing){t=(t+dt)%P.loop;updateTime()}
+  const N=Math.round(P.loop*P.fps); renderAt(t/P.loop,Math.floor(t/P.loop*N));
+}
+setTexFilter(!!P.smoothTex); setShot(SHOTS[0]); setRes(P.res); syncAll(); requestAnimationFrame(frame);
+window.__city={setShot:i=>setShot(SHOTS[i]),set:o=>{if(o.mood)applyMood(o.mood);const r={...o};delete r.mood;Object.assign(P,r);setTexFilter(!!P.smoothTex);setRes(P.res);syncAll()},render:(t01,i)=>{move(0);renderAt(t01,i||0,P.exportAA)},renderLive:(t01,n)=>{move(0);for(let k=0;k<(n||1);k++)renderAt(t01,0)},pause:()=>{if(playing)togglePlay()},SHOTS};
+window.__cityDbg={rtLDR,png:(t)=>{const w=t.width,h=t.height,u=new Uint8Array(w*h*4);renderer.readRenderTargetPixels(t,0,0,w,h,u);const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h);for(let y=0;y<h;y++)im.data.set(u.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);g.putImageData(im,0,0);return c.toDataURL()},renderer,rtVol,rtSSR,rtAO,rt,volMat,ssrMat,compMat,G,P,PU,read:(t)=>{const w=t.width,h=t.height,hf=t.texture.type===THREE.HalfFloatType,raw=hf?new Uint16Array(w*h*4):new Uint8Array(w*h*4);renderer.readRenderTargetPixels(t,0,0,w,h,raw);const b=hf?Float32Array.from(raw,THREE.DataUtils.fromHalfFloat):Float32Array.from(raw,v=>v/255);let s=[0,0,0,0],mx=[0,0,0,0];for(let i=0;i<w*h;i++)for(let c=0;c<4;c++){const v=b[i*4+c];s[c]+=v;mx[c]=Math.max(mx[c],v)}return {avg:s.map(v=>v/(w*h)),max:mx,w,h}}};
+window.__cityStats=()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles,halfFloat:HF,lights:LIGHTS.length,interiorLights:ILIGHTS.length,halos:HALOS.length,res:[W,H],shadows:G.uShadowOn.value,cascades:G.uCasN.value,shadowSize:SHADOW_SIZE,pbr:P.pbr,ssr:P.ssr,vol:P.volQ,taa:P.taa,exportAA:P.exportAA});
+}
+</script>
+</body>
+</html>

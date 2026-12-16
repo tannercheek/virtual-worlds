@@ -1,0 +1,259 @@
+
+/* ---------------- parking garage with fluorescent levels ---------------- */
+function garage(){
+  const x0=-46,x1=-21,z0=-18,z1=12;
+  for(let k=1;k<=5;k++){const y=k*3.2;
+    B(x0,x1,y-0.3,y,z0,z1,[MAT.conc,MAT.conc,MAT.conc,MAT.concCeil,MAT.conc,MAT.conc],{seg:6});
+    B(x1-0.25,x1,y,y+1.05,z0,z1,MAT.conc,{seg:6}); B(x0,x0+0.25,y,y+1.05,z0,z1,MAT.conc,{seg:6});
+    B(x0,x1,y,y+1.05,z0,z0+0.25,MAT.conc,{seg:6}); B(x0,x1,y,y+1.05,z1-0.25,z1,MAT.conc,{seg:6});
+    B(x1,x1+0.04,y+0.55,y+0.75,z0,z1,MAT.sTeal,{seg:9}); B(x0,x1,y+0.55,y+0.75,z0-0.04,z0,MAT.sTeal,{seg:9});
+    for(const x of [-42,-34,-26])for(let z=z0+3;z<z1-1;z+=5)B(x-0.6,x+0.6,y-0.36,y-0.3,z-0.06,z+0.06,(k===2&&z>-6&&z<6)?DYN.fluoroBad:DYN.fluoro);
+    for(let z=z0+3;z<z1;z+=5)ground(-44,-23.5,z-0.05,z+0.05,y+0.02,MAT.paint,4);
+    light(LIGHTS,-23.2,y-0.9,-3,13,K('#d8ffe8'),k===2?t=>0.9*P.lamp*(1-0.8*P.neonFlicker*smooth(0.66,0.72,pnoise(t,cyc(1.7),44))):()=>0.9*P.lamp);
+  }
+  light(LIGHTS,-23.2,2.3,-3,13,K('#d8ffe8'),()=>0.9*P.lamp);
+  for(const x of [x0+0.5,-37.7,-29.3,x1-0.5])for(const z of [z0+0.5,-8,2,z1-0.5])B(x-0.25,x+0.25,0,15.7,z-0.25,z+0.25,MAT.conc);
+  B(-46,-42,0,19.5,8,12,B6(MAT.wTeal,MAT.roof)); quad(-41.97,9.5,10,0.6,17,'px',DYN.fluoro);
+  for(const [x,z] of [[-42,-14],[-25,-14],[-42,8],[-25,8]]){box(x,16,z,0.16,5,0.16,MAT.darkMetal);B(x-0.35,x+0.35,20.8,21.0,z-0.2,z+0.2,[MAT.darkMetal,MAT.darkMetal,MAT.darkMetal,DYN.fluoro,MAT.darkMetal,MAT.darkMetal])}
+  {const l=light(LIGHTS,-33,20.4,-3,18,K('#d8ffe8'),()=>0.8*P.lamp,{dir:[0,-1,0],cos:0.2});for(const [x,z] of [[-42,-14],[-25,-14],[-42,8],[-25,8]])halo(l,x,20.75,z,2.2,0.5)}
+  for(let z=-15;z<10;z+=3.2)ground(-44,-38,z-0.05,z+0.05,16.02,MAT.paint,4);
+  const pk=signMat(TX.nPark,hum(41),2.4); B(x1,x1+1.0,5,13,z0+1.6,z0+2.0,[MAT.sTeal,MAT.sTeal,MAT.sTeal,MAT.sTeal,MAT.finDark,MAT.finDark]);
+  quad(x1+0.5,9,z0+2.02,0.9,3.6,'pz',pk); quad(x1+0.5,9,z0+1.58,0.9,3.6,'nz',pk); light(LIGHTS,x1+2,9,z0+1.8,12,K('#3d8bff'),hum(41));
+}
+garage();
+
+/* ---------------- downtown towers: lit window patterns, crowns, billboard, searchlights ---------------- */
+function tower(pts,y0,y1,mat,tw){const r=R(mat);shell(pts,y0,y1,mat,{vseg:3.4});while(r.tw.length/4<r.pos.length/3)r.tw.push(...tw);cap(pts,y1,MAT.roof)}
+const SEARCH=[];
+const air=(x,y,z,ph)=>bulb(x,y,z,'#ff2030',3,ph,1,2,0.6);
+{ let f=foot(-52,-30,-76,-52,4,4).pts; tower(f,0,74,MAT.tower,[1,0,1.6,3.4]);
+  B(-49,-33,74,77.5,-73,-55,B6(MAT.trim,MAT.roof)); shell(f,73.6,73.95,TCYAN,{out:0.1,vseg:9});
+  for(const [x,z] of [[-48.6,-72.6],[-33.4,-72.6],[-48.6,-55.4],[-33.4,-55.4]])air(x,77.8,z,(x+z)*0.01);
+  f=foot(-96,-74,-44,-14,3,3).pts; tower(f,0,40,MAT.towerDeco,[2,1,1.5,3.4]);
+  f=foot(-93,-77,-41,-17,3,3).pts; tower(f,40,50,MAT.towerDeco,[3,1,1.5,3.4]);
+  f=foot(-90,-80,-37,-21,2,2).pts; tower(f,50,58,MAT.towerDeco,[4,0,1.5,3.4]); shell(f,57.6,58,TMAG,{out:0.1,vseg:9});
+  for(const z of [-36,-22])B(-74.3,-74,6,40,z-0.3,z+0.3,TPINK);
+  SEARCH.push([-85,58.2,-29,0.3]); air(-85,59,-29,0.4);
+  f=foot(-44,-26,20,40,2,2).pts; tower(f,0,26,MAT.tower,[5,0,1.6,3.4]);
+  box(-27.9,26,24,0.2,5,0.2,MAT.darkMetal);box(-27.9,26,36,0.2,5,0.2,MAT.darkMetal);
+  B(-28.3,-27.7,27.3,30.7,21.8,38.2,MAT.darkMetal); quad(-27.68,29,30,16,3,'px',DYN.billboard);
+  B(-27.7,-26.6,27.05,27.25,22,38,MAT.darkMetal); for(let z=23;z<38;z+=3.5)bulb(-26.9,27.4,z,'#fff0d0',0,0,1,0,0.5);
+  light(LIGHTS,-24.5,29,30,14,K('#ffd070'),()=>0.9*P.neon);
+  f=circleFoot(-42,62,10,20).pts; tower(f,0,86,MAT.tower,[6,2,1.7,3.4]);
+  put(new THREE.CylinderGeometry(0.5,9.6,12,20,1,true),MAT.tower,xf(-42,92,62)); box(-42,98,62,0.3,8,0.3,MAT.darkMetal);
+  shell(f,85.6,86,TPINK,{out:0.12,vseg:9}); shell(f,79,79.35,TCYAN,{out:0.12,vseg:9}); air(-42,106.2,62,0.1); air(-42,92,62,0.6);
+  f=foot(-100,-80,70,100,3,3).pts; tower(f,0,48,MAT.tower,[7,1,1.6,3.4]); SEARCH.push([-90,48.2,85,0.7]); air(-90,49,85,0.25);
+  f=foot(-46,-26,96,122,3,3).pts; tower(f,0,44,MAT.towerDeco,[8,0,1.5,3.4]);
+  f=foot(-43,-29,99,119,2,2).pts; tower(f,44,54,MAT.towerDeco,[9,0,1.5,3.4]); shell(f,53.6,54,TTEAL,{out:0.1,vseg:9}); SEARCH.push([-36,54.2,109,0.5]); air(-36,55,109,0.8);
+  for(const [a,b,c,d,h,s,p] of [[-100,-80,-104,-66,30,10,0],[-74,-56,-126,-104,22,11,1],[-100,-82,112,138,20,12,0],[-74,-58,40,56,34,13,2],[-70,-56,-6,14,26,14,0],[-74,-58,-70,-52,18,15,1]])
+    tower(foot(a,b,c,d,2,2).pts,0,h,s%2?MAT.towerDeco:MAT.tower,[s,p,1.6,3.4]);
+}
+
+/* ---------------- streets, sidewalks, sea wall, boardwalk ---------------- */
+ground(12,18,-126,140,0.04,MAT.asphalt,4); ground(20,26,-126,140,0.04,MAT.asphalt,4);
+ground(18,20,-30,-20,0.04,MAT.asphalt,2); ground(18,20,75,85,0.04,MAT.asphalt,2);
+for(const [a,b] of [[-124,-30],[-20,75],[85,140]])B(18,20,0,0.2,a,b,[MAT.curb,MAT.curb,MAT.grassTop,null,MAT.curb,MAT.curb],{seg:6,max:60});
+ground(-112,12,-30,-20,0.04,MAT.asphalt,4); ground(-112,12,75,85,0.04,MAT.asphalt,4); ground(-19,-13,-126,140,0.035,MAT.asphalt,4);
+for(const [a,b] of [[-126,-30],[-20,75],[85,140]]){B(7,12,0,0.15,a,b,[MAT.curb,MAT.curb,MAT.walk,null,MAT.curb,MAT.curb],{seg:6,max:60});B(26,29.5,0,0.15,a,b,[MAT.curb,MAT.curb,MAT.walk,null,MAT.curb,MAT.curb],{seg:6,max:60})}
+for(let z=-122;z<138;z+=6){if((z>-34&&z<-18)||(z>71&&z<87))continue;ground(14.55,14.7,z,z+3,0.07,MAT.paint,2);ground(23.3,23.45,z,z+3,0.07,MAT.paint,2)}
+for(const zc of [-31.6,-18.4,73.4,86.6])for(let x=12.4;x<25.8;x+=1.1)ground(x,x+0.55,zc-1.2,zc+1.2,0.07,MAT.paint,2);
+for(const z of [-25,80]){ground(-112,12,z-0.08,z+0.08,0.07,MAT.paintY,4)}
+B(29.5,30.5,0,0.85,-126,140,[MAT.wCream,MAT.wCream,MAT.trim,null,MAT.wCream,MAT.wCream],{seg:6,max:60});
+B(29.46,29.5,0.45,0.6,-126,140,MAT.sTeal,{seg:9,max:40});
+B(30.5,35,0.3,0.75,-126,140,[MAT.wood,MAT.wood,MAT.planks,null,MAT.wood,MAT.wood],{seg:6,max:60});
+function bench(x,y,z,ry){const m=xf(x,y,z,ry);B(-0.25,0.25,0.42,0.48,-0.9,0.9,MAT.wood,{parent:m});B(-0.3,-0.22,0.48,0.95,-0.9,0.9,MAT.wood,{parent:m});
+  for(const s of [-0.75,0.75])B(-0.25,0.25,0,0.42,s-0.04,s+0.04,MAT.darkMetal,{parent:m});blob(x,z,0.5,1.1,y)}
+for(let z=-112;z<136;z+=24)if(Math.abs(z-52)>6)bench(34.3,0.75,z,0);
+
+/* ---------------- streetlights: cyan and pink cobra heads, boardwalk globes ---------------- */
+DYN.globeA=M({color:'#000000',unlit:1});DYN.globeB=M({color:'#000000',unlit:1});
+function streetlight(x,z,arms,colFn,head,h=7.4,y0=0,range=19){
+  box(x,y0,z,0.2,h,0.2,MAT.darkMetal);
+  for(const s of arms){B(Math.min(x,x+s*2.2),Math.max(x,x+s*2.2),y0+h-0.25,y0+h-0.12,z-0.06,z+0.06,MAT.darkMetal);
+    B(x+s*2.2-0.45,x+s*2.2+0.45,y0+h-0.36,y0+h-0.14,z-0.22,z+0.22,[MAT.darkMetal,MAT.darkMetal,MAT.darkMetal,head,MAT.darkMetal,MAT.darkMetal])}
+  blob(x,z,0.4,0.4,y0);
+  const l=light(LIGHTS,x,y0+h-1,z,range,colFn,()=>2.6*P.lamp,{dir:[0,-1,0],cos:0.45});
+  for(const s of arms)halo(l,x+s*2.2,y0+h-0.42,z,3.6,1/arms.length);
+  return l;
+}
+[-116,-92,-68,-44,-8,16,40,64,94,118].forEach((z,i)=>streetlight(19,z,[-1,1],i%2?colB:colA,i%2?DYN.headB:DYN.headA,7.4,0.2,24));
+[-104,-80,-56,-32,-8,16,40,64,88,112,136].forEach((z,i)=>{const a=i%2===0;box(30.9,0.75,z,0.12,3.3,0.12,MAT.darkMetal);put(new THREE.SphereGeometry(0.26,16,12),a?DYN.globeB:DYN.globeA,xf(30.9,4.28,z));
+  halo(light(LIGHTS,31.2,4.1,z,12,a?colB:colA,()=>1.2*P.lamp),30.9,4.28,z,1.8,1)});
+for(const [x,z] of [[-40,-21],[-80,-21],[-40,84],[-80,84]])streetlight(x,z,[0],z<0?colA:colB,z<0?DYN.headA:DYN.headB,7.4,0,18);
+
+/* ---------------- palms (batched, seeded phase, integer sway cycles) ---------------- */
+const PT={pos:[],nor:[],uv:[],sw:[]}, PF={pos:[],nor:[],uv:[],sw:[]};
+function pushTri(A,p,q,s,n,uvs,sw){A.pos.push(...p,...q,...s);A.nor.push(...n,...n,...n);A.uv.push(...uvs);A.sw.push(...sw[0],...sw[1],...sw[2])}
+function palm(x,z,h,seed,y0){
+  const r=mulberry(seed*7919+13); y0=y0??terrH(x,z);
+  const lean=0.06+r()*0.14,la=Math.PI+(r()-.5)*2.2,ph=r()*6.283,segs=10,sides=8;
+  const ring=s=>{const k=Math.pow(s,1.6)*lean*h;return[x+Math.cos(la)*k,y0+s*h,z+Math.sin(la)*k]};
+  for(let i=0;i<segs;i++){const s0=i/segs,s1=(i+1)/segs,c0=ring(s0),c1=ring(s1),r0=lerp(0.3,0.17,s0),r1=lerp(0.3,0.17,s1);
+    for(let j=0;j<sides;j++){const a0=j/sides*Math.PI*2,a1=(j+1)/sides*Math.PI*2,am=(a0+a1)/2,n=[Math.cos(am),0,Math.sin(am)];
+      const p00=[c0[0]+Math.cos(a0)*r0,c0[1],c0[2]+Math.sin(a0)*r0],p10=[c0[0]+Math.cos(a1)*r0,c0[1],c0[2]+Math.sin(a1)*r0],p01=[c1[0]+Math.cos(a0)*r1,c1[1],c1[2]+Math.sin(a0)*r1],p11=[c1[0]+Math.cos(a1)*r1,c1[1],c1[2]+Math.sin(a1)*r1];
+      const w0=[s0*s0*h*0.1,ph,0,0],w1=[s1*s1*h*0.1,ph,0,0],u0=j/sides,u1=(j+1)/sides,v0=s0*h/1.6,v1=s1*h/1.6;
+      pushTri(PT,p00,p01,p11,n,[u0,v0,u0,v1,u1,v1],[w0,w1,w1]);pushTri(PT,p00,p11,p10,n,[u0,v0,u1,v1,u1,v0],[w0,w1,w0]);}}
+  const top=ring(1),nF=12+(r()*4|0),top1=[h*0.1,ph,0,0];
+  for(let f=0;f<nF;f++){const ang=f/nF*Math.PI*2+r()*0.4,L=2.8+r()*1.4,droop=0.45+r()*0.35,fp=ph+f*1.3,dx=Math.cos(ang),dz=Math.sin(ang),sx=-dz,sz=dx;
+    const pt=t=>{const wd=0.5*Math.sin(Math.PI*Math.min(1,t*1.1+0.05))+0.05,cy=top[1]+(0.32*t-droop*t*t)*L,cx=top[0]+dx*t*L,cz=top[2]+dz*t*L;
+      return[[cx-sx*wd,cy-0.12*wd,cz-sz*wd],[cx,cy,cz],[cx+sx*wd,cy-0.12*wd,cz+sz*wd]]};
+    for(let k=0;k<7;k++){const t0=k/7,t1=(k+1)/7,A=pt(t0),Bq=pt(t1),s0=[h*0.1,ph,t0,fp],s1=[h*0.1,ph,t1,fp];
+      for(let c=0;c<2;c++){const p=A[c],q=A[c+1],s=Bq[c+1],o=Bq[c];
+        const e1=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],e2=[s[0]-p[0],s[1]-p[1],s[2]-p[2]],n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],nl=Math.hypot(...n)||1;n[0]/=nl;n[1]/=nl;n[2]/=nl;
+        const v0=c*0.5,v1=(c+1)*0.5;pushTri(PF,p,q,s,n,[t0,v0,t0,v1,t1,v1],[s0,s0,s1]);pushTri(PF,p,s,o,n,[t0,v0,t1,v1,t1,v0],[s0,s1,s1]);}}}
+  blob(top[0],top[2],1.8,1.8,y0);
+}
+function flushPalms(){for(const [A,mat] of [[PT,MAT.trunk],[PF,MAT.frond]]){const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(A.pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(A.nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(A.uv,2));g.setAttribute('aSway',new THREE.Float32BufferAttribute(A.sw,4));root.add(new THREE.Mesh(g,mat))}}
+const pr=mulberry(9);
+for(let z=-118;z<136;z+=16)if(!(z>-4&&z<14)&&!(z>44&&z<60))palm(37+pr()*1.5,z+pr()*4,8+pr()*3,z+500);
+for(let z=-110;z<136;z+=12)if(!(z>-34&&z<-16)&&!(z>71&&z<89)&&![-116,-92,-68,-44,-8,16,40,64,94,118].some(q=>Math.abs(q-z)<3))palm(19,z,7+pr()*2.5,z+900,0.2);
+for(const [x,z] of [[44,-44],[47,-14],[42,28],[46,74],[43,96],[45,118],[41,-80],[48,-100],[40,12.5]])palm(x,z,7+pr()*4,x*13+z);
+for(let z=24;z<108;z+=14)if(Math.abs(z-60)>8)palm(-106,z,7+pr()*3,z+300,0.25);
+for(const [x,z] of [[-6,-199],[10,-201],[-30,-171],[24,-186],[-44,-190],[30,-150],[8,-150]])palm(x,z,6.5+pr()*3,x*7+z*3);
+for(const [x,z] of [[-60,-30],[-20,48],[-60,100],[-20,80]])palm(x,z,8+pr()*2,x+z*11,0);
+
+/* ---------------- beach: Coco Shack kiosk, lifeguard tower ---------------- */
+{ B(35,42.5,0,0.75,1.5,10.5,[MAT.wood,MAT.wood,MAT.planks,null,MAT.wood,MAT.wood]);
+  B(38.4,41.6,0.75,3.6,3.5,8.5,[MAT.wTeal,MAT.wTeal,null,null,MAT.wTeal,MAT.wTeal]);
+  quad(38.38,2.3,6,3.4,1.2,'nx',DYN.kioskIn,{meters:true}); B(37.9,38.4,1.6,1.7,4.2,7.8,MAT.wood);
+  B(38.1,41.9,3.6,3.8,3.2,8.8,[MAT.roofPink,MAT.roofPink,MAT.roof,MAT.trim,MAT.roofPink,MAT.roofPink]); awning(38.4,3.5,3.5,8.5,1.6,MAT.awnPink,-1,0.55);
+  B(38.75,38.95,3.8,4.95,3.7,8.3,MAT.finDark); const cs=signMat(TX.nCoco,hum(51),2.5); quad(38.73,4.38,6,4.4,1.65,'nx',cs);
+  for(const z of [4.6,6,7.4]){cyl(36.9,0.75,z,0.04,0.7,MAT.chrome,6);cyl(36.9,1.45,z,0.2,0.08,MAT.seat,8)}
+  cyl(41,0.75,9.6,0.3,0.9,MAT.sTeal,8); blob(40,6,2.6,3.2,0.75);
+  light(LIGHTS,36.8,2.8,6,9,WARM,()=>0.95*P.interior); light(LIGHTS,37.5,4.6,6,11,K('#ff6ec7'),hum(51));
+}
+{ const x=50,z=-30,y0=terrH(x,z);
+  for(const [dx,dz] of [[-1.1,-1.1],[1.1,-1.1],[-1.1,1.1],[1.1,1.1]])B(x+dx-0.1,x+dx+0.1,y0-0.5,y0+2.4,z+dz-0.1,z+dz+0.1,MAT.white);
+  B(x-1.5,x+1.5,y0+2.4,y0+2.6,z-1.5,z+1.5,[MAT.wood,MAT.wood,MAT.planks,MAT.wood,MAT.wood,MAT.wood]);
+  B(x-1.0,x+1.1,y0+2.6,y0+4.6,z-1.0,z+1.0,[MAT.lgStripes,MAT.lgStripes,null,null,MAT.lgStripes,MAT.lgStripes]);
+  quad(x+1.12,y0+3.7,z,1.4,0.7,'px',MAT.glassDark); box(x,y0+4.6,z,2.9,0.15,2.7,MAT.roofPink,{rz:-0.1});
+  railing(x-1.5,x+1.5,y0+2.6,z-1.5,z+1.5,MAT.white); box(x-3.5,y0+1.05,z,4.6,0.12,1.0,MAT.planks,{rz:0.5});
+  cyl(x+1.4,y0+2.6,z+1.3,0.03,3.2,MAT.white,4); B(x+1.42,x+1.44,y0+5.2,y0+5.75,z+1.3,z+2.1,MAT.sMag);
+  B(x+1.3,x+1.45,y0+2.9,y0+3.5,z-0.6,z+0.2,MAT.sMag); blob(x,z,2.2,2.2,y0);
+  light(LIGHTS,x+1.6,y0+4.2,z,7,K('#ffc0d8'),()=>0.6*P.lamp);
+}
+
+{ const lr=mulberry(404);
+  for(const [x,z] of [[45,14],[45,17.5],[47.5,31],[47.5,34.5],[44,-12],[44,-8.5],[46,80],[46,83.5]]){const y=terrH(x,z),ry=(lr()-.5)*0.3,m=xf(x,y,z,ry),mt=lr()<.5?MAT.white:MAT.sTeal;
+    B(-0.9,0.7,0.28,0.36,-0.32,0.32,mt,{parent:m}); box(-1.15,0.3,0,0.08,0.8,0.62,mt,{parent:m,rz:0.75});
+    for(const [a,b] of [[-0.8,-0.27],[-0.8,0.27],[0.6,-0.27],[0.6,0.27]])B(a-0.03,a+0.03,0,0.3,b-0.03,b+0.03,MAT.chrome,{parent:m});
+    blob(x,z,1.1,0.5,y);}
+  for(const [x,z,c] of [[46.6,16,MAT.awnPink],[49,33,MAT.awnTeal],[45.6,-10,MAT.awnMint],[47.6,82,MAT.awnPink]]){const y=terrH(x,z);cyl(x,y-0.3,z,0.04,2.9,MAT.white,5);put(new THREE.CylinderGeometry(0.06,0.24,1.7,8,1),c,xf(x,y+1.7,z))}
+}
+/* ---------------- pier with string lights ---------------- */
+{ const z0=50,z1=55,X0=44,X1=142,Y=2.4,r=R(MAT.planks),rw=R(MAT.wood);
+  rq(r,[35,0.75,z0],[X0,Y,z0],[X0,Y,z1],[35,0.75,z1],[0,1,0.0001],[z0,35],[z0,X0],[z1,X0],[z1,35]);
+  for(const [z,s] of [[z0,-1],[z1,1]])rq(rw,[35,0.3,z],[X0,Y-0.3,z],[X0,Y,z],[35,0.75,z],[0,0,s]);
+  B(X0,X1,Y-0.3,Y,z0,z1,[MAT.wood,MAT.wood,MAT.planks,MAT.wood,MAT.wood,MAT.wood],{seg:6,max:40});
+  for(let x=46;x<X1;x+=6)for(const z of [z0+0.25,z1-0.25])cyl(x,-3,z,0.2,Y-0.3+3,MAT.wood,6);
+  for(const z of [z0+0.05,z1-0.05]){B(X0,X1,Y+1.0,Y+1.08,z-0.05,z+0.05,MAT.white,{seg:9,max:30});for(let x=X0;x<=X1;x+=3)B(x-0.04,x+0.04,Y,Y+1.08,z-0.04,z+0.04,MAT.white)}
+  const masts=[];for(let x=X0+2;x<X1-6;x+=12)masts.push(x);
+  for(const z of [z0+0.1,z1-0.1]){for(const x of masts)box(x,Y,z,0.1,3.6,0.1,MAT.darkMetal);
+    for(let i=0;i<masts.length-1;i++){const a=masts[i],b=masts[i+1];for(let k=0;k<=12;k++){const u=k/12,col=k%4===2?(z<52?'#ff6ec7':'#00e5ff'):'#ffd59a';bulb(a+(b-a)*u,Y+3.5-1.1*4*u*(1-u),z,col,1,hash1(5,i*20+k+(z|0)),1,3,0.22)}}}
+  for(let x=60;x<X1;x+=24)light(LIGHTS,x,Y+3,52.5,13,K('#ffcf96'),t=>0.95*P.lamp);
+  const gx=137,gr=3;put(new THREE.CylinderGeometry(0.3,gr+0.8,1.6,8,1),MAT.roofPink,xf(gx,Y+4.0,52.5));
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;box(gx+Math.cos(a)*gr,Y,52.5+Math.sin(a)*gr,0.14,3.2,0.14,MAT.white)}
+  B(X1-1,X1,Y-0.3,Y,z0-1.5,z1+1.5,MAT.planks); bench(gx-1,Y,52.5,Math.PI); light(LIGHTS,gx,Y+3,52.5,9,K('#ffcf96'),()=>0.8*P.lamp);
+}
+
+/* ---------------- the hill: winding road, guardrail, overlook pull-out, radio mast ---------------- */
+{ const ra=R(MAT.asphalt),rp=R(MAT.paintY),side=[];
+  for(let i=0;i<RS.length;i++){const a=RS[Math.max(0,i-1)],b=RS[Math.min(RS.length-1,i+1)],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1;side.push([-dz/l,dx/l])}
+  for(let i=0;i<RS.length-1;i++){const a=RS[i],b=RS[i+1],sa=side[i],sb=side[i+1],ya=a.y+0.06,yb=b.y+0.06;
+    rq(ra,[a.x+sa[0]*HW,ya,a.z+sa[1]*HW],[b.x+sb[0]*HW,yb,b.z+sb[1]*HW],[b.x-sb[0]*HW,yb,b.z-sb[1]*HW],[a.x-sa[0]*HW,ya,a.z-sa[1]*HW],[0,1,0],[0,i],[0,i+1],[7.2,i+1],[7.2,i]);
+    if(i%4<2&&i>2)rq(rp,[a.x+sa[0]*0.08,ya+0.02,a.z+sa[1]*0.08],[b.x+sb[0]*0.08,yb+0.02,b.z+sb[1]*0.08],[b.x-sb[0]*0.08,yb+0.02,b.z-sb[1]*0.08],[a.x-sa[0]*0.08,ya+0.02,a.z-sa[1]*0.08],[0,1,0]);
+  }
+  const pg=new THREE.CircleGeometry(PAD.r+0.6,20);pg.rotateX(-Math.PI/2);put(pg,MAT.walk,xf(PAD.x,PAD.y+0.05,PAD.z));
+  // guardrail on the downhill side
+  const rr=R(MAT.rail);
+  for(const s of [1,-1]){let prev=null;
+    for(let i=4;i<RS.length-4;i++){const p=RS[i],sd=side[i],qx=p.x+sd[0]*s*(HW+9),qz=p.z+sd[1]*s*(HW+9),drop=p.y-terrN(qx,qz);
+      if(drop>1.4&&Math.hypot(p.x-PAD.x,p.z-PAD.z)>PAD.r+1){const x=p.x+sd[0]*s*(HW+0.5),z=p.z+sd[1]*s*(HW+0.5),y=p.y+0.06;
+        if(i%3===0)B(x-0.06,x+0.06,y,y+0.75,z-0.06,z+0.06,MAT.darkMetal);
+        if(prev)rq(rr,[prev[0],prev[1]+0.45,prev[2]],[x,y+0.45,z],[x,y+0.75,z],[prev[0],prev[1]+0.75,prev[2]],[sd[0]*s,0,sd[1]*s]);
+        if(prev)rq(rr,[prev[0],prev[1]+0.45,prev[2]],[x,y+0.45,z],[x,y+0.75,z],[prev[0],prev[1]+0.75,prev[2]],[-sd[0]*s,0,-sd[1]*s]);
+        prev=[x,y,z];}else prev=null;}}
+  {let pv=null;for(let a=-0.1;a<=3.25;a+=0.12){const x=PAD.x+Math.cos(a)*(PAD.r+0.4),z=PAD.z+Math.sin(a)*(PAD.r+0.4),y=PAD.y+0.05,N=[Math.cos(a),0,Math.sin(a)];B(x-0.05,x+0.05,y,y+0.8,z-0.05,z+0.05,MAT.darkMetal);if(pv){rq(rr,[pv[0],y+0.48,pv[1]],[x,y+0.48,z],[x,y+0.78,z],[pv[0],y+0.78,pv[1]],N);rq(rr,[pv[0],y+0.48,pv[1]],[x,y+0.48,z],[x,y+0.78,z],[pv[0],y+0.78,pv[1]],[-N[0],0,-N[2]])}pv=[x,z]}}
+  cyl(PAD.x+3,PAD.y,PAD.z+4.5,0.07,1.1,MAT.darkMetal,6); box(PAD.x+3,PAD.y+1.1,PAD.z+4.5,0.3,0.3,0.45,MAT.sTeal); B(PAD.x+2.97,PAD.x+3.03,PAD.y+1.2,PAD.y+1.3,PAD.z+4.7,PAD.z+4.85,MAT.chrome);
+  bench(PAD.x-5.2,PAD.y,PAD.z+1.5,-Math.PI/2+0.5);
+  box(PAD.x-6.5,PAD.y,PAD.z-1,0.1,1.6,0.1,MAT.darkMetal);box(PAD.x-5.3,PAD.y,PAD.z-1,0.1,1.6,0.1,MAT.darkMetal); quad(PAD.x-5.9,PAD.y+1.65,PAD.z-0.94,1.5,0.5,'pz',MAT.scenic);
+  [[40,1],[95,-1],[150,1],[200,-1]].forEach(([i,s])=>{const p=RS[i],sd=side[i],x=p.x+sd[0]*s*(HW+1),z=p.z+sd[1]*s*(HW+1);box(x,p.y,z,0.18,7,0.18,MAT.darkMetal);
+    const hx=x-sd[0]*s*1.6,hz=z-sd[1]*s*1.6;B(hx-0.35,hx+0.35,p.y+6.7,p.y+6.9,hz-0.35,hz+0.35,[MAT.darkMetal,MAT.darkMetal,MAT.darkMetal,DYN.headWarm,MAT.darkMetal,MAT.darkMetal]);
+    halo(light(LIGHTS,hx,p.y+6.2,hz,17,K('#ff9a4a'),()=>1.7*P.lamp,{dir:[0,-1,0],cos:0.38}),hx,p.y+6.6,hz,2.6,1)});
+  const tx=-8,tz=-238,ty=terrN(tx,tz);
+  box(tx,ty,tz,0.5,30,0.5,MAT.white); for(let y=2;y<30;y+=3){B(tx-1.1,tx+1.1,ty+y,ty+y+0.12,tz-0.05,tz+0.05,MAT.white);B(tx-0.05,tx+0.05,ty+y,ty+y+0.12,tz-1.1,tz+1.1,MAT.white)}
+  box(tx,ty+30,tz,0.12,6,0.12,MAT.darkMetal); air(tx,ty+36.2,tz,0.0); air(tx,ty+18,tz,0.5);
+  const sr=mulberry(31);
+  for(let k=0;k<180;k++){const x=-70+sr()*130,z=-300+sr()*175,h=terrN(x,z);if(h<1.5||roadNear(x,z).d<HW+2||Math.hypot(x-PAD.x,z-PAD.z)<PAD.r+2)continue;
+    const s=0.9+sr()*1.8,y=terrH(x,z);for(const a of [0,Math.PI/2]){const g=new THREE.PlaneGeometry(s*1.6,s);g.rotateY(a+sr());put(g,MAT.scrub,xf(x,y+s*0.45,z))}}
+}
+
+/* ---------------- causeway across the bay, west promenade ---------------- */
+const TBRIDGE=tubeMat('#1fd1c1',steady,1.6);
+const deckY=x=>{const s=Math.min(1,Math.max(0,(-108-x)/722));return 0.05+13.5*Math.pow(Math.sin(Math.PI*s),0.8)};
+{ const z0=54.5,z1=65.5;
+  for(let x=-108;x>-830;x-=12){const xa=x,xb=Math.max(x-12,-830),ya=deckY(xa),yb=deckY(xb);
+    rq(R(MAT.asphalt),[xa,ya+0.04,z0+0.3],[xb,yb+0.04,z0+0.3],[xb,yb+0.04,z1-0.3],[xa,ya+0.04,z1-0.3],[0,1,0]);
+    for(const [z,s] of [[z0,-1],[z1,1]])rq(R(MAT.conc),[xa,ya-1.2,z],[xb,yb-1.2,z],[xb,yb+0.65,z],[xa,ya+0.65,z],[0,0,s],[xa,ya],[xb,yb],[xb,yb+2],[xa,ya+2]);
+    for(const [z,s] of [[z0+0.3,1],[z1-0.3,-1]])rq(R(MAT.conc),[xa,ya,z],[xb,yb,z],[xb,yb+0.65,z],[xa,ya+0.65,z],[0,0,s],[xa,ya],[xb,yb],[xb,yb+1],[xa,ya+1]);
+    for(const [za,zb] of [[z0,z0+0.3],[z1-0.3,z1]])rq(R(MAT.conc),[xa,ya+0.65,za],[xb,yb+0.65,za],[xb,yb+0.65,zb],[xa,ya+0.65,zb],[0,1,0]);
+    rq(R(MAT.concCeil),[xa,ya-1.2,z0],[xb,yb-1.2,z0],[xb,yb-1.2,z1],[xa,ya-1.2,z1],[0,-1,0]);
+    for(const [z,s] of [[z0-0.03,-1],[z1+0.03,1]])rq(R(TBRIDGE),[xa,ya-0.42,z],[xb,yb-0.42,z],[xb,yb-0.27,z],[xa,ya-0.27,z],[0,0,s]);
+  }
+  for(let x=-126;x>-826;x-=36){const y=deckY(x)-1.2;for(const [a,b] of [[56,58],[62,64]])B(x-0.8,x+0.8,-4,y,a,b,MAT.conc);B(x-1,x+1,y-0.8,y,55,65,MAT.conc)}
+  for(let x=-112;x>-826;x-=30)for(const z of [z0+0.15,z1-0.15]){const y=deckY(x);box(x,y+0.9,z,0.12,4.2,0.12,MAT.darkMetal);bulb(x,y+5.2,z+(z<60?0.5:-0.5),'#ffb46b',0,0,1,0,1.0)}
+  light(LIGHTS,-114,deckY(-114)+5,60,15,K('#ffb46b'),()=>1.4*P.lamp,{dir:[0,-1,0],cos:0.3}); light(LIGHTS,-142,deckY(-142)+5,60,15,K('#ffb46b'),()=>1.4*P.lamp,{dir:[0,-1,0],cos:0.3});
+  ground(-108,-60,57,63,0.04,MAT.asphalt,4);
+  for(const [a,b] of [[20,54],[66,110]]){B(-112,-104,0,0.25,a,b,[MAT.curb,MAT.curb,MAT.walk,null,MAT.curb,MAT.curb],{seg:6});for(const y of [0.7,1.15])B(-111.9,-111.8,y,y+0.08,a,b,MAT.rail,{seg:9});
+    for(let z=a;z<=b;z+=2.5)B(-111.92,-111.78,0.25,1.25,z-0.04,z+0.04,MAT.rail)}
+  streetlight(-106,48,[1],colB,DYN.headB,6.5,0.25,15); streetlight(-106,86,[1],colA,DYN.headA,6.5,0.25,15);
+}
+
+/* ---------------- 80s cars (invented, no real makes) ---------------- */
+// smooth normals across shallow angles, keep hard creases (PS3-style car bodies)
+function creased(g,deg=38){
+  g=g.index?g.toNonIndexed():g; const p=g.attributes.position.array,out=new Float32Array(p.length),fn=[],map=new Map(),key=i=>`${Math.round(p[i]*500)},${Math.round(p[i+1]*500)},${Math.round(p[i+2]*500)}`;
+  for(let t=0;t<p.length;t+=9){const ax=p[t+3]-p[t],ay=p[t+4]-p[t+1],az=p[t+5]-p[t+2],bx=p[t+6]-p[t],by=p[t+7]-p[t+1],bz=p[t+8]-p[t+2];let nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;const l=Math.hypot(nx,ny,nz)||1;fn.push([nx/l,ny/l,nz/l]);
+    for(let v=0;v<3;v++){const k=key(t+v*3);if(!map.has(k))map.set(k,[]);map.get(k).push(fn.length-1)}}
+  const c=Math.cos(deg*D2R);
+  for(let t=0,f=0;t<p.length;t+=9,f++)for(let v=0;v<3;v++){const me=fn[f];let sx=0,sy=0,sz=0;for(const o of map.get(key(t+v*3))){const q=fn[o];if(q[0]*me[0]+q[1]*me[1]+q[2]*me[2]>c){sx+=q[0];sy+=q[1];sz+=q[2]}}const l=Math.hypot(sx,sy,sz)||1;out[t+v*3]=sx/l;out[t+v*3+1]=sy/l;out[t+v*3+2]=sz/l}
+  g.setAttribute('normal',new THREE.BufferAttribute(out,3)); return g;
+}
+function extr(pts,w,bev=0.07){const s=new THREE.Shape();s.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(p=>s.lineTo(p[0],p[1]));s.closePath();
+  const g=new THREE.ExtrudeGeometry(s,{depth:w-bev*2,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:3});g.translate(0,0,-(w-bev*2)/2);return creased(g)}
+const CARS={
+  coupe:{body:extr([[-2.2,0.3],[2.2,0.3],[2.28,0.5],[2.2,0.7],[0.7,0.84],[-1.9,0.88],[-2.22,0.8],[-2.28,0.5]],1.76),cab:extr([[0.72,0.82],[-0.25,1.22],[-1.25,1.22],[-1.92,0.86]],1.46,0.02),w:1.76},
+  sedan:{body:extr([[-2.35,0.3],[2.35,0.3],[2.4,0.52],[2.35,0.8],[0.95,0.9],[-1.95,0.92],[-2.38,0.86],[-2.42,0.52]],1.8),cab:extr([[0.95,0.88],[0.25,1.4],[-1.35,1.4],[-1.85,0.9]],1.6,0.02),w:1.8},
+  conv:{body:extr([[-2.25,0.3],[2.25,0.3],[2.32,0.5],[2.25,0.7],[0.6,0.84],[-2.0,0.86],[-2.27,0.8],[-2.32,0.5]],1.78),cab:null,w:1.78}
+};
+const WHEEL=new THREE.CylinderGeometry(0.33,0.33,0.24,22).rotateX(Math.PI/2);
+function car(x,z,ry,paint,type,y=0,lit=false){
+  const c=CARS[type],m=xf(x,y,z,ry),hw=c.w/2;
+  put(c.body,CARMAT[paint],m); if(c.cab)put(c.cab,MAT.glassDark,m);
+  else{B(-0.05,0.65,0.84,0.88,-0.75,0.75,MAT.chrome,{parent:m});const g=new THREE.PlaneGeometry(1.5,0.42);g.rotateY(Math.PI/2);g.rotateZ(0.5);g.translate(0.55,1.04,0);put(g,MAT.clearGlass,m);
+    for(const s of [-0.4,0.4]){B(-0.6,0.05,0.84,0.98,s-0.3,s+0.3,MAT.seat,{parent:m});B(-0.75,-0.6,0.84,1.32,s-0.3,s+0.3,MAT.seat,{parent:m})}B(-1.7,-1.0,0.86,1.1,-0.7,0.7,MAT.seat,{parent:m})}
+  for(const [sx,sz] of [[1.38,hw-0.14],[1.38,-hw+0.14],[-1.38,hw-0.14],[-1.38,-hw+0.14]])putG(WHEEL,[MAT.tire,MAT.rim,MAT.rim],m.clone().multiply(xf(sx,0.33,sz)));
+  B(2.18,2.3,0.32,0.45,-hw+0.05,hw-0.05,MAT.chrome,{parent:m}); B(-2.32,-2.2,0.32,0.45,-hw+0.05,hw-0.05,MAT.chrome,{parent:m});
+  for(const s of [-1,1]){B(2.2,2.29,0.52,0.64,s*0.55-0.25,s*0.55+0.25,lit?DYN.headOn:DYN.headlight,{parent:m});B(-2.31,-2.24,0.55,0.7,s*0.6-0.28,s*0.6+0.28,lit?DYN.tailOn:DYN.tail,{parent:m})}
+  if(lit){const wp=(lx,ly,lz)=>new THREE.Vector3(lx,ly,lz).applyMatrix4(m),hc=wp(2.45,0.62,0),f=[Math.cos(ry),-0.1,-Math.sin(ry)];
+    const hl=light(LIGHTS,hc.x,hc.y,hc.z,26,K('#fff0d0'),()=>2.4*Math.max(P.lamp,0.6),{dir:f,cos:0.86});for(const s of [-1,1]){const q=wp(2.32,0.58,s*0.55);halo(hl,q.x,q.y,q.z,1.1,0.45)}
+    const tc=wp(-2.45,0.62,0),tl=light(LIGHTS,tc.x,tc.y,tc.z,4,K('#ff2030'),()=>1.2,{dir:[-f[0],-0.2,-f[2]],cos:0.2});for(const s of [-1,1]){const q=wp(-2.32,0.62,s*0.6);halo(tl,q.x,q.y,q.z,0.7,0.6)}}
+  const s=Math.abs(Math.sin(ry))>0.5;blob(x,z,s?1.3:2.6,s?2.6:1.3,y);
+}
+car(13.3,-40,-Math.PI/2,'white','coupe',0.04,true); car(13.3,-76,-Math.PI/2,'pink','conv',0.04); car(24.8,2,Math.PI/2,'teal','sedan',0.04);
+car(24.8,-62,Math.PI/2,'cream','sedan',0.04); car(13.3,60,-Math.PI/2,'violet','coupe',0.04); car(24.8,104,Math.PI/2,'yellow','coupe',0.04);
+car(13.3,100,-Math.PI/2,'teal','conv',0.04); car(2.5,-9.4,Math.PI,'yellow','conv',0.04); car(2.5,3.4,Math.PI,'red','sedan',0.04);
+car(PAD.x-2,PAD.z+4.3,-Math.PI/2+0.12,'black','coupe',PAD.y+0.05,true); car(-31,-8,Math.PI/2+0.06,'white','sedan',16.0); car(-36,-2,0,'teal','coupe',6.4);
+
+/* ---------------- street props ---------------- */
+{ const x=10.8,z=26;
+  for(const dz of [-1.6,1.6])B(x-0.05,x+0.05,0.15,2.6,z+dz-0.05,z+dz+0.05,MAT.chrome);
+  B(x-1.0,x+0.9,2.6,2.7,z-1.8,z+1.8,MAT.trim); quad(x-0.9,1.4,z,3.2,1.9,'px',MAT.clearGlass);
+  B(x-0.8,x-0.4,0.15,0.6,z-1.4,z+1.4,MAT.wood);
+  B(x-0.1,x+0.1,0.35,2.3,z+1.7,z+2.6,[MAT.trim,MAT.trim,MAT.trim,null,DYN.ad,DYN.ad]);
+  light(LIGHTS,x+0.6,2.3,z,8,K('#d8e8ff'),()=>0.8*P.interior);
+}
+{ const x=11.4,z=66; box(x,0.15,z,0.12,1.2,0.12,MAT.darkMetal); B(x-0.2,x+0.2,1.25,1.85,z-0.25,z+0.25,[DYN.phone,MAT.darkMetal,MAT.chrome,MAT.chrome,MAT.chrome,MAT.chrome]); }
+for(const [x,z] of [[11.2,-60],[11.2,-28],[11.2,74],[27.8,-30],[27.8,40],[27.8,90],[11.2,122]]){cyl(x,0.15,z,0.32,0.95,MAT.sTeal,8);blob(x,z,0.45,0.45,0.15)}
+B(10.6,11.1,0.15,1.1,128,128.5,MAT.sYellow);B(10.6,11.1,0.15,1.1,129,129.5,MAT.sMag);B(10.6,11.1,0.15,1.1,130,130.5,MAT.sTeal);

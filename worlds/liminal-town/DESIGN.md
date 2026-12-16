@@ -1,0 +1,321 @@
+# DESIGN — Liminal Town
+
+> The concrete visual rules that keep every area, prop, mood and shot coherent.
+> When you're unsure how something should look, the answer is here, or in `reference/approved-renders/` and `reference/moodboard/`.
+> The approved prototype (`reference/prototype.html`) **is** the baseline look. The owner said it is "basically there". New work should feel like more of the same place, not a new style.
+
+---
+
+## 1. North star
+
+**An empty small town at the edge of the world, rendered by a 1999 games console, at the hour when nobody is out.**
+
+Three words: **Empty. Quiet. Waiting.**
+
+- Eerie and melancholy, never horror. No blood, no monsters, no threats, no jump-scare props.
+- It should feel like someone *just* left: lights are on, a car is parked, a TV glows, a sign flickers, but there's nobody there.
+- The fog is the edge of the world. The town always dissolves into it.
+- Familiar, ordinary places: a diner, a laundromat, a motel, a school, a cul-de-sac. The strangeness comes from emptiness and light, not from odd objects.
+
+---
+
+## 2. What we take from each reference
+
+| Reference | What to take | What to leave |
+|---|---|---|
+| **Prototype renders** (`approved-renders/`) | Sodium pools of light on asphalt, power lines against fog, lit storefront as the hero, booth-by-the-window interior, the overall density of the PSX filter. This is the baseline. | — |
+| **Ref 1: snow from a high window** (`ref-1-snow-high-window.jpg`) | A high vantage over slab apartment blocks. Cold blue-grey, very low contrast. Big near flakes and fine far flakes. Snow-covered flat ground with faint light spots. A dark window frame cutting one edge of the frame. | — |
+| **Ref 2: lake overlook in rain** (`ref-2-lake-overlook-rain.jpg`) | A layered depth recipe: wet concrete pad in front, then a low wall, then misty water, then dark pines, then mountain silhouettes, then a **warm amber band at the horizon**. Rain and puddle reflections. One old car. A lone figure as a silhouette. | Photoreal detail. We keep the composition, not the fidelity. |
+| **Ref 3: PSX car park, purple fog** (`ref-3-psx-carpark-purple.jpg`) | **Mauve/purple fog**, very visible ordered dither, a slightly soft low-res feel, sparse snow, a brick wall with a painted stripe, faded parking lines, a boxy old hatchback. Proof that a low-light scene can be low contrast with lifted blacks. | — |
+| **Ref 4: CRT desk by a snowy window** (`ref-4-crt-desk-snow-window.jpg`) | **Warm interior, cold exterior.** A desk with a CRT monitor, keyboard and mug against the window. Curtains framing the window. Apartment blocks outside with scattered warm lit windows. Snow seen through glass. | The operating-system logo on screen. Our screen shows a generic soft-blue desktop glow with no logos or real UI. |
+
+Common thread: **soft, low-contrast, lifted blacks, limited palettes, one or two warm light sources in a cold world.**
+
+---
+
+## 3. PSX rendering rules (non-negotiable)
+
+1. Render small (default 480×270), upscale only with whole-number nearest neighbour.
+2. No texture filtering, no mipmaps, no anti-aliasing, no shadows, no PBR, no normal maps, no bloom.
+3. Lighting is per vertex. Large lit surfaces are subdivided (max edge 1.6 m) so light pools read.
+4. Vertex wobble on (default 1), affine warp on (default 0.6). Both can be dialled down per shot, never removed from the engine.
+5. Colour depth 5 bits per channel with ordered (Bayer 4×4) dither is the default. The dither pattern should be **visible** at 1:1, as in ref 3.
+6. Fog is always on. Minimum fog density is 0.012, even in "clear" moods. Nothing in the world is ever seen with a sharp edge against an empty sky.
+7. Blacks are lifted in most moods (`lift` 0.02–0.06). Pure #000000 should only appear in deliberate tiny shadows, never in large areas.
+
+---
+
+## 4. Colour
+
+### 4.1 Global rules
+
+- Every frame is dominated by **two or three hues**: the fog/ambient hue (cool: blue-grey, mauve, green-grey, or warm brown-grey for sodium nights) plus **one or two light accents**.
+- Saturation stays restrained (post `sat` 0.55–0.9). Strong saturation is reserved for small emissive things: a neon sign, a traffic signal, a lit window.
+- Texture albedo stays between about 12% and 75% brightness. No pure white or pure black texels in base textures. Paint, signs and snow can reach 85%.
+
+### 4.2 Light colours (use these exact values)
+
+| Light | Hex | Where |
+|---|---|---|
+| Sodium streetlight | `#ff9a3c` | Main streets, parking lots |
+| Mercury vapour | `#b9f0c8` | Older side streets, the warehouse, the school lot |
+| Fluorescent tube | `#d8f0e0` | Diner, laundromat, gas canopy, motel office, school |
+| Incandescent / porch | `#ffc890` | Porches, apartment and house interiors, motel room lamps |
+| TV / CRT glow | `#8fb0ff` | Lit windows (some), motel TV, apartment CRT |
+| Neon red-pink | `#ff4a64` | COIN LAUNDRY, VACANCY, DINER (when lit) |
+| Neon blue | `#5ac8ff` | At most one sign in the whole town |
+| Signal amber / red | `#ffb833` / `#ff2a1a` | Traffic signal, radio-mast beacon |
+
+### 4.3 Material palette (base albedo before lighting)
+
+| Material | Hex (base) | Notes |
+|---|---|---|
+| Asphalt | `#424244` | Cracks `#222223`, specks `#505050` |
+| Concrete / sidewalk | `#76746e` | Joint lines `#52504c` every slab |
+| Red brick | `#6c382c` | Mortar `#58524c` |
+| Brown brick | `#503e34` | Mortar `#46423e` |
+| Stucco warm | `#928a78` | Grime streaks from the bottom up |
+| Stucco green-grey | `#76806f` | Laundromat, motel |
+| Panel concrete (apartments) | `#7a7c7a` | Panel seams every 3 m × 2.8 m, slight colour variation per panel |
+| Siding blue / beige | `#687882` / `#96927f` | Horizontal planks, 0.2 m |
+| Shingles | `#3a3434` | |
+| Grass | `#2c3824` | Lighter blades `#425030` |
+| Pine needles | `#1e2a20` | |
+| Water (deep) | `#121a1e` | Reflections come from fog and horizon colour |
+| Car paints | `#7a3438`, `#3e4a56`, `#6a6650`, `#4a4a4c`, `#5a6a5c` | Faded, never glossy-bright |
+
+### 4.4 Built-in moods
+
+`lift`, `mist` and `horizonGlow` arrive in Phase 3. Until then, ignore them. Moods marked † are new and come from the references.
+
+| id / name | fog | fogColor | skyColor | ambientColor @ amb | moonColor @ moon | lampColor @ lamp | windows | interiorColor @ int | weather | sat / contrast / lift | extras |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `sodium-night` Sodium night | 0.045 | `#2d2620` | `#0a0a0e` | `#2a2c36` @0.55 | `#6f7f9f` @0.25 | `#ff9a3c` @1 | 0.22 | `#d8f0e0` @1 | none | 0.85 / 1.05 / 0.02 | — |
+| `rain-late` Rain, late | 0.05 | `#262421` | `#08080a` | `#2a2c34` @0.5 | `#6f7f9f` @0.15 | `#ff9a3c` @1 | 0.18 | `#d8f0e0` @1 | rain 0.7, wet 0.85, wind 0.45 | 0.8 / 1.05 / 0.02 | — |
+| `snow-night` Snow night | 0.04 | `#3c404b` | `#15171e` | `#59617a` @0.7 | `#8d9cc0` @0.3 | `#ffa04a` @1 | 0.3 | `#d8f0e0` @1 | snow 0.6, snowCover 0.75, wind 0.25 | 0.75 / 1.0 / 0.03 | — |
+| `blue-hour` Blue hour | 0.035 | `#3a465a` | `#141b2b` | `#5a6a88` @0.75 | `#7d8fb5` @0.35 | `#ff9a3c` @0.85 | 0.35 | `#d8f0e0` @0.9 | none | 0.8 / 1.0 / 0.03 | — |
+| `mercury` Mercury vapor | 0.05 | `#1c2420` | `#070909` | `#26302c` @0.5 | `#7f9f8f` @0.15 | `#b9f0c8` @1.1 | 0.12 | `#d8f0e0` @1 | none | 0.8 / 1.05 / 0.02 | — |
+| `overcast` Overcast day | 0.028 | `#8d9294` | `#a9adae` | `#a4a9ab` @0.95 | `#c8cbc9` @0.35 | — @0 | 0 | `#d8f0e0` @0.6 | none | 0.65 / 1.0 / 0 | signs 0.3 |
+| `white-fog` White fog | 0.085 | `#7c7f7a` | `#878a85` | `#8b8f8a` @0.8 | `#c8cbc9` @0.15 | `#ffb060` @0.5 | 0.05 | `#d8f0e0` @0.7 | none | 0.6 / 1.0 / 0 | mist 0.4, signs 0.5 |
+| `purple-haze` † Purple haze (ref 3) | 0.06 | `#4b4058` | `#3a3245` | `#6a5c78` @0.8 | `#9a8ab8` @0.3 | `#ffb070` @0.6 | 0.1 | `#d8f0e0` @0.8 | snow 0.15, wind 0.2 | 0.7 / 0.92 / 0.05 | dither 1.0, mist 0.2 |
+| `cold-snow` † Cold snow (ref 1) | 0.05 | `#5a6270` | `#3b424e` | `#7a8496` @0.85 | `#9aa8c0` @0.35 | `#ffa04a` @0.7 | 0.35 | `#ffc890` @1 | snow 0.8, snowCover 0.9, wind 0.3 | 0.55 / 0.9 / 0.05 | — |
+| `amber-dusk-rain` † Amber dusk rain (ref 2) | 0.035 | `#59605a` | `#6e6a5c` | `#6a716a` @0.85 | `#d8b080` @0.25 | `#ff9a3c` @0.2 | 0.08 | `#ffc890` @0.8 | rain 0.6, wet 0.9, wind 0.4 | 0.7 / 0.95 / 0.04 | horizonColor `#d9a35a`, horizonGlow 0.6, mist 0.5, mistHeight 3 |
+| `warm-window` † Warm window (ref 4) | 0.045 | `#2c3240` | `#121722` | `#3a4458` @0.7 | `#7a8cb0` @0.3 | `#ffa04a` @0.9 | 0.5 | `#ffc890` @1.2 | snow 0.6, snowCover 0.8 | 0.8 / 1.0 / 0.03 | interiorFlicker 0 |
+
+A mood that lists no weather sets rain, snow, snowCover and wet to 0.
+
+---
+
+## 5. Light and darkness
+
+- **Pools, not fill.** Light comes in pools separated by darkness. Between two streetlights there should be a visibly darker stretch.
+- **One hero light per shot.** Every composed shot has a single brightest focus (a storefront, a window, a canopy, a lamp), with at most two secondary sources. If a shot has more, darken or remove some.
+- **Practicals are visible.** If a surface is lit, the source (lamp head, fixture, window, sign) is in frame or clearly just off frame. No unexplained light.
+- **Flicker is rare and gentle.** In any one view, at most one light flickers noticeably. Flicker is drop-outs (brief dims), not strobing.
+- **Interiors glow outward.** A lit interior spills a soft patch of its colour onto the ground outside its window.
+- Default ranges: streetlight 17 m, porch 6 m, storefront glow 10 m, neon 6 m, signal 11 m, interior fixtures 7–8 m.
+
+---
+
+## 6. Geometry and scale
+
+Chunky, boxy, honest shapes, the way a 1999 artist would build them with a tight budget.
+
+| Thing | Size |
+|---|---|
+| Floor-to-floor height | 3.2 m (apartments 2.8 m) |
+| Door | 1.0 × 2.1 m |
+| Window (upper floor) | 1.1 × 1.5 m, centred 1.9 m above the floor |
+| Road lane | 4 m (two-lane road = 8 m) |
+| Sidewalk | 3 m wide, curb 0.15 m |
+| Streetlight | 6.2 m pole, 1.7 m arm |
+| Power pole | 8.8 m, crossarm 2.2 m, wires 8.4 m with 0.9 m sag per 25 m |
+| Parking bay | 2.5 × 5 m |
+| Car | about 4.3 × 1.8 × 1.45 m |
+| Tree (street) | 4.5–6 m; pine 8–14 m |
+| Camera eye height | 1.6 m standing, 1.25 m seated, 0.9 m low angle |
+
+- Cylinders have 6–8 sides. No bevels or rounded edges, except what the CC0 models already have.
+- Every building has a **cap or parapet trim** and something on its roofline or walls (AC units, vents, downpipes, signage, antennas) so silhouettes aren't plain boxes.
+- Variation comes from seeded choices: width, height, material, window rhythm, ground-floor type (storefront, shutter, blank, door).
+
+---
+
+## 7. Textures
+
+- Sizes 16, 32, 64 or 128 px only. Texel density is about **3–5 cm per texel** on buildings and ground (a 64 px brick texture covers 2 m).
+- Procedural recipes: base noise, then structure (rows, slabs, planks, panels), then grime (dark streaks rising from the bottom, staining under windows), then a few specks.
+- Imported model textures are graded to match: Kenney packs at saturation ×0.6 and value ×0.85 by default, Quaternius at ×0.7 and ×0.9. Tune per pack only if something still looks too toy-like.
+- A file in `assets/textures/<name>.png` overrides the procedural texture with the same name (for later hand-made textures).
+
+---
+
+## 8. Detail and clutter (the "slightly more detail" brief)
+
+The owner liked the prototype and asked for **slightly more detail**. That means layered clutter, not new styles. Every street-level shot should have three layers:
+
+1. **Hero:** the lit thing the shot is about.
+2. **Mid props:** objects with clear silhouettes: hydrants, newspaper boxes, benches, bins, parked cars, signs, utility boxes, phone booths, mailboxes, cones, shopping carts, dumpsters.
+3. **Surface detail:** cracks, oil stains, manhole covers, storm drains, faded paint, puddles (only when wet), leaves, litter, weeds along wall bases and fence lines, faded posters, wall stains, downpipes, AC units, fire escapes, vents, satellite dishes.
+
+Density (at `clutter` = 0.6): at least 3 mid props and 6 surface details visible in any street shot. Clutter is seeded, so it's the same every launch. Nothing blocks a doorway or sits in the road (except a cone or barrier on purpose).
+
+Per-area clutter lists are in §14.
+
+---
+
+## 9. Words and signs
+
+- Short, generic words only: OPEN, CLOSED, DINER, COIN LAUNDRY, MOTEL, VACANCY, NO VACANCY, OFFICE, ICE, GAS, FOR LEASE, SCHOOL, BUS, STOP, ONE WAY, NO PARKING, PHONE, KEEP OUT.
+- Invented names are allowed: street signs (Main St, Elm St, Maple Ct, Lake Rd, Route 9) and the town name on the water tower (leave blank until the owner picks one).
+- **No real brands, logos, companies, products, operating systems, or real place names.** No paragraphs of legible text. Menus and notices use squiggle lines or 3–4 short words.
+- Neon signs may have dead letters (e.g. VAC_NCY). At most one per area.
+- Fonts in textures are drawn with a bold generic sans-serif at tiny size so they render chunky.
+
+---
+
+## 10. Weather looks
+
+| Effect | Look |
+|---|---|
+| Rain | 1 px streaks, nearly invisible in darkness and bright where they cross light pools. Slants with wind. Wet ground shows smeared highlights under lamps. |
+| Snow | 1–4 px square flakes, bigger near the camera. Lit orange under sodium lamps. With snow cover, roofs, ledges, car tops and ground turn soft white-grey (not pure white). |
+| Window glass | A faint tint plus droplets that catch interior light. Drops are only visible when it rains or snows. |
+| Fog | Always present. Colour sets the mood. Distant geometry fades fully into `fogColor`. |
+| Ground mist | Low white-grey layer: field, lake, park pond, forest floor. |
+| Horizon glow | A warm band low in one direction. Mostly for dusk moods and the lake. |
+
+---
+
+## 11. People and vehicles
+
+- **Empty by default.** No people anywhere in built-in shots.
+- Optional **lone figure**: one static, posed silhouette, rendered dark (unlit colour close to the fog-shadowed ambient), with no face or detail, at least 15 m from the camera, standing still. Off by default, toggled per shot. Never more than one.
+- Vehicles are **parked** only, never driving. Older, boxy shapes. Faded paint from the palette. Some with a light layer of snow or rain sheen per weather. No headlights on.
+
+---
+
+## 12. Interiors
+
+- **The window is the hero.** Interior shots are composed so the window and the world outside take a third to a half of the frame.
+- **Warm inside, cold outside** (or the reverse for fluorescent spaces like the diner: green-white inside, warm sodium outside).
+- Interior fog is 22% of exterior, so rooms stay readable.
+- Each interior has **one** practical that can flicker (`interiorFlicker`). Everything else is steady.
+- Required clutter per interior is listed in §14.
+- A sign or object that reads backwards from inside (like the diner's CLOSED sign) is encouraged once per interior.
+
+---
+
+## 13. Motion in loops
+
+Subtle and slow. The loop should feel like time passing in a place where nothing happens.
+
+| Motion | Limit |
+|---|---|
+| Tree sway | ≤ 0.35 m at the top of a 6 m tree at wind 1 |
+| Wire sway | ≤ 0.18 m |
+| Flicker | Drop-outs lasting 0.05–0.4 s, rare |
+| Signal blink | about 1 Hz |
+| Beacon blink | about 0.5 Hz |
+| Rain | Real speed (about 9–10 m/s) |
+| Snow | About 1 m/s, with drift |
+| Water ripples | Slow, about 1 tile per loop |
+| Camera | Static by default. Sway (later) at most 0.02 m and 0.3° |
+
+Nothing pops, jumps or changes suddenly. A loop must be pleasant to watch repeat for an hour.
+
+---
+
+## 14. Area briefs
+
+Each area lists its mood leaning, hero elements, clutter and **three must-have shots** (camera height and FOV in brackets).
+
+### Downtown (exists; extend)
+- **Leaning:** sodium night. Prototype layout is the anchor.
+- **Hero:** the diner window, the lit laundromat, the blinking signal at Elm St.
+- **Add:** bus shelter with a timetable board (squiggles), a phone booth, a storm drain on each block, a fire escape on the 3-storey brick building, faded posters, a shopping cart in the alley, leaves in gutters.
+- **Shots:** Diner booth (1.3 m, 62°) · Across the street (1.6 m, 55°) · Under the lamp (1.0 m, 58°). The four other prototype shots stay as built-ins too.
+
+### Gas station
+- **Leaning:** fluorescent white canopy as a bright island on dark Route 9; mercury or sodium on the road.
+- **Hero:** the canopy and its bank of tubes (one tube dead, one flickering).
+- **Clutter:** pumps with blank screens, squeegee bucket, oil-stained concrete, ice chest, payphone with a dangling handset, a price sign with numbers only, tyre-air post, a few weeds, a cone.
+- **Shots:** Canopy from across Route 9 (1.6 m, 50°) · Payphone close-up with the canopy behind (1.3 m, 60°) · Route 9 leaving town into fog, with the canopy glow in the rear (1.7 m, 45°).
+
+### Motel
+- **Leaning:** warm neon and porch lights against blue-grey fog.
+- **Hero:** the VACANCY sign (one dead letter) over the lot.
+- **Clutter:** numbered doors, curtains glowing in two rooms, an ice machine, a vending alcove, chairs outside doors, an ashtray stand, a cleaning cart left on the walkway, parking bumpers.
+- **Interior (room):** bed, TV on a dresser (flickering blue), a lamp, a curtained window onto the lot and the neon, a rattling AC unit, a framed generic landscape picture.
+- **Shots:** VACANCY over the lot (1.6 m, 55°) · Walkway of doors (1.6 m, 50°) · From the bed through the curtains (1.1 m, 60°).
+
+### Apartment blocks
+- **Leaning:** cold snow (ref 1) and warm window (ref 4).
+- **Hero:** rows of windows with a scattered few warm ones. Snow over the courtyard.
+- **Clutter:** playground (swings, a slide, a climbing frame), benches, a row of garages, parked cars under snow, bins, clotheslines, balconies with clutter boxes, entrance canopies with a single bulb each.
+- **Interior (4th-floor apartment):** desk against the window with a **CRT monitor** (soft blue generic desktop glow), keyboard, mug, a lamp, books, a radiator under the window, curtains, a chair. The view looks across the courtyard to the opposite block.
+- **Shots:** High window over the courtyard (ref 1 framing, from the 4th-floor apartment, about 10 m up, 55°) · CRT desk by the window (ref 4 framing, 1.3 m, 60°) · Playground from the ground (1.0 m, 58°).
+
+### Park
+- **Leaning:** white fog, blue hour, or snow.
+- **Hero:** a globe lamp beside a bench at the pond's edge.
+- **Clutter:** paths with edging, benches, globe lamps (some dead), bins, a gazebo, a drinking fountain, a small footbridge, reeds at the water, fallen leaves, a lost glove on a bench.
+- **Shots:** Bench by the pond (1.25 m, 55°) · Gazebo in fog (1.6 m, 50°) · Path into the trees (1.6 m, 45°).
+
+### Suburbs
+- **Leaning:** sodium or blue hour. One porch light per few houses. TV glow in one window.
+- **Hero:** the turning circle at the end of Maple Ct under a single streetlight.
+- **Clutter:** mailboxes on posts, picket and chain-link fences, hedges, a basketball hoop, a kid's bike on a lawn, garbage bins at the kerb, sprinkler heads, cars in driveways, a garage door half open with light inside.
+- **Shots:** End of the cul-de-sac (1.6 m, 50°) · Front yard with hoop (1.0 m, 58°) · Main St houses fading into fog (1.7 m, 45°).
+
+### School
+- **Leaning:** overcast day or mercury night; white fog for the field.
+- **Hero:** the empty parking lot with the flagpole (rope only, no flag).
+- **Clutter:** bike racks, bus shelter on Elm, chain-link around the field, bleachers, goalposts, a scoreboard (blank), lines on the field under snow, a single classroom light on, cones.
+- **Shots:** Empty lot and flagpole (1.6 m, 50°) · Bleachers and field in fog (1.6 m, 45°) · Bus shelter on Elm (1.3 m, 58°).
+
+### Forest
+- **Leaning:** any. Best with white fog, rain, or cold snow.
+- **Hero:** the trail vanishing into fog.
+- **Clutter:** pines in depth, fallen logs, stumps, rocks, ferns (alpha quads), a trail sign with a blank map, a rotting bench, the power-line cut with poles marching into fog.
+- **Shots:** Trail into fog (1.6 m, 50°) · Lone bench among pines (1.3 m, 55°) · Power-line cut (1.6 m, 45°).
+
+### Lakeside overlook
+- **Leaning:** amber dusk rain (ref 2) or white fog.
+- **Hero:** the low concrete wall and the view over the lake to the mountains, with the warm horizon.
+- **Clutter:** wet concrete pad with puddles, an old car, a coin-operated viewer, a bin, a sign, pines framing both sides, a guardrail on Lake Rd. The optional lone figure belongs here.
+- **Shots:** Overlook with the old car (ref 2 framing, 1.6 m, 55°) · Lake and mountains (1.6 m, 45°) · Lake Rd through the pines (1.6 m, 50°).
+
+---
+
+## 15. Shot composition
+
+- Eye level (1.6 m) by default. Low (0.9–1.0 m) for props. Seated (1.25–1.3 m) for interiors. High (8–12 m) only from windows.
+- FOV 45–65°. Wide-angle distortion breaks the mood.
+- Use leading lines: the road's centre line, power lines, fences, the curb.
+- Keep the fog horizon visible in most exterior shots. That band is the signature.
+- Put the hero light on a third, not dead centre (except symmetrical shots like the walkway of doors).
+- Leave negative space (dark sky, fog, empty road). Empty is the subject.
+
+---
+
+## 16. Tool UI style
+
+Keep the prototype's look:
+
+- Near-black panels: `#0b0c0d` background, rail `#121315`, raised `#17181b`, lines `#25272b`.
+- Bone ink `#d8d3c8`, muted `#8d897f`, sodium accent `#e0954a` (primary button, slider accent, focus ring).
+- Font: Archivo, bundled locally. 14 px controls, 13 px labels, 17 px rail title.
+- The viewport is pixelated and letterboxed in near-black. The UI never draws over the image (except the brief hint and toasts at the edges). On the Virtual Worlds site, a small "Worlds" link back to the map sits at the top left and fades out when the mouse is still. H hides everything.
+
+---
+
+## 17. Don'ts
+
+- No smooth or filtered textures, bloom, lens flares, depth of field, motion blur, chromatic aberration or film-scratch effects. (The owner adds overlays in Resolve.)
+- No bright saturated daylight scenes, blue skies, sunshine or long hard shadows.
+- No people in the default state, no animals, no moving vehicles.
+- No brands, logos, real places or legible long text.
+- No horror props (blood, bodies, gore, monsters, satanic symbols).
+- No fully black frames or blown-out white frames.
+- No new visual style per area. It's one town, one console, one night.

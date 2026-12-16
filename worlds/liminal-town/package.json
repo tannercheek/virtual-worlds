@@ -1,0 +1,31 @@
+{
+  "name": "liminal-town",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "node ../../scripts/build-site.mjs --quick && vite preview --outDir ../../_site --open /worlds/liminal-town/",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test --project=e2e",
+    "check": "npm run typecheck && npm test && npm run e2e",
+    "shots": "playwright test --project=shots"
+  },
+  "dependencies": {
+    "@fontsource/archivo": "5.3.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.19.4",
+    "@types/three": "0.187.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}

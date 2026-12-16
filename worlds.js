@@ -14,7 +14,7 @@
  *  project  The music project it's for (optional; hidden when empty).
  *  entry    Where the world lives, relative to this file:
  *             folder world:       'worlds/liminal-town/'   (needs index.html inside)
- *             single-file world:  'worlds/neon-coast.html'
+ *             single-file world:  'worlds/<name>.html'
  *           Leave it out and it defaults to the folder 'worlds/<id>/'.
  *  accent   The world's colour (hex). Tints its island and the side panel.
  *  icon     Landmark drawn on the island: 'lamp' | 'palm' | 'tower' | 'beacon' | 'peak'.
@@ -24,39 +24,40 @@
  * ===================================================================== */
 
 window.VIRTUAL_WORLDS = {
-  title: 'Virtual Worlds',
-  subtitle: 'Sets for music videos and loops',
+  title: "Virtual Worlds",
+  subtitle: "Sets for music videos and loops",
 
   worlds: [
     {
-      id: 'liminal-town',
-      title: 'Liminal Town',
-      tagline: 'One block on the night shift: sodium streetlights, an empty diner, rain on the glass.',
-      project: '',
-      entry: 'worlds/liminal-town/',          // folder world
-      accent: '#e0954a',
-      icon: 'lamp',
-      status: 'open',
+      id: "liminal-town",
+      title: "Liminal Town",
+      tagline:
+        "One block on the night shift: sodium streetlights, an empty diner, rain on the glass.",
+      project: "",
+      entry: "worlds/liminal-town/", // folder world
+      accent: "#e0954a",
+      icon: "lamp",
+      status: "open",
     },
     {
-      id: 'neon-coast',
-      title: 'Neon Coast',
-      tagline: 'Neon signs along a shoreline after midnight.',
-      project: '',
-      entry: 'worlds/neon-coast.html',        // single-file world
-      accent: '#ff4fa0',
-      icon: 'palm',
-      status: 'open',
+      id: "neon-coast",
+      title: "Neon Coast",
+      tagline: "Neon signs along a shoreline after midnight.",
+      project: "",
+      entry: "worlds/neon-coast/", // folder world (index.html inside)
+      accent: "#ff4fa0",
+      icon: "palm",
+      status: "open",
     },
     {
-      id: 'dark-fantasy',
-      title: 'Dark Fantasy',
-      tagline: 'Working title. Coming soon.',
-      project: '',
-      entry: 'worlds/dark-fantasy/',
-      accent: '#8f7cff',
-      icon: 'tower',
-      status: 'soon',                         // switch to 'open' once its files are in place
+      id: "dark-fantasy",
+      title: "Dark Fantasy",
+      tagline: "Working title. Coming soon.",
+      project: "",
+      entry: "worlds/dark-fantasy/",
+      accent: "#8f7cff",
+      icon: "tower",
+      status: "soon", // switch to 'open' once its files are in place
     },
   ],
 };

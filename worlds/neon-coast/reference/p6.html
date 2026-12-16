@@ -1,0 +1,206 @@
+
+/* ---------------- finish static batches ---------------- */
+buildTerrain(); flushStatic(); flushWindows(); flushPalms();
+const blobMat=new THREE.ShaderMaterial({uniforms:{...G,uMap:{value:TX.blob},uShadow:{value:0.65}},
+  vertexShader:LIGHT_GLSL+`varying vec2 vUv; varying vec3 vWP; void main(){ vUv=uv; vec4 wp=modelMatrix*vec4(position,1.); vWP=wp.xyz; gl_Position=psxSnap(projectionMatrix*viewMatrix*wp);} `,
+  fragmentShader:LIGHT_GLSL+`uniform sampler2D uMap; uniform float uShadow; varying vec2 vUv; varying vec3 vWP; void main(){ float f=fogAmt(length(cameraPosition-vWP),vWP.y); gl_FragColor=vec4(0.,0.,0.,texture2D(uMap,vUv).a*uShadow*(1.-f)*0.85);} `});
+keepAlpha(blobMat); blobMat.polygonOffset=true; blobMat.polygonOffsetFactor=-2; blobMat.polygonOffsetUnits=-6;
+{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(BL.pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(BL.nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(BL.uv,2));const m=new THREE.Mesh(g,blobMat);m.renderOrder=1;root.add(m)}
+
+// bulbs: chase, twinkle, aircraft blink, each with a soft halo sprite
+const NOSHADOW=[];
+const BULB_VS=LIGHT_GLSL+`attribute vec3 aCol; attribute vec4 aMode; attribute float aSize; uniform vec4 uGroupK; uniform vec3 uBK; uniform float uTanHalf; uniform float uHaloK; varying vec3 vC; varying float vFog; varying vec3 vD;
+  void main(){ float m=aMode.x,k=1.;
+    if(m>0.5&&m<1.5) k=0.78+0.22*sin(6.2831853*(uT*uBK.x+aMode.y));
+    else if(m>1.5&&m<2.5) k=fract(aMode.y/aMode.z-uT*uBK.y)<0.34?1.:0.1;
+    else if(m>2.5) k=fract(uT*uBK.z+aMode.y)<0.12?1.:0.;
+    float g=aMode.w; float gk=g<0.5?uGroupK.x:g<1.5?uGroupK.y:g<2.5?uGroupK.z:uGroupK.w;
+    vec4 mv=viewMatrix*vec4(position,1.); float d=length(mv.xyz); vFog=fogAmt(d,position.y); vD=normalize(position-cameraPosition);
+    #ifdef HALO
+    vC=aCol*k*gk*0.5*uHaloK; mv.xyz*=max(d-0.5,0.05)/d; gl_PointSize=(k*gk*uHaloK>0.01)?clamp(aSize*5.*uRes.y/(d*uTanHalf*2.),2.,320.):0.; gl_Position=projectionMatrix*mv;
+    #else
+    vC=aCol*k*gk*2.6; gl_PointSize=(k*gk>0.01)?clamp(aSize*uRes.y/(d*uTanHalf*2.),1.,12.):0.; gl_Position=psxSnap(projectionMatrix*mv);
+    #endif
+  }`;
+const HALO_FS=LIGHT_GLSL+`varying vec3 vC; varying float vFog; varying vec3 vD; void main(){ float r=length(gl_PointCoord-0.5)*2.; if(r>1.) discard; float a=(exp(-r*r*7.)*0.8+exp(-r*r*2.2)*0.35)*(1.-r*r); gl_FragColor=vec4(vC*a*(1.-vFog*0.8),0.);} `;
+const bulbU={...G,uGroupK:{value:new THREE.Vector4(1,1,1,1)},uBK:{value:new THREE.Vector3(1,1,1)},uHaloK:{value:0.7}};
+const bulbMat=new THREE.ShaderMaterial({uniforms:bulbU,vertexShader:BULB_VS,fragmentShader:LIGHT_GLSL+`varying vec3 vC; varying float vFog; varying vec3 vD; void main(){ if(length(gl_PointCoord-0.5)>0.5) discard; gl_FragColor=vec4(mix(vC,hazeCol(vD),vFog),0.);} `});
+const bulbHaloMat=keepAlpha(new THREE.ShaderMaterial({uniforms:bulbU,vertexShader:BULB_VS,fragmentShader:HALO_FS,defines:{HALO:''}}),true);
+{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(BU.pos,3));g.setAttribute('aCol',new THREE.Float32BufferAttribute(BU.col,3));
+ g.setAttribute('aMode',new THREE.Float32BufferAttribute(BU.mode,4));g.setAttribute('aSize',new THREE.Float32BufferAttribute(BU.size,1));
+ const p=new THREE.Points(g,bulbMat);p.frustumCulled=false;root.add(p);const ph=new THREE.Points(g,bulbHaloMat);ph.frustumCulled=false;ph.renderOrder=5;root.add(ph);NOSHADOW.push(p,ph)}
+// halos that follow registry lights (streetlight heads, globes, lamps, headlights)
+const haloGeo=new THREE.BufferGeometry(), haloCol=new Float32Array(HALOS.length*3);
+haloGeo.setAttribute('position',new THREE.Float32BufferAttribute(HALOS.flatMap(h=>[h.x,h.y,h.z]),3)); haloGeo.setAttribute('aCol',new THREE.BufferAttribute(haloCol,3));
+haloGeo.setAttribute('aSize',new THREE.Float32BufferAttribute(HALOS.map(h=>h.size),1));
+const haloMat=keepAlpha(new THREE.ShaderMaterial({uniforms:{...G,uHaloK:bulbU.uHaloK},vertexShader:LIGHT_GLSL+`attribute vec3 aCol; attribute float aSize; uniform float uTanHalf; uniform float uHaloK; varying vec3 vC; varying float vFog; varying vec3 vD;
+  void main(){ vec4 mv=viewMatrix*vec4(position,1.); float d=length(mv.xyz); vFog=fogAmt(d,position.y); vD=vec3(0.); vC=aCol*uHaloK; mv.xyz*=max(d-0.6,0.05)/d;
+    gl_PointSize=clamp(aSize*uRes.y/(d*uTanHalf*2.),2.,420.); gl_Position=projectionMatrix*mv; }`,fragmentShader:HALO_FS}),true);
+const haloPts=new THREE.Points(haloGeo,haloMat); haloPts.frustumCulled=false; haloPts.renderOrder=5; root.add(haloPts); NOSHADOW.push(haloPts);
+function updateHalos(){for(let i=0;i<HALOS.length;i++){const h=HALOS[i],c=h.l.cur,k=h.k*0.85;haloCol[i*3]=c.r*k;haloCol[i*3+1]=c.g*k;haloCol[i*3+2]=c.b*k}haloGeo.attributes.aCol.needsUpdate=true}
+
+// causeway traffic: conveyor streams on a closed path (an integer number of slots per loop)
+const STREAMS=[[16,0.0],[23,0.37],[13,0.71]], PATH_L=2*(830-62);
+const CAR_VS=LIGHT_GLSL+`attribute vec4 aCar; attribute float aEnd; uniform vec3 uCK; uniform float uCarK; uniform float uTanHalf; uniform float uHaloK; varying vec3 vC; varying float vFog; varying vec3 vD;
+  float deck(float x){ float s=clamp((-108.-x)/722.,0.,1.); return 0.05+13.5*pow(sin(3.14159265*s),0.8); }
+  void main(){ float k=aCar.x<0.5?uCK.x:aCar.x<1.5?uCK.y:uCK.z; float u=fract((aCar.y+uT*k)/aCar.z+aCar.w);
+    float west=step(u,0.5); float s=west>0.5?u*2.:(u-0.5)*2.; float x=west>0.5?mix(-62.,-830.,s):mix(-830.,-62.,s); float dir=west>0.5?-1.:1.;
+    x-=dir*aEnd*4.; vec3 p=vec3(x,deck(x)+0.95,west>0.5?58.2:61.8);
+    vec3 tc=normalize(cameraPosition-p); float vis=aEnd<0.5?step(-0.15,dir*tc.x):step(-0.15,-dir*tc.x); vis*=(1.-smoothstep(-96.,-62.,x));
+    vC=(aEnd<0.5?vec3(1.,0.93,0.78)*3.4:vec3(1.,0.08,0.12)*3.)*vis*uCarK;
+    vec4 mv=viewMatrix*vec4(p,1.); float d=length(mv.xyz); vFog=fogAmt(d,p.y)*0.85; vD=normalize(p-cameraPosition);
+    #ifdef HALO
+    vC*=0.2*uHaloK; mv.xyz*=max(d-0.8,0.05)/d; gl_PointSize=vis>0.?clamp(3.4*uRes.y/(d*uTanHalf*2.),2.,200.):0.; gl_Position=projectionMatrix*mv;
+    #else
+    gl_PointSize=vis>0.?clamp(0.7*uRes.y/(d*uTanHalf*2.),1.5,8.):0.; gl_Position=psxSnap(projectionMatrix*mv);
+    #endif
+  }`;
+const carU={...G,uCK:{value:new THREE.Vector3(1,1,1)},uCarK:{value:1},uHaloK:bulbU.uHaloK};
+const carMat=new THREE.ShaderMaterial({uniforms:carU,vertexShader:CAR_VS,fragmentShader:LIGHT_GLSL+`varying vec3 vC; varying float vFog; varying vec3 vD; void main(){ if(length(gl_PointCoord-0.5)>0.5) discard; gl_FragColor=vec4(mix(vC,hazeCol(vD),vFog),0.);} `});
+const carHaloMat=keepAlpha(new THREE.ShaderMaterial({uniforms:carU,vertexShader:CAR_VS,fragmentShader:HALO_FS,defines:{HALO:''}}),true);
+{const a=[],e=[],pz=[];STREAMS.forEach(([n,o],si)=>{for(let i=0;i<n;i++)for(const end of [0,1]){a.push(si,i,n,o);e.push(end);pz.push(0,0,0)}});
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pz,3));g.setAttribute('aCar',new THREE.Float32BufferAttribute(a,4));g.setAttribute('aEnd',new THREE.Float32BufferAttribute(e,1));
+ const p=new THREE.Points(g,carMat);p.frustumCulled=false;root.add(p);const ph=new THREE.Points(g,carHaloMat);ph.frustumCulled=false;ph.renderOrder=5;root.add(ph);NOSHADOW.push(p,ph)}
+
+// arcade screens + the hotel CRT
+const screenMat=new THREE.ShaderMaterial({uniforms:{...G,uScreenK:{value:1},uSK:{value:new THREE.Vector3(1,1,1)}},
+  vertexShader:LIGHT_GLSL+`attribute float aMode; varying float vMode; varying vec2 vUv; varying vec3 vWP; void main(){ vMode=aMode; vUv=uv; vec4 wp=modelMatrix*vec4(position,1.); vWP=wp.xyz; gl_Position=psxSnap(projectionMatrix*viewMatrix*wp);} `,
+  fragmentShader:LIGHT_GLSL+`uniform float uScreenK; uniform vec3 uSK; varying float vMode; varying vec2 vUv; varying vec3 vWP;
+  vec3 attract(float m,vec2 uv){ float a=6.2831853*uT; vec3 c=vec3(0.);
+    if(m<0.5){ c=vec3(0.02,0.,0.06); vec2 p=uv-0.5; p.x*=1.25; for(int i=0;i<18;i++){ float fi=float(i); float an=hash12(vec2(fi,1.7))*6.2831; float s=fract(uT*uSK.x+hash12(vec2(fi,9.1))); vec2 sp=vec2(cos(an),sin(an))*s*s*0.75; c+=vec3(0.7,0.85,1.)*(1.-smoothstep(0.,0.045,length(p-sp)))*(0.3+s*1.2);} }
+    else if(m<1.5){ if(uv.y>0.45){ c=mix(vec3(1.,0.3,0.6),vec3(0.15,0.,0.35),(uv.y-0.45)/0.55); float sd=length(vec2((uv.x-0.5)*1.3,uv.y-0.5)); if(sd<0.22&&!(uv.y<0.56&&fract(uv.y*40.)<0.45)) c=mix(vec3(1.,0.3,0.5),vec3(1.,0.85,0.3),smoothstep(0.45,0.7,uv.y)); }
+      else { float zz=1./(0.47-uv.y+0.03); float gx=(uv.x-0.5)*zz; float ln=max(step(fract(gx*1.5),0.08),step(fract(zz*0.6+uT*uSK.y),0.12)); c=mix(vec3(0.05,0.,0.12),vec3(1.,0.2,0.8),ln); } }
+    else if(m<2.5){ c=vec3(0.02,0.04,0.03); float bx=abs(fract(uT*uSK.y)*2.-1.), by=abs(fract(uT*uSK.x+0.3)*2.-1.); vec2 b=vec2(0.1+bx*0.8,0.1+by*0.8);
+      c+=vec3(0.4,1.,0.6)*(step(length(uv-b),0.04)+step(abs(uv.x-0.05),0.015)*step(abs(uv.y-b.y),0.12)+step(abs(uv.x-0.95),0.015)*step(abs(uv.y-1.+b.y),0.12)); c+=vec3(0.2,0.5,0.3)*step(abs(uv.x-0.5),0.006)*step(0.5,fract(uv.y*12.)); }
+    else if(m<3.5){ vec2 p=uv-0.5; c=(0.5+0.5*cos(6.2831*(length(p)*3.-uT*uSK.z)+vec3(0.,2.,4.)))*0.85; }
+    else if(m<4.5){ vec2 g=floor(uv*vec2(8.,12.)); float fall=floor(fract(hash12(vec2(g.x,3.))+uT*uSK.x)*14.)-2.; float on=step(g.y,fall)*step(fall-3.,g.y);
+      c=mix(vec3(0.03,0.02,0.08),0.5+0.5*cos(6.2831*hash12(vec2(g.x,7.))+vec3(0.,2.,4.)),on)*step(0.08,fract(uv.x*8.))*step(0.08,fract(uv.y*12.)); }
+    else if(m<5.5){ vec2 p=(uv-vec2(0.5,0.58))*2.; float an=a*uSK.y; vec2 q=mat2(cos(an),-sin(an),sin(an),cos(an))*p; float d=abs(max(abs(q.x),abs(q.y))-0.45);
+      c=vec3(0.,0.9,1.)*(1.-smoothstep(0.,0.06,d))+vec3(1.,0.2,0.6)*step(0.5,fract(uT*uSK.z))*step(abs(uv.y-0.14),0.04)*step(abs(uv.x-0.5),0.3); }
+    else { float n=hash12(floor(uv*vec2(90.,70.))+floor(uT*600.)); float roll=(1.-smoothstep(0.,0.12,abs(fract(uv.y+uT*uSK.z)-0.5)-0.32)); c=vec3(0.35,0.5,0.85)*(0.3+0.55*n)+roll*0.18; }
+    return c; }
+  void main(){ vec3 c=attract(vMode,vUv); c*=0.78+0.22*step(0.5,fract(vUv.y*48.)); vec2 d=vUv-0.5; c*=(1.-dot(d,d)*1.6)*uScreenK*1.6;
+    float f=fogAmt(length(cameraPosition-vWP),vWP.y)*0.25; gl_FragColor=vec4(mix(c,hazeCol(normalize(vWP-cameraPosition)),f),0.);} `});
+{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(SCR.pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(SCR.uv,2));g.setAttribute('aMode',new THREE.Float32BufferAttribute(SCR.mode,1));root.add(new THREE.Mesh(g,screenMat))}
+
+// ceiling fan (integer rotations per loop) and sheer curtains (sway with wind)
+const fan=new THREE.Group(); fan.position.set(3.6,RM.Y1,-73); root.add(fan);
+{const mk=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);fan.add(o);return o};
+ mk(new THREE.CylinderGeometry(0.025,0.025,0.4,5),MAT.intMetal,0,-0.2,0); mk(new THREE.CylinderGeometry(0.13,0.1,0.16,8),MAT.intWood,0,-0.46,0);
+ mk(new THREE.CylinderGeometry(0.1,0.04,0.1,8),DYN.lamp,0,-0.58,0);
+ for(let i=0;i<5;i++){const a=i/5*Math.PI*2,b=new THREE.Mesh(new THREE.BoxGeometry(0.72,0.02,0.15),MAT.rattan);b.position.set(Math.cos(a)*0.48,-0.47,Math.sin(a)*0.48);b.rotation.set(0.12,-a,0);fan.add(b)}}
+{const pos=[],nor=[],uv=[],cur=[],top=RM.OY1+0.18;
+ [[RM.OZ0+0.05,0],[RM.OZ1-1.15,1]].forEach(([z0,pi])=>{const g=new THREE.PlaneGeometry(1.1,2.72,6,12).toNonIndexed();g.rotateY(-Math.PI/2);g.translate(RM.X1-0.12,top-1.36,z0+0.55);
+   const p=g.attributes.position;for(let i=0;i<p.count;i++){pos.push(p.getX(i),p.getY(i),p.getZ(i));nor.push(-1,0,0);uv.push(g.attributes.uv.getX(i),g.attributes.uv.getY(i));cur.push((top-p.getY(i))/2.72,pi*1.7)}});
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('aCur',new THREE.Float32BufferAttribute(cur,2));
+ const m=new THREE.Mesh(g,MAT.curtain);m.renderOrder=2;root.add(m)}
+
+// storefront glass with rain droplets
+const glassMat=new THREE.ShaderMaterial({uniforms:{...G,uDrops:{value:TX.drops},uAmt:{value:0},uGlassLight:{value:new THREE.Color()},uK:{value:1}},
+  vertexShader:LIGHT_GLSL+`varying vec2 vUv; varying vec3 vWP; void main(){ vUv=uv; vec4 wp=modelMatrix*vec4(position,1.); vWP=wp.xyz; gl_Position=psxSnap(projectionMatrix*viewMatrix*wp);} `,
+  fragmentShader:LIGHT_GLSL+`uniform sampler2D uDrops; uniform float uAmt; uniform float uK; uniform vec3 uGlassLight; varying vec2 vUv; varying vec3 vWP;
+  void main(){ vec4 a=texture2D(uDrops,vUv*vec2(6.,1.6)); vec4 b=texture2D(uDrops,vUv*vec2(4.4,1.2)+vec2(0.37,fract(uT*uK)));
+    float d=clamp(a.a*0.7+b.a*0.55,0.,1.)*uAmt; float al=0.07+d*0.7; vec3 c=mix(vec3(0.5,0.56,0.6)*0.22,uGlassLight,d);
+    float f=fogAmt(length(cameraPosition-vWP),vWP.y); gl_FragColor=vec4(mix(c,hazeCol(normalize(vWP-cameraPosition)),f*0.3),al);} `,side:THREE.DoubleSide});
+keepAlpha(glassMat);
+for(const g of GLASSES){const m=new THREE.Mesh(new THREE.PlaneGeometry(g.z1-g.z0,g.y1-g.y0),glassMat);m.rotation.y=Math.PI/2;m.position.set(g.x,(g.y0+g.y1)/2,(g.z0+g.z1)/2);m.renderOrder=2;root.add(m)}
+
+// searchlight beams from downtown rooftops
+const beamMat=new THREE.ShaderMaterial({uniforms:{...G,uStr:{value:0.5},uLen:{value:300},uColor:{value:new THREE.Color('#cfe6ff')}},
+  vertexShader:LIGHT_GLSL+`uniform float uLen; varying float vL; varying vec3 vN; varying vec3 vWP; void main(){ vL=position.y/uLen; vec4 wp=modelMatrix*vec4(position,1.); vWP=wp.xyz; vN=normalize(mat3(modelMatrix)*normal); gl_Position=psxSnap(projectionMatrix*viewMatrix*wp);} `,
+  fragmentShader:LIGHT_GLSL+`uniform float uStr; uniform vec3 uColor; varying float vL; varying vec3 vN; varying vec3 vWP; void main(){ vec3 V=normalize(cameraPosition-vWP); float e=pow(abs(dot(normalize(vN),V)),1.5);
+    float a=e*pow(1.-vL,1.6)*uStr*0.5; float f=fogAmt(length(cameraPosition-vWP),vWP.y); gl_FragColor=vec4(uColor*a*(1.-f*0.7),0.);} `,side:THREE.DoubleSide});
+keepAlpha(beamMat,true);
+const beamGeo=new THREE.CylinderGeometry(7,0.35,300,14,1,true); beamGeo.translate(0,150,0);
+const BEAMS=SEARCH.map(([x,y,z,ph])=>{const m=new THREE.Mesh(beamGeo,beamMat);m.position.set(x,y,z);m.renderOrder=4;m.frustumCulled=false;m.userData.ph=ph;scene.add(m);return m});
+
+/* ---------------- sky + ocean ---------------- */
+const sky=new THREE.Mesh(new THREE.SphereGeometry(1800,32,16),new THREE.ShaderMaterial({uniforms:{...G},
+  vertexShader:`varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);} `,
+  fragmentShader:LIGHT_GLSL+SKY_GLSL+`varying vec3 vD; void main(){ gl_FragColor=vec4(skyCol(normalize(vD)),0.);} `,side:THREE.BackSide,depthWrite:false}));
+sky.renderOrder=-1; sky.frustumCulled=false; scene.add(sky); NOSHADOW.push(sky,...BEAMS);
+const WATER_COMMON=`uniform float uWaves; uniform vec2 uWaveK;
+float ampAt(vec2 p){ return uWaves*mix(0.06,0.34,smoothstep(58.,110.,p.x))*mix(0.35,1.,smoothstep(-60.,40.,p.x)); }
+float swellPh(vec2 p){ return p.x*0.26+6.2831853*uT*uWaveK.x+sin(p.y*0.045)*1.2; }
+float swellH(vec2 p){ return sin(swellPh(p))*0.6+sin(p.x*0.13-p.y*0.05+6.2831853*uT*uWaveK.y+1.3)*0.4; }
+float landMask(vec2 p){ return (1.-smoothstep(45.,50.,p.x))*smoothstep(-110.,-105.,p.x)*(1.-smoothstep(138.,146.,p.y))*smoothstep(-300.,-290.,p.y); }`;
+const WATER_N=`uniform vec3 uRipK;
+  vec3 waterN(vec2 p,float fade){ float a=6.2831853*uT; vec2 g=vec2(0.);
+    g.x+=cos(swellPh(p))*0.26*0.6*ampAt(p)*3.;
+    g+=vec2(0.8,0.6)*cos(dot(p,vec2(0.8,0.6))*0.9+a*uRipK.x)*0.12;
+    g+=vec2(-0.5,0.86)*cos(dot(p,vec2(-0.5,0.86))*1.6+a*uRipK.y+1.)*0.09;
+    g+=vec2(0.97,-0.25)*cos(dot(p,vec2(0.97,-0.25))*3.3+a*uRipK.z+2.)*0.06;
+    g+=vec2(0.3,0.95)*cos(dot(p,vec2(0.3,0.95))*5.7-a*uRipK.z+0.5)*0.04;
+    g*=fade*(0.4+uWaves); return normalize(vec3(-g.x,1.,-g.y)); }
+`;
+const waterMat=new THREE.ShaderMaterial({uniforms:{...G,uWaves:{value:0.6},uWaveK:{value:new THREE.Vector2(1,1)},uRipK:{value:new THREE.Vector3(1,2,3)},uWaterCol:{value:new THREE.Color('#0b2d3f')},uGrid:{value:0},uGridCol:{value:new THREE.Color('#ff2e97')},uGridK:{value:1}},
+  vertexShader:LIGHT_GLSL+WATER_COMMON+`varying vec3 vWP; void main(){ vec4 wp=modelMatrix*vec4(position,1.); wp.y+=swellH(wp.xz)*ampAt(wp.xz)-3.*landMask(wp.xz); vWP=wp.xyz; gl_Position=psxSnap(projectionMatrix*viewMatrix*wp);} `,
+  fragmentShader:LIGHT_GLSL+SKY_GLSL+WATER_COMMON+WATER_N+`uniform float uWaterFlag; uniform vec3 uWaterCol; uniform float uGrid; uniform vec3 uGridCol; uniform float uGridK; varying vec3 vWP;
+  void main(){
+    vec3 V=normalize(cameraPosition-vWP); float dist=length(cameraPosition-vWP);
+    vec3 n=waterN(vWP.xz,1.-smoothstep(120.,900.,dist)*0.65);
+    vec3 R=reflect(-V,n); R.y=abs(R.y);
+    float fr=0.03+0.97*pow(omc(dot(n,V)),5.);
+    vec3 S=vec3(0.); vec3 L=pointLights(vWP,n,V,0.,0.,1.5,90.,S);
+    vec3 col=mix(uWaterCol*(uAmbient*0.9+uKeyCol*0.25+L*0.35),skyCol(normalize(R)),clamp(fr*1.15+0.1,0.,1.))+S;
+    col+=mix(uSunTop,vec3(1.),0.5)*pow(max(dot(R,uSunDir),0.),500.)*uSunVis*4.;
+    col+=vec3(0.85,0.85,1.)*pow(max(dot(R,uMoonDir),0.),400.)*uMoon*3.;
+    float foam=0.;
+    if(vWP.x>40.&&abs(vWP.z)<145.){
+      float H=vWP.x<60.?0.6-(vWP.x-30.)*0.02:-(vWP.x-60.)*0.06; float depth=vWP.y-H;
+      float crest=smoothstep(0.8,0.98,sin(swellPh(vWP.xz)))*(1.-smoothstep(64.,110.,vWP.x))*smoothstep(55.,63.,vWP.x);
+      float brk=vnoise(vec2(vWP.z*0.35,vWP.x*0.5));
+      foam=max((1.-smoothstep(0.0,0.06,depth))*(0.55+0.45*brk),crest*smoothstep(0.3,0.7,brk))*min(1.,uWaves*1.6+0.2);
+    }
+    col=mix(col,vec3(0.92,0.9,0.95)*(uAmbient*1.1+uKeyCol*0.6+L*0.6+0.06),foam);
+    if(uGrid>0.){ vec2 gp=vWP.xz/14.+vec2(uT*uGridK,0.); vec2 g2=abs(fract(gp-0.5)-0.5)/max(fwidth(gp),vec2(1e-4)); float ln=1.-min(min(g2.x,g2.y),1.);
+      float gm=max(smoothstep(64.,78.,vWP.x),1.-smoothstep(-130.,-114.,vWP.x))*(1.-smoothstep(250.,1500.,dist)); col+=uGridCol*ln*gm*uGrid*1.8; }
+    float f=fogAmt(dist,vWP.y); col=mix(col,hazeCol(-V),f);
+    gl_FragColor=vec4(col,(1.-foam)*(1.-f)+uWaterFlag);
+  }`});
+{const ax=(lo,hi,a,b,fine)=>{const r=[];let x=lo;while(x<hi){r.push(x);const d=x<a?a-x:x>b?x-b:0;x+=Math.min(150,fine+d*0.12)}r.push(hi);return r};
+ const xs=ax(-2000,2000,25,150,2.5),zs=ax(-2000,2000,-300,200,4),pos=[],idx=[];
+ for(const z of zs)for(const x of xs)pos.push(x,0,z);
+ const nx=xs.length;for(let j=0;j<zs.length-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i,b=a+1,c=a+nx,d=c+1;idx.push(a,c,b,b,c,d)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);const m=new THREE.Mesh(g,waterMat);m.frustumCulled=false;scene.add(m);NOSHADOW.push(m)}
+
+/* ---------------- weather particles (all periodic in the loop) ---------------- */
+const DRY=[[0.6,19.8,-75.6,8.9,23.25,-70.4],[-6,0,52,7.05,3.8,62],[-46,0,-18,-21,15.75,12],[133,2.3,48.6,141,6.4,56.4],[-6,0,126,7.05,3.6,138],[-1.9,19.8,-73.4,0.6,22.7,-70.5]];
+const dryMin=DRY.map(d=>new THREE.Vector3(d[0],d[1],d[2])), dryMax=DRY.map(d=>new THREE.Vector3(d[3],d[4],d[5]));
+const PART_GLSL=`uniform vec3 uCenter; uniform vec3 uBox; uniform vec3 uDryMin[6]; uniform vec3 uDryMax[6];
+bool isDry(vec3 p){ for(int i=0;i<6;i++){ if(all(greaterThan(p,uDryMin[i]))&&all(lessThan(p,uDryMax[i]))) return true; } return false; }
+float wrapC(float s,float c,float b){ return c+mod(s*b-c,b)-b*0.5; }`;
+// rain as thin camera-facing streak quads (lines are 1 px at any resolution)
+const RMAX=14000, rs=mulberry(55), rainSeed=new Float32Array(RMAX*6*4), rainCorner=new Float32Array(RMAX*6*2), CORN=[[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]];
+for(let i=0;i<RMAX;i++){const a=[rs(),rs(),rs(),rs()<.5?0:1];for(let e=0;e<6;e++){rainSeed.set(a,(i*6+e)*4);rainCorner.set(CORN[e],(i*6+e)*2)}}
+const rainGeo=new THREE.BufferGeometry(); rainGeo.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(RMAX*6*3),3));
+rainGeo.setAttribute('aSeed',new THREE.BufferAttribute(rainSeed,4)); rainGeo.setAttribute('aCorner',new THREE.BufferAttribute(rainCorner,2));
+const rainMat=new THREE.ShaderMaterial({uniforms:{...G,uCenter:{value:new THREE.Vector3()},uBox:{value:new THREE.Vector3(44,28,44)},uDryMin:{value:dryMin},uDryMax:{value:dryMax},uWindX:{value:0},uN:{value:3},uLen:{value:0.75},uAlpha:{value:0.55},uPxW:{value:0.001}},
+  vertexShader:LIGHT_GLSL+PART_GLSL+`attribute vec4 aSeed; attribute vec2 aCorner; uniform float uN; uniform float uLen; uniform float uWindX; uniform float uPxW; varying vec3 vC; varying float vFog; varying vec3 vD; varying float vA;
+  void main(){ float n=uN+aSeed.w; float s=fract(uT*n+aSeed.z);
+    float x=wrapC(aSeed.x,uCenter.x,uBox.x), z=wrapC(aSeed.y,uCenter.z,uBox.z);
+    vec3 D=vec3(uWindDir.x*uWindX*uBox.y*0.3,-uBox.y,uWindDir.z*uWindX*uBox.y*0.3); vec3 Dn=normalize(D);
+    vec3 head=vec3(x,uCenter.y+uBox.y*0.5,z)-D*0.5+s*D; vec3 p=head-Dn*aCorner.y*uLen;
+    float d=length(cameraPosition-p); vec3 sd=normalize(cross(Dn,normalize(cameraPosition-p)));
+    p+=sd*aCorner.x*max(0.004,d*uPxW*0.6);
+    vec3 L=uAmbient*0.8+uKeyCol*0.2+omniLights(head)*1.7; vC=vec3(0.62,0.66,0.72)*L+hazeCol(normalize(p-cameraPosition))*0.3;
+    vA=mix(1.,0.15,aCorner.y)*(1.-abs(aCorner.x)*0.35);
+    vec4 mv=viewMatrix*vec4(p,1.); vFog=fogAmt(length(mv.xyz),p.y); vD=normalize(p-cameraPosition);
+    gl_Position=isDry(head)?vec4(2.,2.,2.,1.):psxSnap(projectionMatrix*mv); }`,
+  fragmentShader:LIGHT_GLSL+`uniform float uAlpha; varying vec3 vC; varying float vFog; varying vec3 vD; varying float vA; void main(){ gl_FragColor=vec4(mix(vC,hazeCol(vD),vFog),uAlpha*vA*(1.-vFog*0.6)); }`,side:THREE.DoubleSide});
+keepAlpha(rainMat);
+const rain=new THREE.Mesh(rainGeo,rainMat); rain.frustumCulled=false; rain.renderOrder=3; scene.add(rain); NOSHADOW.push(rain);
+const DMAX=5000, ds=mulberry(66), dustSeed=new Float32Array(DMAX*4); for(let i=0;i<DMAX;i++)dustSeed.set([ds(),ds(),ds(),ds()],i*4);
+const dustGeo=new THREE.BufferGeometry(); dustGeo.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(DMAX*3),3)); dustGeo.setAttribute('aSeed',new THREE.BufferAttribute(dustSeed,4));
+const dustMat=new THREE.ShaderMaterial({uniforms:{...G,uCenter:{value:new THREE.Vector3()},uBox:{value:new THREE.Vector3(36,14,36)},uDryMin:{value:dryMin},uDryMax:{value:dryMax},uDist:{value:6},uK:{value:2}},
+  vertexShader:LIGHT_GLSL+PART_GLSL+`attribute vec4 aSeed; uniform float uDist; uniform float uK; varying vec3 vC; varying float vFog; varying float vA; varying vec3 vD;
+  void main(){ float n=1.+floor(aSeed.w*2.); float s=fract(uT*n+aSeed.z); float a=6.2831853*uT;
+    vec3 b=vec3(wrapC(aSeed.x,uCenter.x,uBox.x),uCenter.y-uBox.y*0.5+fract(aSeed.w*7.31+aSeed.x*3.1)*uBox.y,wrapC(aSeed.y,uCenter.z,uBox.z));
+    vec3 p=b+uWindDir*(s-0.5)*uDist*(0.5+uWind)+vec3(sin(a*uK+aSeed.z*6.28)*0.4,sin(a*(uK+1.)+aSeed.w*6.28)*0.25,cos(a*uK+aSeed.w*6.28)*0.4);
+    vA=smoothstep(0.,0.15,s)*(1.-smoothstep(0.85,1.,s));
+    vC=vec3(1.,0.88,0.7)*(uAmbient*0.9+uKeyCol*0.6+omniLights(p)*1.5);
+    vec4 mv=viewMatrix*vec4(p,1.); vFog=fogAmt(length(mv.xyz),p.y); vD=normalize(p-cameraPosition);
+    gl_PointSize=clamp(uRes.y*0.008/max(-mv.z,0.1),1.,3.); gl_Position=isDry(p)?vec4(2.,2.,2.,1.):psxSnap(projectionMatrix*mv); }`,
+  fragmentShader:LIGHT_GLSL+`varying vec3 vC; varying float vFog; varying float vA; varying vec3 vD; void main(){ gl_FragColor=vec4(mix(vC,hazeCol(vD),vFog),vA*(1.-vFog*0.5)*0.8); }`});
+keepAlpha(dustMat);
+const dust=new THREE.Points(dustGeo,dustMat); dust.frustumCulled=false; dust.renderOrder=3; scene.add(dust); NOSHADOW.push(dust);

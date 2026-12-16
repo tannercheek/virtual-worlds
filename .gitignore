@@ -1,0 +1,4 @@
+# Built by scripts/build-site.mjs (npm run preview in a world). Never committed.
+_site/
+node_modules/
+.DS_Store
