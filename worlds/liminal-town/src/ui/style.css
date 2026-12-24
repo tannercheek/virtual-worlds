@@ -35,7 +35,7 @@ body {
 
 .stage {
   display: grid;
-  grid-template-rows: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
   min-height: 0;
 }
 
@@ -45,6 +45,56 @@ body {
   place-items: center;
   overflow: hidden;
   background: #040404;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.view:active {
+  cursor: grabbing;
+}
+
+/* The one line of UI allowed over the picture (DESIGN §16), at its edge. */
+.hint {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  font-size: 13px;
+  color: var(--mute);
+  background: rgba(0, 0, 0, 0.55);
+  padding: 4px 9px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+/* The F-key performance readout, at the top edge so it never covers the hint. */
+.hud {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  margin: 0;
+  font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre;
+  color: var(--ink);
+  background: rgba(0, 0, 0, 0.6);
+  padding: 6px 10px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.hud[hidden] {
+  display: none;
+}
+
+.hide-ui .hud,
+.hide-ui .hint,
+.hide-ui .rail,
+.hide-ui .bar {
+  display: none;
+}
+
+.hide-ui .app {
+  grid-template-columns: 1fr;
 }
 
 #screen {
@@ -81,9 +131,20 @@ button:hover {
   border-color: #3a3d42;
 }
 
-button:focus-visible {
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
   outline: 2px solid var(--acc);
   outline-offset: 1px;
+}
+
+button.primary {
+  background: var(--acc);
+  color: #1a1209;
+  border-color: var(--acc);
+  font-weight: 600;
 }
 
 button:disabled {
@@ -132,4 +193,306 @@ button:disabled {
   border-top: 1px solid var(--line);
   margin-top: 14px;
   padding-top: 4px;
+}
+
+/* Collapsible rail sections, from the prototype. */
+details {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding: 10px 0;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 0;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::after {
+  content: '+';
+  color: var(--mute);
+}
+
+details[open] summary::after {
+  content: '–';
+}
+
+/* Shots: an area list, the open shot's strip, then a grid of thumbnails (step 5.1). */
+.shot-area {
+  display: block;
+  font-size: 13px;
+  color: var(--mute);
+  margin-top: 10px;
+}
+
+.shot-editor {
+  margin-top: 10px;
+  padding: 8px 10px 10px;
+  background: var(--rail2);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+
+.shot-editor[hidden] {
+  display: none;
+}
+
+.editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 32px;
+}
+
+.editor-head b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-tools {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+
+.shot-editor button {
+  padding: 4px 10px;
+  min-height: 30px;
+  font-size: 13px;
+  background: var(--rail);
+}
+
+.shot-editor .rename-field {
+  width: 100%;
+}
+
+.shot-mood {
+  display: block;
+  font-size: 13px;
+  color: var(--mute);
+  margin-top: 6px;
+}
+
+.shot-editor .btns {
+  margin-top: 8px;
+}
+
+.shot-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.tile .go {
+  display: block;
+  width: 100%;
+  padding: 0;
+  min-height: 0;
+  text-align: left;
+  overflow: hidden;
+}
+
+.tile .go {
+  background-color: var(--rail2);
+}
+
+.tile img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+/* Still being drawn: a dark space, not the browser's empty-picture outline. */
+.tile img:not([src]) {
+  visibility: hidden;
+}
+
+
+.tile .name {
+  display: block;
+  padding: 4px 6px 5px;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tile.chosen .go {
+  border-color: var(--acc);
+}
+
+.tile.drop .go {
+  outline: 2px dashed var(--acc);
+  outline-offset: 2px;
+}
+
+.rename-field {
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--rail2);
+  border: 1px solid var(--acc);
+  border-radius: 5px;
+  padding: 5px 8px;
+  min-height: 32px;
+  width: 12em;
+}
+
+.rename-field:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 1px;
+}
+
+/* Settings, from the prototype. */
+.row label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.row label b {
+  font-weight: 500;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+input[type='range'] {
+  width: 100%;
+  accent-color: var(--acc);
+  margin: 4px 0 0;
+}
+
+select,
+textarea {
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: var(--rail2);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 7px 8px;
+  margin-top: 4px;
+}
+
+input[type='color'] {
+  width: 100%;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--rail2);
+  padding: 2px;
+  margin-top: 4px;
+}
+
+/* The transport bar under the picture. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--rail);
+}
+
+.bar input[type='range'] {
+  flex: 1 1 160px;
+  margin: 0;
+}
+
+.time {
+  font-variant-numeric: tabular-nums;
+  color: var(--mute);
+  white-space: nowrap;
+  width: 9.5em;
+}
+
+/* Messages at the bottom edge of the picture. */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 76px;
+  transform: translateX(-50%);
+  max-width: min(560px, 90vw);
+  background: #1d1f22;
+  border: 1px solid var(--line);
+  padding: 9px 14px;
+  border-radius: 6px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+  z-index: 9;
+}
+
+.toast.on {
+  opacity: 1;
+}
+
+/* The in-page name box for "Save as mood…". */
+dialog.ask {
+  background: var(--rail);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+  width: min(360px, 90vw);
+}
+
+dialog.ask::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+dialog.ask h2 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 10px;
+}
+
+dialog.ask label {
+  display: block;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+dialog.ask input {
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: var(--rail2);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 7px 8px;
+  margin-top: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    transition: none;
+  }
+}
+
+/* Export progress: a thin line along the picture's bottom edge, as in the prototype. */
+.prog {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3px;
+  background: var(--acc);
+  transform-origin: left;
+  transform: scaleX(0);
+  pointer-events: none;
 }

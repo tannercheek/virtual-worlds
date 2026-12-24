@@ -1,1 +1,786 @@
-[]
+[
+  {
+    "id": "diner-booth",
+    "name": "Diner booth",
+    "area": "downtown",
+    "p": [
+      0.1,
+      1.3,
+      9.9
+    ],
+    "yaw": 0.5241796287829132,
+    "pitch": -0.03380488388044535,
+    "fov": 62,
+    "builtin": true
+  },
+  {
+    "id": "across-the-street",
+    "name": "Across the street",
+    "area": "downtown",
+    "p": [
+      3,
+      1.6,
+      2.2
+    ],
+    "yaw": 1.0206305464417167,
+    "pitch": 0.03408430918980316,
+    "fov": 55,
+    "builtin": true
+  },
+  {
+    "id": "down-the-road",
+    "name": "Down the road",
+    "area": "downtown",
+    "p": [
+      34,
+      1.7,
+      1.4
+    ],
+    "yaw": 1.5518796645791526,
+    "pitch": 0.008106479871069081,
+    "fov": 50,
+    "builtin": true
+  },
+  {
+    "id": "under-the-lamp",
+    "name": "Under the lamp",
+    "area": "downtown",
+    "p": [
+      17.5,
+      1,
+      5.8
+    ],
+    "yaw": 1.068846291763855,
+    "pitch": 0.06514645334130993,
+    "fov": 58,
+    "builtin": true
+  },
+  {
+    "id": "intersection",
+    "name": "Intersection",
+    "area": "downtown",
+    "p": [
+      -27.5,
+      1.5,
+      -2.4
+    ],
+    "yaw": 1.883951104365588,
+    "pitch": 0.3396691548027335,
+    "fov": 55,
+    "builtin": true
+  },
+  {
+    "id": "parking-lot",
+    "name": "Parking lot",
+    "area": "downtown",
+    "p": [
+      17,
+      1.7,
+      19.5
+    ],
+    "yaw": 0.6171913915403622,
+    "pitch": -0.02104223945534973,
+    "fov": 55,
+    "builtin": true
+  },
+  {
+    "id": "diner-from-outside",
+    "name": "Diner from outside",
+    "area": "downtown",
+    "p": [
+      -3,
+      1.6,
+      -3.2
+    ],
+    "yaw": -2.97910354437259,
+    "pitch": 0.016176091648209857,
+    "fov": 55,
+    "builtin": true
+  },
+  {
+    "id": "laundromat-window",
+    "name": "Laundromat window",
+    "area": "downtown",
+    "p": [
+      -16.3,
+      1.25,
+      -11.6
+    ],
+    "yaw": -2.4862,
+    "pitch": 0.0064,
+    "fov": 58,
+    "builtin": true
+  },
+  {
+    "id": "closed-bank",
+    "name": "The closed bank",
+    "area": "downtown",
+    "p": [
+      56,
+      1.6,
+      -3.2
+    ],
+    "yaw": -2.2536,
+    "pitch": 0.1235,
+    "fov": 55,
+    "builtin": true
+  },
+  {
+    "id": "hall-on-elm",
+    "name": "Hall on Elm St",
+    "area": "downtown",
+    "p": [
+      -36,
+      1.6,
+      46
+    ],
+    "yaw": -0.5124,
+    "pitch": 0.1831,
+    "fov": 50,
+    "builtin": true
+  },
+  {
+    "id": "car-park",
+    "name": "Car park",
+    "area": "downtown",
+    "p": [
+      -75,
+      1.1,
+      24.5
+    ],
+    "yaw": 2.3276,
+    "pitch": 0.0404,
+    "fov": 55,
+    "builtin": true
+  },
+  {
+    "id": "back-alley",
+    "name": "Back alley",
+    "area": "downtown",
+    "p": [
+      -28,
+      1.6,
+      -20.6
+    ],
+    "yaw": -1.5344,
+    "pitch": 0.0091,
+    "fov": 50,
+    "builtin": true
+  },
+  {
+    "id": "gas-canopy-across-route-9",
+    "name": "Canopy from across Route 9",
+    "area": "gas-station",
+    "p": [
+      -146,
+      1.6,
+      -5
+    ],
+    "yaw": 3.1416,
+    "pitch": 0.0726,
+    "fov": 50,
+    "builtin": true
+  },
+  {
+    "id": "gas-payphone",
+    "name": "Payphone close-up",
+    "area": "gas-station",
+    "p": [
+      -163.8,
+      1.3,
+      18.6
+    ],
+    "yaw": -1.3909,
+    "pitch": 0.0596,
+    "fov": 60,
+    "builtin": true
+  },
+  {
+    "id": "gas-route-9-leaving-town",
+    "name": "Route 9 leaving town",
+    "area": "gas-station",
+    "p": [
+      -118,
+      1.7,
+      1.6
+    ],
+    "yaw": 1.6001,
+    "pitch": 0.0061,
+    "fov": 45,
+    "builtin": true
+  },
+  {
+    "id": "motel-vacancy-over-lot",
+    "name": "VACANCY over the lot",
+    "area": "motel",
+    "p": [
+      -195,
+      1.6,
+      -1.5
+    ],
+    "yaw": 0.8003,
+    "pitch": 0.0674,
+    "fov": 55,
+    "builtin": true
+  },
+  {
+    "id": "motel-walkway-of-doors",
+    "name": "Walkway of doors",
+    "area": "motel",
+    "p": [
+      -219,
+      1.6,
+      -13.6
+    ],
+    "yaw": 0,
+    "pitch": -0.0076,
+    "fov": 50,
+    "builtin": true
+  },
+  {
+    "id": "motel-from-the-bed",
+    "name": "From the bed through the curtains",
+    "area": "motel",
+    "p": [
+      -223.65,
+      1.15,
+      -15.55
+    ],
+    "yaw": -1.9494,
+    "pitch": 0.1193,
+    "fov": 60,
+    "builtin": true
+  },
+  {
+    "id": "apartments-high-window",
+    "name": "High window over the courtyard",
+    "area": "apartments",
+    "p": [
+      -69.95,
+      10,
+      -97.1
+    ],
+    "yaw": 0.28,
+    "pitch": -0.46,
+    "fov": 55,
+    "builtin": true
+  },
+  {
+    "id": "apartments-crt-desk",
+    "name": "CRT desk by the window",
+    "area": "apartments",
+    "p": [
+      -70.3,
+      9.7,
+      -95.5
+    ],
+    "yaw": 0.05,
+    "pitch": -0.1,
+    "fov": 60,
+    "builtin": true
+  },
+  {
+    "id": "apartments-playground",
+    "name": "Playground from the ground",
+    "area": "apartments",
+    "p": [
+      -91,
+      1,
+      -108
+    ],
+    "yaw": -1.3,
+    "pitch": 0.08,
+    "fov": 58,
+    "builtin": true
+  },
+  {
+    "id": "park-bench-by-the-pond",
+    "name": "Bench by the pond",
+    "area": "park",
+    "p": [
+      18.4,
+      1.25,
+      -90.6
+    ],
+    "yaw": 0.0242,
+    "pitch": 0,
+    "fov": 55,
+    "builtin": true
+  },
+  {
+    "id": "park-gazebo-in-fog",
+    "name": "Gazebo in fog",
+    "area": "park",
+    "p": [
+      54.2,
+      1.6,
+      -88.4
+    ],
+    "yaw": -0.7692,
+    "pitch": 0.0115,
+    "fov": 50,
+    "builtin": true
+  },
+  {
+    "id": "park-path-into-the-trees",
+    "name": "Path into the trees",
+    "area": "park",
+    "p": [
+      43.9,
+      1.6,
+      -110.4
+    ],
+    "yaw": -0.0749,
+    "pitch": -0.0025,
+    "fov": 45,
+    "builtin": true
+  },
+  {
+    "id": "suburbs-end-of-the-cul-de-sac",
+    "name": "End of the cul-de-sac",
+    "area": "suburbs",
+    "p": [
+      171.5,
+      1.6,
+      94.5
+    ],
+    "yaw": -2.2865,
+    "pitch": 0.0197,
+    "fov": 50,
+    "builtin": true
+  },
+  {
+    "id": "suburbs-front-yard-with-hoop",
+    "name": "Front yard with hoop",
+    "area": "suburbs",
+    "p": [
+      160.6,
+      1,
+      68.2
+    ],
+    "yaw": 2.4593,
+    "pitch": 0.0485,
+    "fov": 58,
+    "builtin": true
+  },
+  {
+    "id": "suburbs-main-st-houses-in-fog",
+    "name": "Main St houses fading into fog",
+    "area": "suburbs",
+    "p": [
+      108.5,
+      1.7,
+      1.8
+    ],
+    "yaw": -1.3641,
+    "pitch": 0.0171,
+    "fov": 45,
+    "builtin": true
+  },
+  {
+    "id": "school-empty-lot-and-flagpole",
+    "name": "Empty lot and flagpole",
+    "area": "school",
+    "p": [
+      -10,
+      1.6,
+      79
+    ],
+    "yaw": -0.8885,
+    "pitch": 0.0871,
+    "fov": 50,
+    "builtin": true
+  },
+  {
+    "id": "school-bleachers-and-field-in-fog",
+    "name": "Bleachers and field in fog",
+    "area": "school",
+    "p": [
+      -3,
+      1.6,
+      102
+    ],
+    "yaw": -1.3678,
+    "pitch": 0.0173,
+    "fov": 45,
+    "builtin": true
+  },
+  {
+    "id": "school-bus-shelter-on-elm",
+    "name": "Bus shelter on Elm",
+    "area": "school",
+    "p": [
+      -36.4,
+      1.3,
+      97.8
+    ],
+    "yaw": -2.4186,
+    "pitch": 0.0055,
+    "fov": 58,
+    "builtin": true
+  },
+  {
+    "id": "forest-trail-into-fog",
+    "name": "Trail into fog",
+    "area": "forest",
+    "p": [
+      53.4,
+      3.26,
+      -186.4
+    ],
+    "yaw": 0.173,
+    "pitch": -0.088,
+    "fov": 50,
+    "builtin": true
+  },
+  {
+    "id": "forest-lone-bench",
+    "name": "Lone bench among pines",
+    "area": "forest",
+    "p": [
+      52.4,
+      2.89,
+      -193.9
+    ],
+    "yaw": 0.7551,
+    "pitch": -0.2473,
+    "fov": 55,
+    "builtin": true
+  },
+  {
+    "id": "forest-power-line-cut",
+    "name": "Power-line cut",
+    "area": "forest",
+    "p": [
+      46,
+      3.24,
+      -189.6
+    ],
+    "yaw": -1.4437,
+    "pitch": 0.0051,
+    "fov": 45,
+    "builtin": true
+  },
+  {
+    "id": "lakeside-overlook-with-car",
+    "name": "Overlook with the old car",
+    "area": "lakeside",
+    "p": [
+      49.4,
+      1.66,
+      -314.6
+    ],
+    "yaw": -0.013,
+    "pitch": -0.059,
+    "fov": 55,
+    "builtin": true
+  },
+  {
+    "id": "lakeside-lake-and-mountains",
+    "name": "Lake and mountains",
+    "area": "lakeside",
+    "p": [
+      36.4,
+      1.66,
+      -324.2
+    ],
+    "yaw": -0.0376,
+    "pitch": 0.0202,
+    "fov": 45,
+    "builtin": true
+  },
+  {
+    "id": "lakeside-lake-rd-through-pines",
+    "name": "Lake Rd through the pines",
+    "area": "lakeside",
+    "p": [
+      42.2,
+      1.62,
+      -287.6
+    ],
+    "yaw": 0.209,
+    "pitch": -0.023,
+    "fov": 50,
+    "builtin": true
+  },
+  {
+    "id": "model-check-cars",
+    "name": "Cars",
+    "area": "model-check",
+    "p": [
+      -25.5,
+      2,
+      711.5
+    ],
+    "yaw": 0,
+    "pitch": -0.11256561580368513,
+    "fov": 50,
+    "builtin": true
+  },
+  {
+    "id": "model-check-furniture",
+    "name": "Furniture",
+    "area": "model-check",
+    "p": [
+      -74.5,
+      1.4,
+      704
+    ],
+    "yaw": 0,
+    "pitch": -0.14888994760949723,
+    "fov": 50,
+    "builtin": true
+  },
+  {
+    "id": "model-check-nature",
+    "name": "Nature",
+    "area": "model-check",
+    "p": [
+      27.5,
+      2,
+      711
+    ],
+    "yaw": 0,
+    "pitch": -0.10866121584058783,
+    "fov": 50,
+    "builtin": true
+  },
+  {
+    "id": "model-check-grove",
+    "name": "Mixed grove",
+    "area": "model-check",
+    "p": [
+      69,
+      2,
+      717
+    ],
+    "yaw": 0,
+    "pitch": 0.1460122577112754,
+    "fov": 55,
+    "builtin": true
+  },
+  {
+    "id": "prop-gallery-street",
+    "name": "Street",
+    "area": "prop-gallery",
+    "p": [
+      310.94,
+      2.4,
+      706.83
+    ],
+    "yaw": 0,
+    "pitch": -0.1852,
+    "fov": 50,
+    "builtin": true
+  },
+  {
+    "id": "prop-gallery-street-big",
+    "name": "Street, bigger",
+    "area": "prop-gallery",
+    "p": [
+      335.54,
+      1.6,
+      707.36
+    ],
+    "yaw": 0,
+    "pitch": -0.057,
+    "fov": 50,
+    "builtin": true
+  },
+  {
+    "id": "prop-gallery-signs",
+    "name": "Signs and lamps",
+    "area": "prop-gallery",
+    "p": [
+      360.93,
+      3.2,
+      711.85
+    ],
+    "yaw": 0,
+    "pitch": 0.0515,
+    "fov": 50,
+    "builtin": true
+  },
+  {
+    "id": "prop-gallery-walls",
+    "name": "On the walls",
+    "area": "prop-gallery",
+    "p": [
+      387.63,
+      2.6,
+      709.75
+    ],
+    "yaw": 0,
+    "pitch": 0.0497,
+    "fov": 50,
+    "builtin": true
+  },
+  {
+    "id": "prop-gallery-yard",
+    "name": "Yards",
+    "area": "prop-gallery",
+    "p": [
+      416.72,
+      2.4,
+      710.66
+    ],
+    "yaw": 0,
+    "pitch": -0.0979,
+    "fov": 50,
+    "builtin": true
+  },
+  {
+    "id": "prop-gallery-playground",
+    "name": "Playground",
+    "area": "prop-gallery",
+    "p": [
+      445.94,
+      1.6,
+      709.09
+    ],
+    "yaw": 0,
+    "pitch": -0.0531,
+    "fov": 50,
+    "builtin": true
+  },
+  {
+    "id": "prop-gallery-park",
+    "name": "Park and field",
+    "area": "prop-gallery",
+    "p": [
+      473.86,
+      2.4,
+      709.09
+    ],
+    "yaw": 0,
+    "pitch": -0.0886,
+    "fov": 50,
+    "builtin": true
+  },
+  {
+    "id": "prop-gallery-gas",
+    "name": "Gas station",
+    "area": "prop-gallery",
+    "p": [
+      501.83,
+      2.4,
+      709.15
+    ],
+    "yaw": 0,
+    "pitch": -0.049,
+    "fov": 50,
+    "builtin": true
+  },
+  {
+    "id": "prop-gallery-room",
+    "name": "Room",
+    "area": "prop-gallery",
+    "p": [
+      528.55,
+      1.3,
+      706.9
+    ],
+    "yaw": 0,
+    "pitch": -0.0623,
+    "fov": 55,
+    "builtin": true
+  },
+  {
+    "id": "prop-gallery-desk",
+    "name": "On the desk",
+    "area": "prop-gallery",
+    "p": [
+      551.84,
+      1.3,
+      704.6
+    ],
+    "yaw": 0,
+    "pitch": -0.1097,
+    "fov": 55,
+    "builtin": true
+  },
+  {
+    "id": "prop-gallery-nature",
+    "name": "Rocks and trees",
+    "area": "prop-gallery",
+    "p": [
+      575.43,
+      3.2,
+      714
+    ],
+    "yaw": 0,
+    "pitch": 0.0058,
+    "fov": 50,
+    "builtin": true
+  },
+  {
+    "id": "prop-gallery-cars",
+    "name": "Parked cars",
+    "area": "prop-gallery",
+    "p": [
+      602.29,
+      1.6,
+      708.96
+    ],
+    "yaw": 0,
+    "pitch": -0.0654,
+    "fov": 50,
+    "builtin": true
+  },
+  {
+    "id": "prop-gallery-landmark",
+    "name": "Water tower",
+    "area": "prop-gallery",
+    "p": [
+      628.64,
+      15,
+      715.5
+    ],
+    "yaw": 0,
+    "pitch": -0.05,
+    "fov": 80,
+    "builtin": true
+  },
+  {
+    "id": "water-check-pond",
+    "name": "Pond and lamps",
+    "area": "water-check",
+    "p": [
+      -191,
+      1.3,
+      717.8
+    ],
+    "yaw": -0.0968,
+    "pitch": -0.0386,
+    "fov": 55,
+    "builtin": true
+  },
+  {
+    "id": "water-check-low",
+    "name": "Along the pond, low",
+    "area": "water-check",
+    "p": [
+      -181.5,
+      0.9,
+      714.5
+    ],
+    "yaw": 1.0427,
+    "pitch": 0,
+    "fov": 58,
+    "builtin": true
+  },
+  {
+    "id": "water-check-lake",
+    "name": "Lake from the overlook",
+    "area": "water-check",
+    "p": [
+      40,
+      1.7,
+      -328
+    ],
+    "yaw": 0,
+    "pitch": -0.0153,
+    "fov": 50,
+    "builtin": true
+  }
+]

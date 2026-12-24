@@ -1,5 +1,6 @@
 import { expect, test, type JSHandle, type Page } from '@playwright/test';
 import { openApp } from './helpers';
+import { waitForThumbnails } from './thumbnails';
 
 // The default loop: 6 s at 24 fps.
 const LOOP_MS = 6000;
@@ -9,6 +10,9 @@ const FRAMES = 144;
 async function openOnFakeClock(page: Page): Promise<void> {
   await page.clock.install({ time: 0 });
   await openApp(page);
+  // The shot thumbnails (step 5.1) borrow the renderer while they're drawn, so they're left
+  // to finish first, while the fake clock still runs.
+  await waitForThumbnails(page);
   await page.clock.pauseAt(60_000);
 }
 

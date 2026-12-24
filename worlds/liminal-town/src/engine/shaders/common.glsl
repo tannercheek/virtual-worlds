@@ -4,6 +4,8 @@ uniform vec2 uRes;
 uniform float uSnap;
 
 uniform float uFogDensity, uIntFog;
+// Ground mist: how thick it is at the ground, and the height over which it thins out.
+uniform float uMist, uMistHeight;
 
 uniform vec3 uAmbient, uSunDir, uSunCol;
 uniform vec3 uLPos[MAX_OUT], uLCol[MAX_OUT];
@@ -28,6 +30,24 @@ float fogAmount(float dist, float densityScale) {
   return 1. - exp(-density * density * dist * dist);
 }
 
+// The same, plus ground mist (SPEC §6.7): thickest at the ground, thinning with height. It
+// adds up the mist along the line from the camera to `point`, so a low, distant thing sinks
+// into it while a high one doesn't. Same density per height for every surface, so a seam in
+// the loop is impossible: nothing here moves.
+float fogAmount(float dist, float densityScale, vec3 point) {
+  float distant = fogAmount(dist, densityScale);
+  if (uMist <= 0.) return distant;
+  float low = max(cameraPosition.y, 0.);
+  float high = max(point.y, 0.);
+  float rise = high - low;
+  // How much of the mist's full thickness the line passes through, on average.
+  float share = abs(rise) < 1e-3
+    ? exp(-low / uMistHeight)
+    : uMistHeight * (exp(-low / uMistHeight) - exp(-high / uMistHeight)) / rise;
+  float mist = 1. - exp(-uMist * 0.08 * densityScale * dist * share);
+  return 1. - (1. - distant) * (1. - mist);
+}
+
 // Fades a light out to nothing at its range.
 float falloff(float dist, float range) {
   float amount = clamp(1. - dist / range, 0., 1.);
@@ -38,4 +58,12 @@ float falloff(float dist, float range) {
 // fraction first makes the end of the loop exactly match the start, with no rounding error.
 float loopAngle(float cycles) {
   return 6.2831853 * fract(uT * cycles);
+}
+
+// All the outdoor light reaching a point, from every direction: for things too small to face
+// anywhere, like raindrops and snowflakes.
+vec3 outdoorLight(vec3 point) {
+  vec3 light = vec3(0.);
+  for (int i = 0; i < MAX_OUT; i++) light += uLCol[i] * falloff(length(uLPos[i] - point), uLRange[i]);
+  return light;
 }

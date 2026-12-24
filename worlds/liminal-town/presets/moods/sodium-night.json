@@ -1,0 +1,32 @@
+{
+  "id": "sodium-night",
+  "name": "Sodium night",
+  "builtin": true,
+  "values": {
+    "fog": 0.045,
+    "fogColor": "#2d2620",
+    "skyColor": "#0a0a0e",
+    "ambientColor": "#2a2c36",
+    "ambient": 0.55,
+    "moonColor": "#6f7f9f",
+    "moon": 0.25,
+    "mist": 0,
+    "mistHeight": 3,
+    "horizonGlow": 0,
+    "lampColor": "#ff9a3c",
+    "lamp": 1,
+    "windows": 0.22,
+    "interiorColor": "#d8f0e0",
+    "interior": 1,
+    "signs": 1,
+    "rain": 0,
+    "snow": 0,
+    "snowCover": 0,
+    "wet": 0,
+    "sat": 0.85,
+    "contrast": 1.05,
+    "lift": 0,
+    "interiorFlicker": 0.4,
+    "dither": 0.8
+  }
+}

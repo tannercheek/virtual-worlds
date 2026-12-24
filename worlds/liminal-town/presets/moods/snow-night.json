@@ -1,0 +1,33 @@
+{
+  "id": "snow-night",
+  "name": "Snow night",
+  "builtin": true,
+  "values": {
+    "fog": 0.04,
+    "fogColor": "#3c404b",
+    "skyColor": "#15171e",
+    "ambientColor": "#59617a",
+    "ambient": 0.7,
+    "moonColor": "#8d9cc0",
+    "moon": 0.3,
+    "mist": 0,
+    "mistHeight": 3,
+    "horizonGlow": 0,
+    "lampColor": "#ffa04a",
+    "lamp": 1,
+    "windows": 0.3,
+    "interiorColor": "#d8f0e0",
+    "interior": 1,
+    "signs": 1,
+    "rain": 0,
+    "snow": 0.6,
+    "snowCover": 0.75,
+    "wet": 0,
+    "wind": 0.25,
+    "sat": 0.75,
+    "contrast": 1.0,
+    "lift": 0.03,
+    "interiorFlicker": 0.4,
+    "dither": 0.8
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "mercury",
+  "name": "Mercury vapor",
+  "builtin": true,
+  "values": {
+    "fog": 0.05,
+    "fogColor": "#1c2420",
+    "skyColor": "#070909",
+    "ambientColor": "#26302c",
+    "ambient": 0.5,
+    "moonColor": "#7f9f8f",
+    "moon": 0.15,
+    "mist": 0,
+    "mistHeight": 3,
+    "horizonGlow": 0,
+    "lampColor": "#b9f0c8",
+    "lamp": 1.1,
+    "windows": 0.12,
+    "interiorColor": "#d8f0e0",
+    "interior": 1,
+    "signs": 0.8,
+    "rain": 0,
+    "snow": 0,
+    "snowCover": 0,
+    "wet": 0,
+    "sat": 0.8,
+    "contrast": 1.05,
+    "lift": 0.02,
+    "interiorFlicker": 0.4,
+    "dither": 0.8
+  }
+}

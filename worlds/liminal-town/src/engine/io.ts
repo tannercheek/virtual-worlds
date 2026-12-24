@@ -7,23 +7,49 @@
 import { download } from './download';
 import { safeName } from './names';
 import { addPngText, readPngText } from './png-text';
-import builtinShotsFile from '../../presets/shots.json';
+import {
+  browserHidden,
+  browserShotEdits,
+  browserShotOrder,
+  browserShots,
+  checkOwnShots,
+  isBuiltinShotId,
+  isNameList,
+  isShotEdits,
+  keepHidden,
+  keepShotEdits,
+  keepShotOrder,
+  keepShots,
+  type Shot,
+  type ShotEdits,
+  type Vec3,
+} from './shot-store';
+import { announce, isObject, keepBrowser, oneAtATime, readBrowser } from './store';
 
-export type Vec3 = [x: number, y: number, z: number];
+// Loops (step 1.10) live in their own file, to keep this one short.
+export { addFrame, beginLoop, endLoop, type LoopEnd, type LoopInfo } from './loop-file';
+// Shots (steps 1.5 and 5.1) too.
+export {
+  BUILTIN_SHOTS,
+  MAX_SHOT_NAME,
+  getHiddenShots,
+  getShotEdits,
+  getShotOrder,
+  getShots,
+  isShot,
+  putHiddenShots,
+  putShotEdits,
+  putShotList,
+  putShotOrder,
+  putShots,
+  type Shot,
+  type ShotEdit,
+  type ShotEdits,
+  type Vec3,
+} from './shot-store';
+export { onPresetsChange } from './store';
 
 export type Settings = Record<string, number | string>;
-
-export interface Shot {
-  id: string;
-  name: string;
-  area: string;
-  p: Vec3;
-  yaw: number;
-  pitch: number;
-  fov: number;
-  mood?: string;
-  builtin?: boolean;
-}
 
 export interface Mood {
   id: string;
@@ -51,12 +77,15 @@ export interface PresetsBackup {
   version: 1;
   shots: Shot[];
   moods: Mood[];
+  /** Built-in shots the owner deleted. Optional, so a backup made before step 1.5 still loads. */
+  hiddenShots?: string[];
+  /** New names and default moods for built-in shots (step 5.1). Optional, as above. */
+  shotEdits?: ShotEdits;
+  /** The order shots are listed in, by id (step 5.1). Optional, as above. */
+  shotOrder?: string[];
 }
 
 // ---------------------------------------------------------------- built-ins
-
-// The file is an empty list until step 1.5, which TypeScript would read as `never[]`.
-export const BUILTIN_SHOTS: readonly Shot[] = builtinShotsFile as Shot[];
 
 export const BUILTIN_MOODS: readonly Mood[] = Object.values(
   import.meta.glob<Mood>('/presets/moods/*.json', { eager: true, import: 'default' }),
@@ -65,18 +94,6 @@ export const BUILTIN_MOODS: readonly Mood[] = Object.values(
 const BUILTIN_MOOD_IDS = new Set(BUILTIN_MOODS.map((mood) => mood.id));
 
 // ---------------------------------------------------------------- checks
-
-type JsonObject = Record<string, unknown>;
-
-function isObject(value: unknown): value is JsonObject {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function isShotList(value: unknown): value is Shot[] {
-  return (
-    Array.isArray(value) && value.every((shot) => isObject(shot) && typeof shot.id === 'string')
-  );
-}
 
 function isMood(value: unknown): value is Mood {
   return (
@@ -99,55 +116,12 @@ function toJson(value: unknown): string {
   return `${JSON.stringify(value, null, 2)}\n`;
 }
 
-// ---------------------------------------------------------------- one change at a time
+// ---------------------------------------------------------------- moods
 
-let lastChange: Promise<unknown> = Promise.resolve();
-
-/** Queues every change, so two quick ones can't overwrite each other's work. */
-function oneAtATime<T>(change: () => Promise<T>): Promise<T> {
-  const result = lastChange.then(change);
-  lastChange = result.catch(() => undefined);
-  return result;
-}
-
-// ---------------------------------------------------------------- the browser's copy
-
-const SHOTS_KEY = 'liminal-town:shots';
 const MOODS_KEY = 'liminal-town:moods';
 
-function readBrowser<T>(key: string, isValid: (value: unknown) => value is T, empty: T): T {
-  const text = localStorage.getItem(key);
-  if (text === null) return empty;
-  try {
-    const value: unknown = JSON.parse(text);
-    if (isValid(value)) return value;
-  } catch {
-    // Handled the same as a wrong shape, below.
-  }
-  console.warn(`The browser's copy of your ${key.split(':')[1]} was damaged, so it was ignored.`);
-  return empty;
-}
-
-const browserShots = (): Shot[] => readBrowser(SHOTS_KEY, isShotList, []);
 const browserMoods = (): Mood[] => readBrowser(MOODS_KEY, isMoodList, []);
-const keepShots = (shots: Shot[]): void => localStorage.setItem(SHOTS_KEY, JSON.stringify(shots));
-const keepMoods = (moods: Mood[]): void => localStorage.setItem(MOODS_KEY, JSON.stringify(moods));
-
-// ---------------------------------------------------------------- shots and moods
-
-/** The owner's own shots (the built-ins are BUILTIN_SHOTS). */
-export function getShots(): Promise<Shot[]> {
-  return oneAtATime(async () => browserShots());
-}
-
-/** Replaces the owner's whole list. */
-export function putShots(shots: Shot[]): Promise<Shot[]> {
-  return oneAtATime(async () => {
-    if (!isShotList(shots)) throw new Error('The shots must be a list.');
-    keepShots(shots);
-    return shots;
-  });
-}
+const keepMoods = (moods: Mood[]): void => keepBrowser(MOODS_KEY, moods);
 
 /** The built-in moods, then the owner's own. */
 export function getMoods(): Promise<Mood[]> {
@@ -167,6 +141,7 @@ export function putMood(mood: Mood): Promise<Mood> {
     checkOwnMood(mood);
     const others = browserMoods().filter((saved) => saved.id !== mood.id);
     keepMoods([...others, mood].sort(byId));
+    announce();
     return mood;
   });
 }
@@ -178,6 +153,7 @@ export function deleteMood(id: string): Promise<void> {
     const moods = browserMoods();
     if (!moods.some((mood) => mood.id === id)) throw new Error("That mood doesn't exist.");
     keepMoods(moods.filter((mood) => mood.id !== id));
+    announce();
   });
 }
 
@@ -198,6 +174,9 @@ export function backUpPresets(date: Date): Promise<SavedFile> {
       version: 1,
       shots: browserShots(),
       moods: browserMoods(),
+      hiddenShots: browserHidden(),
+      shotEdits: browserShotEdits(),
+      shotOrder: browserShotOrder(),
     };
     const file = new Blob([toJson(backup)], { type: 'application/json' });
     return { fileName: download(file, backupName(date), '.json') };
@@ -210,8 +189,11 @@ function isBackup(value: unknown): value is PresetsBackup {
     value.app === 'liminal-town' &&
     value.kind === 'presets' &&
     value.version === 1 &&
-    isShotList(value.shots) &&
-    isMoodList(value.moods)
+    Array.isArray(value.shots) &&
+    isMoodList(value.moods) &&
+    (value.hiddenShots === undefined || isNameList(value.hiddenShots)) &&
+    (value.shotEdits === undefined || isShotEdits(value.shotEdits)) &&
+    (value.shotOrder === undefined || isNameList(value.shotOrder))
   );
 }
 
@@ -228,7 +210,13 @@ export function restorePresets(file: Blob): Promise<{ shots: number; moods: numb
       throw new Error("That file isn't a Liminal Town backup.");
     }
     if (!isBackup(backup)) throw new Error("That file isn't a Liminal Town backup.");
+    checkOwnShots(backup.shots);
     backup.moods.forEach(checkOwnMood);
+    // Ids of built-ins that no longer exist are dropped rather than refused.
+    const hidden = (backup.hiddenShots ?? []).filter(isBuiltinShotId);
+    const edits = Object.fromEntries(
+      Object.entries(backup.shotEdits ?? {}).filter(([id]) => isBuiltinShotId(id)),
+    );
 
     const shotIds = new Set(backup.shots.map((shot) => shot.id));
     keepShots([...browserShots().filter((shot) => !shotIds.has(shot.id)), ...backup.shots]);
@@ -236,6 +224,15 @@ export function restorePresets(file: Blob): Promise<{ shots: number; moods: numb
     keepMoods(
       [...browserMoods().filter((mood) => !moodIds.has(mood.id)), ...backup.moods].sort(byId),
     );
+    keepHidden([...browserHidden(), ...hidden]);
+    // Per shot, the backup's change wins. The backup's order wins too, and any shot only
+    // this browser has keeps its place after the backup's.
+    keepShotEdits({ ...browserShotEdits(), ...edits });
+    const order = backup.shotOrder ?? [];
+    if (order.length > 0) {
+      keepShotOrder([...order, ...browserShotOrder().filter((id) => !order.includes(id))]);
+    }
+    announce();
     return { shots: backup.shots.length, moods: backup.moods.length };
   });
 }

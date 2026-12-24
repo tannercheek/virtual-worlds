@@ -1,14 +1,20 @@
 uniform sampler2D uMap;
-uniform vec3 uColor, uEmissive, uFogColor;
+uniform vec3 uColor, uEmissive;
+uniform float uInterior;
 uniform float uAffine, uAlphaTest, uWet, uWetable, uSnowCover;
 
 varying vec2 vUv;
 varying vec3 vAff;
 varying vec3 vLight, vSpec;
 varying float vFog, vUp;
+varying vec3 vWorld;
 
 #ifdef WINDOWS
 varying vec3 vEm;
+#endif
+
+#ifdef USE_COLOR
+varying vec3 vTint;
 #endif
 
 const vec3 SNOW = vec3(0.86, 0.88, 0.92);
@@ -20,6 +26,9 @@ void main() {
   if (texel.a < uAlphaTest) discard;
 
   vec3 base = texel.rgb * uColor;
+  #ifdef USE_COLOR
+  base *= vTint;
+  #endif
   base *= 1. - 0.45 * uWet * uWetable;
   base = mix(base, SNOW, uSnowCover * smoothstep(0.55, 0.9, vUp));
 
@@ -32,5 +41,5 @@ void main() {
   vec3 color = base * vLight + vSpec + texel.rgb * uEmissive;
   #endif
 
-  gl_FragColor = vec4(mix(color, uFogColor, vFog), 1.);
+  gl_FragColor = vec4(mix(color, fogTarget(vWorld, vFog, uInterior), vFog), 1.);
 }

@@ -1,0 +1,33 @@
+{
+  "id": "purple-haze",
+  "name": "Purple haze",
+  "builtin": true,
+  "values": {
+    "fog": 0.06,
+    "fogColor": "#4b4058",
+    "skyColor": "#3a3245",
+    "ambientColor": "#6a5c78",
+    "ambient": 0.8,
+    "moonColor": "#9a8ab8",
+    "moon": 0.3,
+    "mist": 0.2,
+    "mistHeight": 3,
+    "horizonGlow": 0,
+    "lampColor": "#ffb070",
+    "lamp": 0.6,
+    "windows": 0.1,
+    "interiorColor": "#d8f0e0",
+    "interior": 0.8,
+    "signs": 1,
+    "rain": 0,
+    "snow": 0.15,
+    "snowCover": 0,
+    "wet": 0,
+    "wind": 0.2,
+    "sat": 0.7,
+    "contrast": 0.92,
+    "lift": 0.05,
+    "dither": 1.0,
+    "interiorFlicker": 0.4
+  }
+}

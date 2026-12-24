@@ -99,7 +99,9 @@ describe('matches the prototype', () => {
     const ported = [...Object.keys(PIXEL_NAMES), ...Object.keys(SIGN_NAMES)];
     expect(ported.sort()).toEqual(names.sort());
 
-    expect(Object.values(PIXEL_NAMES).sort()).toEqual([...PIXEL_TEXTURES].sort());
+    // Every one of the prototype's is here. Later steps add their own (the forest's pine, the water's ripples).
+    expect(PIXEL_TEXTURES).toEqual(expect.arrayContaining(Object.values(PIXEL_NAMES)));
+    expect(PIXEL_TEXTURES.filter((name) => !Object.values<string>(PIXEL_NAMES).includes(name))).toEqual(['pine', 'waterRipples']);
     expect(Object.values(SIGN_NAMES).sort()).toEqual([...SIGN_TEXTURES].sort());
   });
 

@@ -52,12 +52,12 @@ function drawTextures(): TextureSet {
   ]) as TextureSet;
 }
 
-function toTexture({ data, width, height }: PixelBuffer): Texture {
+export function toTexture({ data, width, height }: PixelBuffer): Texture {
   return pixelated(new DataTexture(data, width, height));
 }
 
 /** Hard-edged pixels at any distance, as on the PS1, and repeating in both directions. */
-function pixelated(texture: Texture): Texture {
+export function pixelated(texture: Texture): Texture {
   texture.magFilter = NearestFilter;
   texture.minFilter = NearestFilter;
   texture.wrapS = RepeatWrapping;

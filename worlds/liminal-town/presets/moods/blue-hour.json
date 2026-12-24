@@ -1,0 +1,32 @@
+{
+  "id": "blue-hour",
+  "name": "Blue hour",
+  "builtin": true,
+  "values": {
+    "fog": 0.035,
+    "fogColor": "#3a465a",
+    "skyColor": "#141b2b",
+    "ambientColor": "#5a6a88",
+    "ambient": 0.75,
+    "moonColor": "#7d8fb5",
+    "moon": 0.35,
+    "mist": 0,
+    "mistHeight": 3,
+    "horizonGlow": 0,
+    "lampColor": "#ff9a3c",
+    "lamp": 0.85,
+    "windows": 0.35,
+    "interiorColor": "#d8f0e0",
+    "interior": 0.9,
+    "signs": 1,
+    "rain": 0,
+    "snow": 0,
+    "snowCover": 0,
+    "wet": 0,
+    "sat": 0.8,
+    "contrast": 1.0,
+    "lift": 0.03,
+    "interiorFlicker": 0.4,
+    "dither": 0.8
+  }
+}

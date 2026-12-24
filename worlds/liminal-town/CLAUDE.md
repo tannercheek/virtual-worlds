@@ -34,7 +34,7 @@ The owner is **not** a programmer or 3D artist. They review results by looking a
    - the step's **"Your check"** list, written out so they can follow it without opening PLAN.md,
    - any screenshots worth opening (give their paths).
 8. **Stop and wait.** Never tick **Owner checked** yourself. Only tick it when the owner says it's OK (e.g. "looks good", "checked", "approved").
-9. When the owner approves: tick **Owner checked** and **Done**, and the phase's progress box if the phase is complete. Commit with the message `Step X.Y: <step title>`. Then ask whether to start the next step.
+9. When the owner approves: tick **Owner checked** and **Done**, and the phase's progress box if the phase is complete. **Don't commit.** The owner commits when they choose, so don't commit and don't ask about committing. Then ask whether to start the next step.
 10. If the owner asks for changes, make them, re-run the tests, report again, and wait again.
 
 ## Non-negotiable rules
@@ -77,6 +77,7 @@ npm test             # Vitest unit tests
 npm run e2e          # Playwright browser tests (headless Chromium, swiftshader)
 npm run check        # typecheck + test + e2e (must pass before reporting a step)
 npm run shots        # render contact sheets into tests/artifacts/
+npm run perf         # performance report with the real GPU → tests/artifacts/perf.md
 npm run assets:report  # regenerate assets/ASSETS.md
 ```
 

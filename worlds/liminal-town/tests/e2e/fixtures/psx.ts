@@ -61,6 +61,10 @@ function applySettings(globals: Prototype['G'], t01: number): void {
   value<THREE.Color>('uAmbient').set('#2a2c36');
   value<THREE.Color>('uSunCol').set('#6f7f9f').multiplyScalar(0.25);
 
+  // Every slot starts black, so lights left over from the app's own town can't leak in.
+  for (const slots of ['uL', 'uI']) {
+    for (const color of value<THREE.Color[]>(`${slots}Col`)) color.setRGB(0, 0, 0);
+  }
   const light = (slots: string, i: number, at: number[], color: string, range: number) => {
     value<THREE.Vector3[]>(`${slots}Pos`)[i]?.fromArray(at);
     value<THREE.Color[]>(`${slots}Col`)[i]?.set(color).multiplyScalar(2.1);

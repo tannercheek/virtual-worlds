@@ -1,0 +1,33 @@
+{
+  "id": "cold-snow",
+  "name": "Cold snow",
+  "builtin": true,
+  "values": {
+    "fog": 0.05,
+    "fogColor": "#5a6270",
+    "skyColor": "#3b424e",
+    "ambientColor": "#7a8496",
+    "ambient": 0.85,
+    "moonColor": "#9aa8c0",
+    "moon": 0.35,
+    "mist": 0,
+    "mistHeight": 3,
+    "horizonGlow": 0,
+    "lampColor": "#ffa04a",
+    "lamp": 0.7,
+    "windows": 0.35,
+    "interiorColor": "#ffc890",
+    "interior": 1,
+    "signs": 1,
+    "rain": 0,
+    "snow": 0.8,
+    "snowCover": 0.9,
+    "wet": 0,
+    "wind": 0.3,
+    "sat": 0.55,
+    "contrast": 0.9,
+    "lift": 0.05,
+    "interiorFlicker": 0.4,
+    "dither": 0.8
+  }
+}

@@ -10,8 +10,9 @@ import {
 } from './buildings';
 import { asphalt, concrete, grass, plain } from './ground';
 import { ceilingTiles, checkerFloor, dinerWall, formica } from './interior';
-import { bark, chainLink, foliage, glassDrops, wood } from './outdoors';
+import { bark, chainLink, foliage, glassDrops, pine, wood } from './outdoors';
 import type { PixelBuffer } from './pixel-buffer';
+import { waterRipples } from './water';
 import { clockFace, closedSign, dinerSign, laundryNeon, leaseSign, menuBoard } from './signs';
 
 interface Recipe {
@@ -55,6 +56,9 @@ export const PIXEL_RECIPES = {
   whitePaint: { seed: 0x7378ad1b, draw: plain(16, [220, 218, 210], 14) },
   yellowPaint: { seed: 0x9ef2a21b, draw: plain(16, [200, 170, 60], 18) },
   glassDrops: { seed: 0xca6c971b, draw: glassDrops },
+  // Textures the prototype didn't have.
+  pine: { seed: 0x5150, draw: pine },
+  waterRipples: { seed: 0x3a7e, draw: waterRipples },
 } satisfies Record<string, Recipe>;
 
 /** These need a web page to draw in, so they're tested in the browser. */

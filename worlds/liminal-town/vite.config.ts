@@ -1,7 +1,9 @@
 import { defineConfig, type Plugin } from 'vite';
+import { modelsPlugin } from './tools/models-plugin.ts';
 
-// Only the browser tests set this.
+// Only the browser tests set these.
 const isTestRun = process.env.LIMINAL_E2E === '1';
+const withoutModels = process.env.LIMINAL_MODELS_DIR !== undefined;
 
 /**
  * On the Virtual Worlds site, the site's world kit adds a "Worlds" link back to the map
@@ -25,8 +27,10 @@ export default defineConfig({
   // Relative paths, so the built app works in the site's worlds/liminal-town/ folder.
   base: './',
   // Vite allows one dev server per cache. A separate one lets tests run while the app is open.
-  cacheDir: isTestRun ? 'node_modules/.vite-e2e' : 'node_modules/.vite',
-  plugins: [worldKit()],
+  cacheDir: isTestRun
+    ? `node_modules/.vite-e2e${withoutModels ? '-no-models' : ''}`
+    : 'node_modules/.vite',
+  plugins: [worldKit(), modelsPlugin()],
   build: {
     // three.js alone is about 500 kB. The app is one page, so one file is the right shape.
     chunkSizeWarningLimit: 800,

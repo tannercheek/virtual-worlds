@@ -122,6 +122,10 @@ test('Back up downloads every shot and mood, and Restore brings them into a fres
   await withIo(page, { shots: [shot('a'), shot('b')], mood: MOOD }, async (io, { shots, mood }) => {
     await io.putShots(shots);
     await io.putMood(mood);
+    await io.putHiddenShots(['diner-booth']);
+    // Step 5.1: a renamed built-in with a default mood, and a new order.
+    await io.putShotEdits({ 'under-the-lamp': { name: 'Lamp, late', mood: 'rain-late' } });
+    await io.putShotOrder(['b', 'under-the-lamp', 'a']);
   });
 
   const backup = await downloadFrom(page, () =>
@@ -144,10 +148,23 @@ test('Back up downloads every shot and mood, and Restore brings them into a fres
   const restored = await withIo(other, null, async (io) => ({
     shots: await io.getShots(),
     moods: await io.getMoods(),
+    hidden: await io.getHiddenShots(),
+    edits: await io.getShotEdits(),
+    order: await io.getShotOrder(),
   }));
   // Its own shot is kept, and the backup's "b" wins.
   expect(restored.shots).toEqual([shot('own'), shot('a'), shot('b')]);
   expect(restored.moods).toContainEqual(MOOD);
+  // The built-in hidden in the first browser is hidden here too, and its list says so.
+  expect(restored.hidden).toEqual(['diner-booth']);
+  // The built-in's new name and mood come across, and so does the order, with the shot only
+  // this browser has after the backup's.
+  expect(restored.edits).toEqual({ 'under-the-lamp': { name: 'Lamp, late', mood: 'rain-late' } });
+  expect(restored.order).toEqual(['b', 'under-the-lamp', 'a']);
+  await expect(other.locator('[data-shot="under-the-lamp"] .go')).toHaveText('Lamp, late');
+  await expect(other.locator('#shotGrid .go').first()).toHaveText(/Shot b/);
+  await expect(other.locator('[data-shot="diner-booth"]')).toHaveCount(0);
+  await expect(other.locator('[data-shot="a"]')).toHaveCount(1);
   await other.close();
 });
 
@@ -175,6 +192,16 @@ test("restoring a file that isn't a backup says so and changes nothing", async (
     ),
   );
   expect(message).toContain('Names can only use');
+
+  // A shot that would replace a built-in is refused too.
+  const takeover = { ...sneaky, moods: [], shots: [{ ...shot('diner-booth'), builtin: true }] };
+  const refused = await withIo(page, JSON.stringify(takeover), (io, text) =>
+    io.restorePresets(new Blob([text])).then(
+      () => 'no error',
+      (reason: Error) => reason.message,
+    ),
+  );
+  expect(refused).toContain("is a built-in shot's id");
   expect(await withIo(page, null, (io) => io.getShots())).toEqual([shot('kept')]);
 });
 

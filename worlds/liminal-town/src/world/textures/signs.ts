@@ -4,7 +4,7 @@ import { PixelBuffer } from './pixel-buffer';
  * Signs are the only textures drawn with the browser's own text, so they need a web page. The
  * lettering comes from the computer's sans-serif font, so it can vary between computers.
  */
-function drawn(
+export function drawn(
   width: number,
   height: number,
   draw: (context: CanvasRenderingContext2D) => void,
@@ -28,7 +28,7 @@ function drawn(
   return buffer;
 }
 
-function background(context: CanvasRenderingContext2D, color: string): void {
+export function background(context: CanvasRenderingContext2D, color: string): void {
   context.fillStyle = color;
   context.fillRect(0, 0, context.canvas.width, context.canvas.height);
 }

@@ -75,9 +75,9 @@ Common thread: **soft, low-contrast, lifted blacks, limited palettes, one or two
 | Red brick | `#6c382c` | Mortar `#58524c` |
 | Brown brick | `#503e34` | Mortar `#46423e` |
 | Stucco warm | `#928a78` | Grime streaks from the bottom up |
-| Stucco green-grey | `#76806f` | Laundromat, motel |
+| Stucco green-grey | `#768074` | Laundromat, motel |
 | Panel concrete (apartments) | `#7a7c7a` | Panel seams every 3 m × 2.8 m, slight colour variation per panel |
-| Siding blue / beige | `#687882` / `#96927f` | Horizontal planks, 0.2 m |
+| Siding blue / beige | `#687882` / `#969280` | Horizontal planks, 0.3 m |
 | Shingles | `#3a3434` | |
 | Grass | `#2c3824` | Lighter blades `#425030` |
 | Pine needles | `#1e2a20` | |
@@ -86,7 +86,7 @@ Common thread: **soft, low-contrast, lifted blacks, limited palettes, one or two
 
 ### 4.4 Built-in moods
 
-`lift`, `mist` and `horizonGlow` arrive in Phase 3. Until then, ignore them. Moods marked † are new and come from the references.
+`lift`, `mist` and `horizonGlow` are all built (Phase 3) and every built-in mood lists them. One difference from the table: `sodium-night` ships with `lift` 0, not 0.02, so it stays exactly the prototype look the parity images are drawn with (SPEC D38, open for the owner). Moods marked † are new and come from the references.
 
 | id / name | fog | fogColor | skyColor | ambientColor @ amb | moonColor @ moon | lampColor @ lamp | windows | interiorColor @ int | weather | sat / contrast / lift | extras |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -144,9 +144,9 @@ Chunky, boxy, honest shapes, the way a 1999 artist would build them with a tight
 ## 7. Textures
 
 - Sizes 16, 32, 64 or 128 px only. Texel density is about **3–5 cm per texel** on buildings and ground (a 64 px brick texture covers 2 m).
-- Procedural recipes: base noise, then structure (rows, slabs, planks, panels), then grime (dark streaks rising from the bottom, staining under windows), then a few specks.
+- Procedural recipes: base noise, then structure (rows, slabs, planks, panels), then grime (dark streaks hanging down from the top, staining under windows), then a few specks.
 - Imported model textures are graded to match: Kenney packs at saturation ×0.6 and value ×0.85 by default, Quaternius at ×0.7 and ×0.9. Tune per pack only if something still looks too toy-like.
-- A file in `assets/textures/<name>.png` overrides the procedural texture with the same name (for later hand-made textures).
+- A file in `assets/textures/<name>.png` overrides the procedural texture with the same name (for hand-made textures).
 
 ---
 
@@ -190,7 +190,7 @@ Per-area clutter lists are in §14.
 ## 11. People and vehicles
 
 - **Empty by default.** No people anywhere in built-in shots.
-- Optional **lone figure**: one static, posed silhouette, rendered dark (unlit colour close to the fog-shadowed ambient), with no face or detail, at least 15 m from the camera, standing still. Off by default, toggled per shot. Never more than one.
+- Optional **lone figure**: one static, posed silhouette, rendered dark (unlit colour close to the fog-shadowed ambient), with no face or detail, at least 15 m from the camera, standing still. Off by default, toggled per shot. Never more than one. (PLAN 7.5 lets the owner place it anywhere and gives it a better model; 7.11 may let it walk. Any change to these rules is decided in those steps.)
 - Vehicles are **parked** only, never driving. Older, boxy shapes. Faded paint from the palette. Some with a light layer of snow or rain sheen per weather. No headlights on.
 
 ---
@@ -220,7 +220,8 @@ Subtle and slow. The loop should feel like time passing in a place where nothing
 | Rain | Real speed (about 9–10 m/s) |
 | Snow | About 1 m/s, with drift |
 | Water ripples | Slow, about 1 tile per loop |
-| Camera | Static by default. Sway (later) at most 0.02 m and 0.3° |
+| Camera | Static by default. Camera moves (not built; PLAN 7.2): handheld sway at most 0.02 m and 0.3° unless the owner changes it in that step |
+| Holiday bulbs | Slow fades only, a few bulbs at a time, whole cycles per loop. No chasing or blinking patterns |
 
 Nothing pops, jumps or changes suddenly. A loop must be pleasant to watch repeat for an hour.
 
@@ -283,7 +284,7 @@ Each area lists its mood leaning, hero elements, clutter and **three must-have s
 ### Lakeside overlook
 - **Leaning:** amber dusk rain (ref 2) or white fog.
 - **Hero:** the low concrete wall and the view over the lake to the mountains, with the warm horizon.
-- **Clutter:** wet concrete pad with puddles, an old car, a coin-operated viewer, a bin, a sign, pines framing both sides, a guardrail on Lake Rd. The optional lone figure belongs here.
+- **Clutter:** wet asphalt pad with puddles and faded parking bays (owner's choice, D54), an old car, a coin-operated viewer, a bin, a sign, pines framing both sides, a guardrail on Lake Rd. The optional lone figure belongs here.
 - **Shots:** Overlook with the old car (ref 2 framing, 1.6 m, 55°) · Lake and mountains (1.6 m, 45°) · Lake Rd through the pines (1.6 m, 50°).
 
 ---
@@ -319,3 +320,28 @@ Keep the prototype's look:
 - No horror props (blood, bodies, gore, monsters, satanic symbols).
 - No fully black frames or blown-out white frames.
 - No new visual style per area. It's one town, one console, one night.
+
+---
+
+## 18. Holiday dressing
+
+Added for PLAN Phase 6. A holiday is an optional layer on top of the town (`holiday` setting, Off by default). The rule is **subtle, never tacky**: the town should look as if a few people put a few things up, some of them years ago, and nobody came back to take them down.
+
+- **Amount follows Clutter.** A handful of anchor pieces show at any Clutter. The rest come in as Clutter rises, and at Clutter 1 it's still restrained: at most about one decorated house in three, and one or two pieces per storefront.
+- **Mostly warm, some colour.** Most strings are incandescent warm white (`#ffc890`). About one string in three is coloured, mixing only §4.2's colours (neon red-pink, TV blue, signal amber, mercury green), a little dimmer and more faded than the warm ones, the way old bulbs go. Every area with strings has at least one coloured string, and one of the anchor pieces (shown even at Clutter 0) is a coloured string, so Christmas always reads as Christmas. Some bulbs are dead. Bulbs are small points of light, never a bright outline round a whole building. A decoration never outshines a shot's hero light.
+- **Worn and real.** Wreaths are dark green with a muted red bow, slightly lopsided. Garlands sag. Strings droop between their hooks and stop short of the corner. Paper snowflakes are taped to glass. A dried tree waits at the kerb. Snow settles on all of it.
+
+**Christmas pieces**
+
+| Where | Pieces |
+|---|---|
+| Downtown | Wreath on the diner door, a string of bulbs inside the diner window, garlands with a bow on a few lamp posts, a wreath or a short string on one or two shopfronts |
+| Gas station | One string along the canopy's front edge, a few bulbs dead |
+| Motel | Wreath on the office door, one faded multi-colour string along part of the walkway rail |
+| Apartment blocks | Wreaths on a few entrance canopies, a small lit tree or a string of bulbs in a few windows |
+| Suburbs | Strings along a few eaves and porch rails, wreaths on some doors, a small lit tree in one front window, a dried tree at the kerb on Maple Ct |
+| School | Paper snowflakes in the one lit classroom's window |
+| Park, forest, lake | Nothing, or at most a single wreath on the gazebo. Wild places stay wild |
+| Interiors | Diner: a small tree with bulbs in a corner, snowflakes on the glass. Motel room: a tiny tabletop tree on the dresser. Apartment: a string round the window, one card on the desk |
+
+**Never:** inflatables, light-up figures, reindeer or sleighs, Santa or any character, candy canes as decoration, nativity scenes or religious symbols, legible text (no MERRY CHRISTMAS), music, blinking or chasing lights, or snow globes. No brands, as everywhere (§9, §17).

@@ -3,22 +3,11 @@
  * only one file to download. It's a standard `iTXt` chunk: image apps ignore it, and the
  * picture is untouched.
  */
+import { crc32 } from './crc32';
 
 const SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
 // Signature, then the IHDR chunk: length, type, 13 bytes of data, CRC.
 const AFTER_HEADER = 8 + 4 + 4 + 13 + 4;
-
-const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
-  let c = n;
-  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-  return c >>> 0;
-});
-
-function crc32(bytes: Uint8Array): number {
-  let c = 0xffffffff;
-  for (const byte of bytes) c = (CRC_TABLE[(c ^ byte) & 0xff] ?? 0) ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
-}
 
 function isPng(bytes: Uint8Array): boolean {
   return (

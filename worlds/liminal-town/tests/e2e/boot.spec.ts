@@ -22,12 +22,17 @@ test('the app loads with no errors and no outside requests', async ({ page, base
   expect(problems).toEqual([]);
 });
 
-test('the viewport fills the space left of the 330 px rail', async ({ page }) => {
+test('the viewport fills the space left of the 330 px rail, above the transport bar', async ({
+  page,
+}) => {
   await page.goto('/');
   await expect(page.locator('#rail')).toHaveCSS('width', '330px');
 
+  const bar = await page.locator('.bar').boundingBox();
   const view = await page.locator('#view').boundingBox();
-  expect(view).toEqual({ x: 0, y: 0, width: 1440 - 330, height: 900 });
+  expect(bar).not.toBeNull();
+  expect(view).toEqual({ x: 0, y: 0, width: 1440 - 330, height: 900 - (bar?.height ?? 0) });
+  expect(bar).toMatchObject({ x: 0, y: view?.height, width: 1440 - 330 });
 });
 
 test('the bundled Archivo font is used', async ({ page }) => {

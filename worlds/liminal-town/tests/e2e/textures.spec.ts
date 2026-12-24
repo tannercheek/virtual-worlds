@@ -45,7 +45,8 @@ test('a PNG replaces the texture with its name, and bad files only give a warnin
   );
 
   expect(result).toEqual({
-    count: 35,
+    // The prototype's 35, the forest's pine and the water's ripples.
+    count: 37,
     replaced: ['redBrick'],
     allPixelated: true,
     hasUnknown: false,

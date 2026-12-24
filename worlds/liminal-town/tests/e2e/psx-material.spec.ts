@@ -19,7 +19,7 @@ test.afterEach(() => {
   expect(problems).toEqual([]);
 });
 
-test('wobble and texture warp each change the test scene, and it redraws identically', async ({
+test('wobble and texture warp each change the town, and it redraws identically', async ({
   page,
 }) => {
   const result = await page.evaluate(async (module) => {
@@ -29,8 +29,8 @@ test('wobble and texture warp each change the test scene, and it redraws identic
     if (!canvas || !town) throw new Error("The app isn't running.");
 
     const draw = (snap: number, affine: number) => {
-      town.psxGlobals.uSnap.value = snap;
-      town.psxGlobals.uAffine.value = affine;
+      town.params.snap = snap;
+      town.params.affine = affine;
       town.renderer.render(0, 0);
       return readPixels(canvas);
     };

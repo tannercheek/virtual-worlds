@@ -1,0 +1,32 @@
+{
+  "id": "warm-window",
+  "name": "Warm window",
+  "builtin": true,
+  "values": {
+    "fog": 0.045,
+    "fogColor": "#2c3240",
+    "skyColor": "#121722",
+    "ambientColor": "#3a4458",
+    "ambient": 0.7,
+    "moonColor": "#7a8cb0",
+    "moon": 0.3,
+    "mist": 0,
+    "mistHeight": 3,
+    "horizonGlow": 0,
+    "lampColor": "#ffa04a",
+    "lamp": 0.9,
+    "windows": 0.5,
+    "interiorColor": "#ffc890",
+    "interior": 1.2,
+    "signs": 1,
+    "rain": 0,
+    "snow": 0.6,
+    "snowCover": 0.8,
+    "wet": 0,
+    "sat": 0.8,
+    "contrast": 1.0,
+    "lift": 0.03,
+    "interiorFlicker": 0,
+    "dither": 0.8
+  }
+}

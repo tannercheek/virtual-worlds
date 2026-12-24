@@ -1,0 +1,33 @@
+{
+  "id": "rain-late",
+  "name": "Rain, late",
+  "builtin": true,
+  "values": {
+    "fog": 0.05,
+    "fogColor": "#262421",
+    "skyColor": "#08080a",
+    "ambientColor": "#2a2c34",
+    "ambient": 0.5,
+    "moonColor": "#6f7f9f",
+    "moon": 0.15,
+    "mist": 0,
+    "mistHeight": 3,
+    "horizonGlow": 0,
+    "lampColor": "#ff9a3c",
+    "lamp": 1,
+    "windows": 0.18,
+    "interiorColor": "#d8f0e0",
+    "interior": 1,
+    "signs": 1,
+    "rain": 0.7,
+    "snow": 0,
+    "snowCover": 0,
+    "wet": 0.85,
+    "wind": 0.45,
+    "sat": 0.8,
+    "contrast": 1.05,
+    "lift": 0.02,
+    "interiorFlicker": 0.4,
+    "dither": 0.8
+  }
+}

@@ -1,6 +1,12 @@
 uniform float uLeak, uInterior, uSway, uWetable, uTwoSided, uUnlit, uWet;
 uniform vec2 uTile;
 
+#ifdef SWAY_BASE
+// Trees merged into one mesh stand on different ground: each corner carries the height of its
+// own tree's foot, which the wind bends it from.
+attribute float aBase;
+#endif
+
 #ifdef WINDOWS
 // The colour of the lit window, then a random number that decides when it's lit.
 attribute vec4 aWin;
@@ -8,10 +14,15 @@ uniform float uLitFrac;
 varying vec3 vEm;
 #endif
 
+#ifdef USE_COLOR
+varying vec3 vTint;
+#endif
+
 varying vec2 vUv;
 varying vec3 vAff;
 varying vec3 vLight, vSpec;
 varying float vFog, vUp;
+varying vec3 vWorld;
 
 // How directly a surface faces a light. Thin two-sided things, like leaves, are lit from both
 // sides. Everything gets a little light, so shapes still read when they face away.
@@ -34,7 +45,12 @@ vec3 sway(vec3 world, float height) {
 
 void main() {
   vec4 world = modelMatrix * vec4(position, 1.);
-  if (uSway > 0.) world.xyz += sway(world.xyz, max(position.y, 0.));
+  #ifdef SWAY_BASE
+  float height = position.y - aBase;
+  #else
+  float height = position.y;
+  #endif
+  if (uSway > 0.) world.xyz += sway(world.xyz, max(height, 0.));
 
   vec3 worldNormal = normalize(mat3(modelMatrix) * normal);
   vec3 toCamera = normalize(cameraPosition - world.xyz);
@@ -73,8 +89,9 @@ void main() {
   // How much a surface faces up, which is where snow settles. Never indoors.
   vUp = max(worldNormal.y, 0.) * (1. - uInterior);
 
+  vWorld = world.xyz;
   vec4 view = viewMatrix * world;
-  vFog = fogAmount(length(view.xyz), mix(1., uIntFog, uInterior));
+  vFog = fogAmount(length(view.xyz), mix(1., uIntFog, uInterior), world.xyz);
 
   vec4 clip = psxSnap(projectionMatrix * view);
   vUv = uv / uTile;
@@ -82,6 +99,9 @@ void main() {
   vAff = vec3(vUv * clip.w, clip.w);
   #ifdef WINDOWS
   vEm = aWin.rgb * step(aWin.w, uLitFrac);
+  #endif
+  #ifdef USE_COLOR
+  vTint = color.rgb;
   #endif
   gl_Position = clip;
 }

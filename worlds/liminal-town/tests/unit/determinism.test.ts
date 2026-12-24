@@ -43,7 +43,7 @@ describe('the guard itself', () => {
       expect.arrayContaining([
         'src/engine/clock.ts',
         'src/engine/shaders/post.frag.glsl',
-        'src/world/test-scene.ts',
+        'src/world/zones/downtown.ts',
       ]),
     );
   });

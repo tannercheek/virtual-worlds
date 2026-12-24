@@ -11,6 +11,7 @@ import {
 } from 'three';
 import { LOOP_SECONDS, cycles } from './clock';
 import common from './shaders/common.glsl?raw';
+import horizon from './shaders/horizon.glsl?raw';
 import psxFragment from './shaders/psx.frag.glsl?raw';
 import psxVertex from './shaders/psx.vert.glsl?raw';
 
@@ -46,6 +47,9 @@ export const psxGlobals = {
   uFogDensity: { value: 0.045 },
   /** How thick fog is indoors, compared with outdoors. */
   uIntFog: { value: 0.22 },
+  /** Ground mist: its thickness at the ground, and the height over which it thins out. */
+  uMist: { value: 0 },
+  uMistHeight: { value: 3 },
 
   uAmbient: { value: new Color() },
   uSunDir: { value: new Vector3(0.35, 0.8, 0.45).normalize() },
@@ -68,6 +72,14 @@ export const psxGlobals = {
   },
   uWet: { value: 0 },
   uSnowCover: { value: 0 },
+
+  /** The far land (horizon.glsl): the sky draws it, and the fog fades into it. */
+  uHorizon: { value: new Color('#d9a35a') },
+  uGlow: { value: 0 },
+  /** The way the glow is strongest, as a flat direction (x east, y south). */
+  uGlowDir: { value: new Vector2(-1, 0) },
+  uTower: { value: new Vector2() },
+  uMast: { value: new Vector2() },
 };
 
 export interface PsxMaterialOptions {
@@ -93,6 +105,13 @@ export interface PsxMaterialOptions {
   unlit?: boolean;
   /** Draws lit windows. The geometry needs an `aWin` attribute: red, green, blue, random. */
   windows?: boolean;
+  /**
+   * For many trees merged into one mesh: each sways from its own foot, whose height the
+   * geometry's `aBase` attribute gives. Otherwise a mesh sways from its own origin.
+   */
+  swayBase?: boolean;
+  /** Multiplies by the geometry's `color` attribute, as some imported models need. */
+  vertexColors?: boolean;
   side?: Side;
 }
 
@@ -117,9 +136,16 @@ export function psxMaterial(options: PsxMaterialOptions = {}): ShaderMaterial {
       uTwoSided: { value: options.twoSided ? 1 : 0 },
       uUnlit: { value: options.unlit ? 1 : 0 },
     },
-    defines: { MAX_OUT, MAX_IN, ...(options.windows ? { WINDOWS: '' } : {}) },
+    defines: {
+      MAX_OUT,
+      MAX_IN,
+      ...(options.windows ? { WINDOWS: '' } : {}),
+      ...(options.swayBase ? { SWAY_BASE: '' } : {}),
+    },
     vertexShader: common + psxVertex,
-    fragmentShader: psxFragment,
+    fragmentShader: horizon + psxFragment,
+    // three.js adds `USE_COLOR` and the `color` attribute to both shaders.
+    vertexColors: options.vertexColors ?? false,
     side: options.side ?? FrontSide,
   });
 }

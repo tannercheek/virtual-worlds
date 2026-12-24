@@ -7,6 +7,7 @@ import {
   type PerspectiveCamera,
   type Scene,
 } from 'three';
+import type { Picture } from './png';
 import { PostPass } from './post';
 import { psxGlobals } from './psx-material';
 
@@ -43,6 +44,13 @@ export function fitSize(picture: Size, view: Size, pixelRatio: number): Size {
   };
 }
 
+/** What the last picture cost the graphics card: the performance HUD and the tests read it. */
+export interface DrawStats {
+  /** Draw calls for the town alone. The post pass's one call isn't counted. */
+  calls: number;
+  triangles: number;
+}
+
 export interface TownRendererOptions {
   canvas: HTMLCanvasElement;
   /** The element the canvas is sized to fit inside. */
@@ -56,6 +64,8 @@ export interface TownRendererOptions {
 /** Draws the scene small, then runs the post pass onto a canvas of the same small size. */
 export class TownRenderer {
   readonly post: PostPass;
+  /** Updated by every `render`. */
+  readonly stats: DrawStats = { calls: 0, triangles: 0 };
   private readonly options: TownRendererOptions;
   private readonly webgl: WebGLRenderer;
   private readonly target: WebGLRenderTarget;
@@ -91,14 +101,33 @@ export class TownRenderer {
     this.fit();
   }
 
-  render(t01: number, frame: number): void {
-    const { scene, camera, update } = this.options;
+  /** Sets everything for this point in the loop without drawing. `render` does this first. */
+  prepare(t01: number, frame: number): void {
     psxGlobals.uRes.value.set(this.size.width, this.size.height);
     psxGlobals.uT.value = t01;
-    update(t01, frame);
+    this.options.update(t01, frame);
+  }
+
+  render(t01: number, frame: number): void {
+    const { scene, camera } = this.options;
+    this.prepare(t01, frame);
     this.webgl.setRenderTarget(this.target);
     this.webgl.render(scene, camera);
+    // The post pass renders next, which would reset the counts to its own single call.
+    const { render } = this.webgl.info;
+    this.stats.calls = render.calls;
+    this.stats.triangles = render.triangles;
     this.post.render(this.webgl, frame);
+  }
+
+  /** What the last `render` drew, as WebGL reads it. Call it straight after rendering. */
+  read(): Picture {
+    const { width, height } = this.size;
+    const pixels = new Uint8Array(width * height * 4);
+    const gl = this.webgl.getContext();
+    this.webgl.setRenderTarget(null);
+    gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    return { width, height, pixels };
   }
 
   private fit(): void {
