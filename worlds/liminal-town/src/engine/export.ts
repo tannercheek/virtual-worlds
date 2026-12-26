@@ -4,7 +4,14 @@
  * engine file that reads the clock, and only for file names and `render.json`.
  */
 import type { CameraView } from './camera';
-import { frameCount, t01 as placeOf, type FrameRate } from './clock';
+import {
+  frameCount,
+  nextLoopThatFits,
+  stepFits,
+  t01 as placeOf,
+  type AnimStep,
+  type FrameRate,
+} from './clock';
 import { addFrame, beginLoop, endLoop, saveStill, type SavedFile, type Shot, type Snapshot } from './io';
 import { isSafeName } from './names';
 import { encodePng, type Picture } from './png';
@@ -28,6 +35,8 @@ export interface Naming {
 export interface LoopRequest extends Naming {
   seconds: number;
   fps: FrameRate;
+  /** How many frames each picture is held for. `source` does the holding. */
+  animStep: AnimStep;
   outHeight: number;
   snapshot: Snapshot;
 }
@@ -107,6 +116,17 @@ export async function exportStill(
   return saveStill(stillName(new Date(), naming), png, snapshot);
 }
 
+/** Why this loop can't be exported, in words, or undefined when it can. */
+export function loopProblem({
+  seconds,
+  fps,
+  animStep,
+}: Pick<LoopRequest, 'seconds' | 'fps' | 'animStep'>): string | undefined {
+  if (stepFits(seconds, fps, animStep)) return undefined;
+  const longer = nextLoopThatFits(seconds, fps, animStep);
+  return `Animation step ${animStep} doesn't fit a ${seconds} s loop at ${fps} fps. Set Loop length to ${longer} s, or Animation step to Off.`;
+}
+
 const nextTask = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
 /**
@@ -118,6 +138,8 @@ export async function exportLoop(
   request: LoopRequest,
   { signal, onFrame }: LoopProgress = {},
 ): Promise<SavedFile | undefined> {
+  const problem = loopProblem(request);
+  if (problem) throw new Error(problem);
   const started = new Date();
   const frames = frameCount(request.seconds, request.fps);
   const width = (request.outHeight * 16) / 9;

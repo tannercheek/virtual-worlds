@@ -4,11 +4,15 @@
  * live values each frame, so changing one changes the picture.
  */
 
+import { PEOPLE, PERSON_POSES, PLACE_LIMIT, RESTS } from '../engine/person';
+import { CAMERA_MOVES, MOVE_AMOUNT, MOVE_CYCLES } from '../engine/camera-move';
+
 export const GROUPS = [
   'Atmosphere',
   'Weather',
   'Lights',
   'Detail',
+  'Person',
   'PSX look',
   'Camera',
   'Loop & export',
@@ -27,6 +31,8 @@ interface Common {
   group: Group;
   /** The build phase that makes it do something (PLAN.md). */
   phase: 1 | 2 | 3;
+  /** Set by clicking in the picture, so it has no control of its own in the panel. */
+  hidden?: true;
 }
 
 export interface RangeEntry extends Common {
@@ -68,6 +74,9 @@ const range = <K extends string>(
 const color = <K extends string>(key: K, label: string, group: Group, value: string, phase: Common['phase'] = 1) =>
   ({ key, label, group, phase, type: 'color', default: value }) as const;
 
+const place = <K extends string>(key: K, label: string) =>
+  ({ ...range(key, label, 'Person', [-PLACE_LIMIT, PLACE_LIMIT, 0.01], 0), hidden: true }) as const;
+
 const heights = [216, 270, 360, 540].map((height) => ({
   value: height,
   label: `${(height * 16) / 9} × ${height}`,
@@ -100,6 +109,8 @@ export const SCHEMA = [
   range('snowCover', 'Snow on ground', 'Weather', [0, 1, 0.01], 0),
   range('wet', 'Wet streets', 'Weather', [0, 1, 0.01], 0),
   range('wind', 'Wind', 'Weather', [0, 1, 0.01], 0.35),
+  // Flashes per loop (engine/lightning.ts): any amount above 0 gives at least one.
+  range('lightning', 'Lightning', 'Weather', [0, 1, 0.01], 0),
   range('drops', 'Drops on window glass', 'Weather', [0, 1, 0.01], 0.6),
 
   color('lampColor', 'Streetlight colour', 'Lights', '#ff9a3c'),
@@ -110,21 +121,57 @@ export const SCHEMA = [
   range('interior', 'Interior lights', 'Lights', [0, 2, 0.01], 1),
   range('interiorFlicker', 'Interior flicker', 'Lights', [0, 1, 0.01], 0.4),
   range('signs', 'Signs & storefronts', 'Lights', [0, 1.5, 0.01], 1),
+  // Only does anything with a holiday on (step 6.1).
+  range('holidayLights', 'Holiday lights', 'Lights', [0, 1.5, 0.01], 1),
 
   range('clutter', 'Clutter density', 'Detail', [0, 1, 0.01], 0.6, 2),
   {
-    // DESIGN §11: one still silhouette at the overlook's wall, off unless a shot turns it on.
-    key: 'figure',
-    label: 'Lone figure',
+    // DESIGN §18: a few quiet decorations, as many as Clutter allows. Words, not numbers, so a
+    // still's settings and render.json say which holiday it was, and more can be added.
+    key: 'holiday',
+    label: 'Holiday',
     group: 'Detail',
     phase: 1,
     type: 'select',
     options: [
-      { value: 0, label: 'Off' },
-      { value: 1, label: 'On' },
+      { value: 'off', label: 'Off' },
+      { value: 'christmas', label: 'Christmas' },
     ],
-    default: 0,
+    default: 'off',
   },
+
+  {
+    // DESIGN §11, step 7.5: one person, where the owner clicks. Nobody unless a shot has him.
+    key: 'person',
+    label: 'Person',
+    group: 'Person',
+    phase: 1,
+    type: 'select',
+    options: [{ value: 'off', label: 'Nobody' }, ...PEOPLE.map(({ who, label }) => ({ value: who, label }))],
+    default: 'off',
+  },
+  {
+    key: 'personPose',
+    label: 'Pose',
+    group: 'Person',
+    phase: 1,
+    type: 'select',
+    options: PERSON_POSES.map(({ pose, label }) => ({ value: pose, label })),
+    default: 'standing',
+  },
+  {
+    key: 'personResting',
+    label: 'Resting',
+    group: 'Person',
+    phase: 1,
+    type: 'select',
+    options: RESTS.map(({ rest, label }) => ({ value: rest, label })),
+    default: 'breathing',
+  },
+  range('personFacing', 'Facing (°)', 'Person', [0, 359, 1], 0),
+  place('personX', 'Person, east (m)'),
+  place('personY', 'Person, up (m)'),
+  place('personZ', 'Person, south (m)'),
 
   {
     key: 'res',
@@ -147,6 +194,18 @@ export const SCHEMA = [
   range('lift', 'Black lift', 'PSX look', [0, 0.15, 0.005], 0, 3),
 
   range('fov', 'Field of view', 'Camera', [20, 100, 1], 55),
+  {
+    // SPEC §6.9: set by each shot, like the person, and still unless a shot keeps a move.
+    key: 'camMove',
+    label: 'Camera move',
+    group: 'Camera',
+    phase: 1,
+    type: 'select',
+    options: CAMERA_MOVES.map(({ kind, label }) => ({ value: kind, label })),
+    default: 'off',
+  },
+  range('camAmt', 'Move amount', 'Camera', [MOVE_AMOUNT.min, MOVE_AMOUNT.max, MOVE_AMOUNT.step], MOVE_AMOUNT.default),
+  range('camCycles', 'Moves per loop', 'Camera', [MOVE_CYCLES.min, MOVE_CYCLES.max, MOVE_CYCLES.step], MOVE_CYCLES.default),
 
   range('loop', 'Loop length (s)', 'Loop & export', [2, 20, 0.5], 6),
   {
@@ -160,6 +219,21 @@ export const SCHEMA = [
       { value: 30, label: '30 fps' },
     ],
     default: 24,
+  },
+  {
+    // SPEC §6.2: the number of frames each picture is held for, so Off is 1.
+    key: 'animStep',
+    label: 'Animation step',
+    group: 'Loop & export',
+    phase: 1,
+    type: 'select',
+    options: [
+      { value: 1, label: 'Off' },
+      { value: 2, label: '2 frames' },
+      { value: 3, label: '3 frames' },
+      { value: 4, label: '4 frames' },
+    ],
+    default: 1,
   },
   {
     key: 'out',
@@ -199,6 +273,11 @@ export function defaultParams(): Params {
 /** Whether the panel shows it: its phase is built. */
 export function isBuilt(entry: Entry): boolean {
   return entry.phase <= BUILT_PHASE || BUILT_EARLY.includes(entry.key);
+}
+
+/** Whether it has a control in the panel. */
+export function isShown(entry: Entry): boolean {
+  return isBuilt(entry) && !entry.hidden;
 }
 
 const COLOR = /^#[0-9a-f]{6}$/i;

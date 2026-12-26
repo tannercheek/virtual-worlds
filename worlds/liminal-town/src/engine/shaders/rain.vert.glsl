@@ -21,7 +21,7 @@ void main() {
   vec3 point = aEnd > 0.5 ? tail : head;
 
   // Nearly invisible in the dark, bright where it crosses a pool of light.
-  vec3 light = uAmbient * 0.9 + uSunCol * 0.3 + outdoorLight(point) * 1.6;
+  vec3 light = uAmbient * 0.9 + uSunCol * 0.3 + uFlashLight * 0.9 + outdoorLight(point) * 1.6;
   vColor = vec3(0.6, 0.63, 0.68) * light + uFogColor * 0.35;
   vec4 view = viewMatrix * vec4(point, 1.);
   vFog = fogAmount(length(view.xyz), 1., point);

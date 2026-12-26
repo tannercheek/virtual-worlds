@@ -79,15 +79,22 @@ describe('the schema', () => {
       bright: 0,
       loop: 6,
       fps: 24,
+      animStep: 1,
+      camMove: 'off',
     });
+  });
+
+  test('a mood never sets a camera move: it belongs to the shot (D67)', () => {
+    expect(NOT_IN_MOODS).toEqual(expect.arrayContaining(['camMove', 'camAmt', 'camCycles']));
   });
 });
 
 describe('built-in moods', () => {
-  test('there are the 7 from the prototype and the 4 from the references (step 3.4)', () => {
+  test('there are the 7 from the prototype, the 4 from the references (step 3.4) and Christmas Eve (step 6.2)', () => {
     expect(builtinMoods.map((mood) => mood.id).sort()).toEqual([
       'amber-dusk-rain',
       'blue-hour',
+      'christmas-eve',
       'cold-snow',
       'mercury',
       'overcast',
@@ -111,7 +118,7 @@ describe('built-in moods', () => {
       if (entry?.type === 'range') expect(isOnStep(entry, value as number), key).toBe(true);
     }
     // DESIGN §4.4: a mood that lists no weather sets it all to 0.
-    for (const key of ['rain', 'snow', 'snowCover', 'wet']) expect(mood.values).toHaveProperty(key);
+    for (const key of ['rain', 'snow', 'snowCover', 'wet', 'lightning']) expect(mood.values).toHaveProperty(key);
     // Settings any built-in changes are set by every built-in, so nothing carries over from
     // the mood before (D19, D38, D41).
     for (const key of ['signs', 'mist', 'mistHeight', 'horizonGlow', 'lift', 'dither', 'interiorFlicker']) {
@@ -121,14 +128,23 @@ describe('built-in moods', () => {
     if ((mood.values.horizonGlow as number) > 0) expect(mood.values).toHaveProperty('horizonColor');
   });
 
-  // DESIGN §4.4, as written: the four moods from the references.
+  // DESIGN §4.4, as written: the four moods from the references, and Christmas Eve.
   test.each([
     ['purple-haze', { fog: 0.06, fogColor: '#4b4058', skyColor: '#3a3245', ambientColor: '#6a5c78', ambient: 0.8, moonColor: '#9a8ab8', moon: 0.3, lampColor: '#ffb070', lamp: 0.6, windows: 0.1, interiorColor: '#d8f0e0', interior: 0.8, rain: 0, snow: 0.15, snowCover: 0, wet: 0, wind: 0.2, sat: 0.7, contrast: 0.92, lift: 0.05, dither: 1, mist: 0.2 }],
     ['cold-snow', { fog: 0.05, fogColor: '#5a6270', skyColor: '#3b424e', ambientColor: '#7a8496', ambient: 0.85, moonColor: '#9aa8c0', moon: 0.35, lampColor: '#ffa04a', lamp: 0.7, windows: 0.35, interiorColor: '#ffc890', interior: 1, rain: 0, snow: 0.8, snowCover: 0.9, wet: 0, wind: 0.3, sat: 0.55, contrast: 0.9, lift: 0.05 }],
     ['amber-dusk-rain', { fog: 0.035, fogColor: '#59605a', skyColor: '#6e6a5c', ambientColor: '#6a716a', ambient: 0.85, moonColor: '#d8b080', moon: 0.25, lampColor: '#ff9a3c', lamp: 0.2, windows: 0.08, interiorColor: '#ffc890', interior: 0.8, rain: 0.6, snow: 0, snowCover: 0, wet: 0.9, wind: 0.4, sat: 0.7, contrast: 0.95, lift: 0.04, horizonColor: '#d9a35a', horizonGlow: 0.6, mist: 0.5, mistHeight: 3 }],
     ['warm-window', { fog: 0.045, fogColor: '#2c3240', skyColor: '#121722', ambientColor: '#3a4458', ambient: 0.7, moonColor: '#7a8cb0', moon: 0.3, lampColor: '#ffa04a', lamp: 0.9, windows: 0.5, interiorColor: '#ffc890', interior: 1.2, rain: 0, snow: 0.6, snowCover: 0.8, wet: 0, sat: 0.8, contrast: 1, lift: 0.03, interiorFlicker: 0 }],
+    ['christmas-eve', { fog: 0.045, fogColor: '#3c404b', skyColor: '#15171e', ambientColor: '#59617a', ambient: 0.7, moonColor: '#8d9cc0', moon: 0.3, lampColor: '#ffa04a', lamp: 1, windows: 0.5, interiorColor: '#ffc890', interior: 1.2, rain: 0, snow: 0.6, snowCover: 0.9, wet: 0, wind: 0.2, sat: 0.8, contrast: 0.95, lift: 0.05 }],
   ])('%s has DESIGN’s values', (id, values) => {
     expect(builtinMoods.find((mood) => mood.id === id)?.values).toMatchObject(values);
+  });
+
+  test('Christmas Eve only uses values another built-in already has, so it brings no new hues (DESIGN §4)', () => {
+    const eve = builtinMoods.find((mood) => mood.id === 'christmas-eve');
+    const others = builtinMoods.filter((mood) => mood !== eve);
+    for (const [key, value] of Object.entries(eve?.values ?? {})) {
+      expect(others.some((mood) => mood.values[key] === value), key).toBe(true);
+    }
   });
 
   test('sodium night is exactly the defaults', () => {
@@ -201,6 +217,7 @@ test('moods list the built-ins in design order, then the owner’s by name', () 
     'cold-snow',
     'amber-dusk-rain',
     'warm-window',
+    'christmas-eve',
     'abc',
     'zed',
   ]);

@@ -99,6 +99,8 @@ void main() {
   // Ripples can't show what's under the horizon: it's the water itself.
   bounce = normalize(vec3(bounce.x, max(bounce.y, 0.002), bounce.z));
   vec3 sky = mix(uFogColor, uSkyColor, smoothstep(0.02, 0.5, bounce.y));
+  // The clouds a flash shows are mirrored too, broken up by the ripples.
+  sky = lightningSky(bounce, sky);
   vec2 mastAt;
   vec3 mirrored = farLandFrom(vWorld, bounce, sky, mastAt);
 

@@ -1,4 +1,4 @@
-import { Box3, PerspectiveCamera, Vector3 } from 'three';
+import { Box3, Vector3 } from 'three';
 import { describe, expect, test } from 'vitest';
 import { LOOP_SECONDS } from '../../src/engine/clock';
 import {
@@ -100,9 +100,7 @@ test('every launch scatters the drops and flakes the same way', () => {
 test('the weather keeps out of every box it is told is dry', () => {
   const weather = new Weather();
   weather.addDryVolume([-6, -1, 7.05], [6, 4.7, 17]);
-  const camera = new PerspectiveCamera();
-  camera.position.set(0, 1.6, 9);
-  weather.update(camera, { loop: 6, rain: 1, snow: 1, wind: 1, drops: 0.6 });
+  weather.update(new Vector3(0, 1.6, 9), { loop: 6, rain: 1, snow: 1, wind: 1, drops: 0.6 });
   const uniforms = weather.rain.material.uniforms;
   const [first, second] = uniforms.uDryMin?.value as Vector3[];
   expect(first?.toArray()).toEqual([-6, -1, 7.05]);

@@ -4,12 +4,13 @@ import { boxBetween as between, cyl, ground, quad } from '../kit';
 import { glowsOf } from '../props/prop';
 import { constant } from './downtown';
 import { createGasMaterials } from './gas-station-materials';
+import { STORE, buildGasStore } from './gas-store';
 import type { ZoneContext } from './zone';
 
 /**
  * The gas station on Route 9 (step 4.2, DESIGN §14, SPEC §9): a bright island of fluorescent
- * tubes on a dark road. A deep canopy over two rows of pumps, a small store behind them with
- * its window lit, a pole sign with numbers only, an ice chest, a vending machine and a
+ * tubes on a dark road. A deep canopy over two rows of pumps, a small store behind them that
+ * you can stand in (gas-store.ts), a pole sign with numbers only, an ice chest, a vending machine and a
  * payphone, all on one worn lot. The canopy has one dead tube and one that flickers.
  */
 
@@ -20,16 +21,12 @@ const LOT_Y = 0.04;
 export const PAD = { x0: -157, x1: -143, z0: 12, z1: 22 } as const;
 export const PAD_Y = 0.07;
 export const CANOPY_AT = [-150, 17] as const;
-/** The store's footprint and its flat roof's height. Its front faces the pumps. */
-export const STORE = { x0: -164, x1: -148, z0: 30, z1: 38, top: 3.6 } as const;
 /** The concrete walk along the store's front, one kerb high. */
 export const WALK = { x0: -166, x1: -146, z0: 28.4, z1: 30 } as const;
 export const WALK_Y = 0.15;
 /** Yellow parking lines in front of the walk, 2.8 m apart: the pumps' bollard paint. */
 const BAYS = { x0: -164, count: 7, pitch: 2.8, z0: 23, z1: 28 } as const;
 
-const WINDOW = { x0: -162.8, x1: -155.4, y0: 0.6, y1: 2.8 } as const;
-const DOOR = { x0: -154.8, x1: -153.0, y1: 2.3 } as const;
 /** Pumps stand on two islands in each of two rows: the north row faces Route 9. */
 const PUMPS = [
   { x: -153, z: 15.2, turn: Math.PI },
@@ -124,43 +121,19 @@ function canopyBand(ctx: ZoneContext, gm: ReturnType<typeof createGasMaterials>)
   ctx.lights.glow(band, (_t01, out) => out.copy(white).multiplyScalar(1.6 * ctx.params.lamp));
 }
 
-/** A small store behind the pumps: pale render, a flat roof, and a lit window. */
+/** The store behind the pumps: the room itself (gas-store.ts), its roof, and what's outside it. */
 function store(ctx: ZoneContext, gm: ReturnType<typeof createGasMaterials>): void {
-  const { add, materials: m, params } = ctx;
+  const { add, materials: m } = ctx;
   const { x0, x1, z0, z1, top } = STORE;
-  const wall = m.dinerStucco;
-  // Faces in three.js order: +x, −x, top, bottom, +z, −z.
-  add(between(x0, x1, 0, top, z0, z1, [wall, wall, m.gravel, wall, wall, wall]));
+  buildGasStore(ctx);
   add(between(x0 - 0.1, x1 + 0.1, top, top + 0.3, z0 - 0.1, z1 + 0.1, m.trim));
   // A deep eave over the front, shading the walk.
   add(between(x0 - 0.1, x1 + 0.1, top - 0.25, top, z0 - 1.2, z0 - 0.1, m.trim));
+  add(quad(-159.1, 3.15, z0 - 0.04, 2.4, 0.6, 'nz', gm.gasBoard));
 
-  const front = z0 - 0.04;
-  const window = quad((WINDOW.x0 + WINDOW.x1) / 2, (WINDOW.y0 + WINDOW.y1) / 2, front, WINDOW.x1 - WINDOW.x0, WINDOW.y1 - WINDOW.y0, 'nz', gm.storeWindow);
-  add(window);
-  // Mullions and a sill over the picture.
-  for (const x of [-160.9, -159.1, -157.3]) add(between(x - 0.04, x + 0.04, WINDOW.y0, WINDOW.y1, front - 0.03, front + 0.03, m.darkMetal));
-  add(between(WINDOW.x0 - 0.1, WINDOW.x1 + 0.1, WINDOW.y0 - 0.1, WINDOW.y0, front - 0.08, front + 0.02, m.trim));
-  // The door: dark glass in a frame, and a push-bar.
-  add(quad((DOOR.x0 + DOOR.x1) / 2, DOOR.y1 / 2, front, DOOR.x1 - DOOR.x0, DOOR.y1, 'nz', m.carGlass));
-  for (const x of [DOOR.x0, DOOR.x1]) add(between(x - 0.05, x + 0.05, 0, DOOR.y1 + 0.06, front - 0.04, front + 0.02, m.darkMetal));
-  add(between(DOOR.x0 - 0.05, DOOR.x1 + 0.05, DOOR.y1, DOOR.y1 + 0.1, front - 0.04, front + 0.02, m.darkMetal));
-  add(between(-154.5, -153.3, 1.0, 1.06, front - 0.07, front - 0.03, m.metal));
-  add(quad(-159.1, 3.15, front, 2.4, 0.6, 'nz', gm.gasBoard));
-
-  // The room's tubes, spilling through the window onto the walk (DESIGN §5).
-  const light = ctx.lights.add({
-    kind: 'tube',
-    pos: [-159, 2.4, z0 - 1.4],
-    range: 8,
-    color: constant(0.78, 0.92, 0.86),
-    intensity: () => 1.3 * params.interior,
-  });
-  ctx.lights.link(gm.storeWindow, light, { scale: 1.1 });
-
-  // Against the front wall, either side of the door: an ice chest and a drinks machine.
-  ctx.add(ctx.props.place('ice-machine', { x: -150.9, z: z0 + 0.42, y: WALK_Y, turn: Math.PI }));
-  ctx.add(ctx.props.place('vending-machine', { x: -149.2, z: z0 + 0.42, y: WALK_Y, turn: Math.PI }));
+  // On the walk against the front wall, east of the door: an ice chest and a drinks machine.
+  ctx.add(ctx.props.place('ice-machine', { x: -150.9, z: z0 - 0.45, y: WALK_Y, turn: Math.PI }));
+  ctx.add(ctx.props.place('vending-machine', { x: -149.2, z: z0 - 0.45, y: WALK_Y, turn: Math.PI }));
   // The payphone stands alone by the lot's west edge, its back to the canopy, so its close-up
   // sees the dangling handset against the glow.
   ctx.add(ctx.props.place('payphone', { x: -160.5, z: 18, turn: -Math.PI / 2 }));

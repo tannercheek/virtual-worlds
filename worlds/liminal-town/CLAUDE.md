@@ -25,7 +25,11 @@ The owner is **not** a programmer or 3D artist. They review results by looking a
 1. Open `PLAN.md` and take the **first** step whose **Done** box is unticked. Work on that step only. Don't start the next one, and don't "also quickly" do future steps.
 2. Re-read the SPEC and DESIGN sections the step mentions. If something is ambiguous or the docs conflict, **ask the owner** before guessing. Record the answer in SPEC §13 (Decision log).
 3. Build it. Keep changes scoped to the step.
-4. Run `npm run check` plus every test the step lists. Fix until green.
+4. Test what changed, not everything (the owner's choice, SPEC §13 D65). Fix until green:
+   - Always `npm run typecheck` and `npm test` (seconds).
+   - Then only the browser tests for what the step touched, plus any the step lists: `npx playwright test --project=e2e holiday panel` runs just `holiday.spec.ts` and `panel.spec.ts`. Aim for under 5 minutes. For a small change after a review, only the tests for that change.
+   - For shared drawing code (`src/engine/`, shaders, merging), add `parity`, `renderer` and `psx-material`, and `batching` (8 minutes) only if merging or materials changed.
+   - The full `npm run check` (about 25 minutes) runs only at a milestone (★) or when the owner asks. In the report, say which tests ran and that the full run was skipped.
 5. **Look at your own screenshots** in `tests/artifacts/` (you can open images) and compare them with `reference/` and `DESIGN.md`. If something looks wrong, fix it before reporting.
 6. Tick **Built** and **Tests pass** in `PLAN.md`.
 7. Report to the owner in plain language:
@@ -75,7 +79,7 @@ npm run preview      # build the whole Virtual Worlds site as Pages would, and o
 npm run typecheck    # TypeScript, strict
 npm test             # Vitest unit tests
 npm run e2e          # Playwright browser tests (headless Chromium, swiftshader)
-npm run check        # typecheck + test + e2e (must pass before reporting a step)
+npm run check        # typecheck + test + e2e, about 25 minutes (milestones only: see "How to work a step")
 npm run shots        # render contact sheets into tests/artifacts/
 npm run perf         # performance report with the real GPU → tests/artifacts/perf.md
 npm run assets:report  # regenerate assets/ASSETS.md

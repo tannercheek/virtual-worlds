@@ -5,7 +5,7 @@ const SHOWN_FOR_MS = 2600;
 let element: HTMLElement | undefined;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
-export function toast(message: string): void {
+export function toast(message: string, shownForMs = SHOWN_FOR_MS): void {
   if (!element) {
     element = document.createElement('div');
     element.className = 'toast';
@@ -17,5 +17,5 @@ export function toast(message: string): void {
   shown.textContent = message;
   shown.classList.add('on');
   clearTimeout(timer);
-  timer = setTimeout(() => shown.classList.remove('on'), SHOWN_FOR_MS);
+  timer = setTimeout(() => shown.classList.remove('on'), shownForMs);
 }

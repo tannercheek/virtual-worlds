@@ -23,6 +23,7 @@
     "snow": 0,
     "snowCover": 0,
     "wet": 0.9,
+    "lightning": 0,
     "wind": 0.4,
     "sat": 0.7,
     "contrast": 0.95,

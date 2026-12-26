@@ -21,6 +21,11 @@ export interface LightOptions {
   kind: LightKind;
   /** Lights only interior surfaces, such as the diner's ceiling tubes. */
   interior?: boolean;
+  /**
+   * Whether the room it lights can be seen from here. Where it can't, the light isn't in the
+   * choice at all, so a room shut inside a building takes no slot from the rooms in view.
+   */
+  seenFrom?: (eye: Vector3) => boolean;
 }
 
 export interface TownLight extends Readonly<Omit<LightOptions, 'pos'>> {
@@ -36,7 +41,8 @@ function nearness(light: TownLight, camera: Vector3): number {
 
 /**
  * The `count` lights whose spheres come closest to the camera, nearest first. Equally near
- * lights go by id, so the choice never depends on the order of a sort.
+ * lights go by id, so the choice never depends on the order of a sort. Lights in rooms that
+ * can't be seen from here are passed over.
  */
 export function selectNearest(
   lights: readonly TownLight[],
@@ -44,6 +50,7 @@ export function selectNearest(
   count: number,
 ): TownLight[] {
   return lights
+    .filter((light) => light.seenFrom?.(camera) ?? true)
     .map((light) => ({ light, key: nearness(light, camera) }))
     .sort((a, b) => a.key - b.key || a.light.id - b.light.id)
     .slice(0, count)
@@ -248,6 +255,16 @@ export const flicker = {
     const scene = smoothstep(0.3, 0.7, pnoise(t01, cycles(loopSeconds, 1.1), seed));
     const shimmer = 0.5 + 0.5 * pnoise(t01, cycles(loopSeconds, 9), seed + 1);
     return 1 - amount * (0.45 * scene + 0.15 * shimmer);
+  },
+
+  /**
+   * A tired bulb on a holiday string, sinking to a third and coming back over a few seconds
+   * (DESIGN §13: slow fades, whole cycles, no blinking). A loop too short for that, under about
+   * 5 s, holds it steady rather than hurrying it.
+   */
+  holidayFade(t01: number, loopSeconds: number, seed = 71): number {
+    const low = smoothstep(0.35, 0.65, pnoise(t01, cycles(loopSeconds, 0.3), seed));
+    return 1 - 0.67 * low;
   },
 
   /** A bare bulb that dims now and then. */

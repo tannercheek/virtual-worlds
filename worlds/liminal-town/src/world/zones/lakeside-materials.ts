@@ -13,11 +13,6 @@ export function createLakesideMaterials(textures: TextureSet) {
     /** The guardrail: galvanised steel, gone dull. */
     rail: psxMaterial({ map: textures.metal, tile: 1, color: '#9a9c9a', wet: true }),
     notice: psxMaterial({ map: toTexture(drawLakesideTexture('notice')) }),
-    /**
-     * The lone figure (DESIGN §11): unlit, so no lamp ever shows a face or a coat's colour, in a
-     * near-black close to the fog-shadowed ambient. The fog still takes him with distance.
-     */
-    figure: psxMaterial({ color: '#17181b', unlit: true }),
   };
 }
 

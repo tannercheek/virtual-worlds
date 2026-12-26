@@ -25,6 +25,12 @@ export function createDowntownMaterials(t: TextureSet) {
     chairBlue: room({ color: '#3e4a56' }),
     chairGreen: room({ color: '#5a6a5c' }),
     noticeBoard: room({ map: tex.noticeBoard }),
+    soapMachine: room({ map: tex.soapMachine }),
+    changeMachine: room({ map: tex.changeMachine }),
+    /** Towels, bottle caps and a taped note: the notice board's paper. */
+    towel: room({ color: '#b0a890' }),
+    /** A soap box in the oldest car's faded red. */
+    soapBox: room({ color: '#7a3438' }),
     /** Read from inside it's backwards, as DESIGN §12 suggests for one thing per room. */
     openSign: psxMaterial({
       map: labelTexture('OPEN', { width: 32, height: 16, paint: '#cfc8b4', ink: '#a42020', size: 9 }),
@@ -40,6 +46,10 @@ export function createDowntownMaterials(t: TextureSet) {
     hallWindow: psxMaterial({ map: tex.hallWindow }),
     /** The hall's one window left lit: dark until its glow is set each frame. */
     litHallWindow: psxMaterial({ map: tex.hallWindow, color: '#202020' }),
+    /** Bare earth round the street trees: the forest trail's dirt, damp and trodden darker. */
+    soil: psxMaterial({ map: t.dirt, tile: 1, color: '#8a8276', wet: true }),
+    /** The pits' edges: the sidewalk's concrete, a shade paler than its joints. */
+    pitEdge: psxMaterial({ map: t.concrete, tile: 2.4, color: '#c4c0b6', wet: true }),
   };
 }
 

@@ -46,6 +46,9 @@ const BACKYARDS: readonly Rect[] = [
  * The prototype's trees there are left out, as D23 did for its trees in Elm St.
  */
 export const KEEP_CLEAR: readonly Rect[] = [
+  // The sidewalk outside the laundromat. The prototype's street tree there blocked the way and
+  // hid the neon sign from the best angles (D60).
+  { x0: -18, x1: -6, z0: -7, z1: -4 },
   ...BACK_ALLEYS,
   ...BACKYARDS,
   { x0: -90, x1: -79, z0: -20, z1: -6 },

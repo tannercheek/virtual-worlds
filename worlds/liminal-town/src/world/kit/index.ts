@@ -1,4 +1,4 @@
-export { box, boxBetween, MAX_EDGE, type BoxMaterial, type BoxOptions } from './box';
+export { box, boxBetween, MAX_EDGE, withoutFaces, type BoxMaterial, type BoxOptions } from './box';
 export { building, type BuildingKit, type BuildingOptions } from './building';
 export { cyl } from './cyl';
 export { fence } from './fence';
@@ -7,6 +7,7 @@ export { ground } from './ground';
 export { strip, type StripOptions } from './strip';
 export { shell } from './shell';
 export { streetSign, BLADE_SIZE, type Blade } from './street-sign';
+export { panel } from './panel';
 export { quad, FACING_NORMAL, FACING_RIGHT, type Facing, type QuadOptions } from './quad';
 export { tree, type TreeMaterials } from './tree';
 export { WindowBatch, type WindowTint } from './windows';

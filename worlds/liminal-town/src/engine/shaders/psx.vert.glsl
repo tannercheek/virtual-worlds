@@ -7,6 +7,12 @@ uniform vec2 uTile;
 attribute float aBase;
 #endif
 
+#ifdef RESTING
+// Where breathing in, and shifting weight, take each corner (step 7.5b).
+attribute vec3 aBreath, aSwing, aSettle;
+uniform vec3 uResting;
+#endif
+
 #ifdef WINDOWS
 // The colour of the lit window, then a random number that decides when it's lit.
 attribute vec4 aWin;
@@ -44,7 +50,11 @@ vec3 sway(vec3 world, float height) {
 }
 
 void main() {
-  vec4 world = modelMatrix * vec4(position, 1.);
+  vec3 place = position;
+  #ifdef RESTING
+  place += aBreath * uResting.x + aSwing * uResting.y + aSettle * uResting.z;
+  #endif
+  vec4 world = modelMatrix * vec4(place, 1.);
   #ifdef SWAY_BASE
   float height = position.y - aBase;
   #else
@@ -62,6 +72,8 @@ void main() {
 
     float shine = uWet * uWetable;
     float outdoorShare = mix(1., uLeak, uInterior);
+    // Lightning comes from the whole sky, but most from its own side. Little gets indoors.
+    vLight += uFlashLight * (0.35 + 0.65 * facing(worldNormal, uFlashDir)) * outdoorShare;
     for (int i = 0; i < MAX_OUT; i++) {
       vec3 offset = uLPos[i] - world.xyz;
       float dist = length(offset);

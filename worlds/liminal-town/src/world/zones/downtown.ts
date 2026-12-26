@@ -16,14 +16,18 @@ import {
   WireSet,
   type BuildingKit,
 } from '../kit';
-import { SIDEWALK_WIDTH, ZONES, distanceToRect, distanceToRoad } from '../layout';
+import { SIDEWALK_WIDTH, ZONES, distanceToRect, distanceToRoad, type Vec2 } from '../layout';
 import { glowing } from '../materials';
 import { KEEP_CLEAR, buildDowntownBlocks } from './downtown-blocks';
 import { createDowntownMaterials } from './downtown-materials';
 import { buildLaundromat } from './laundromat';
+import { treePit } from './tree-pits';
 import type { ZoneContext } from './zone';
 
 const BOUNDS = ZONES.find((zone) => zone.id === 'downtown')?.bounds;
+
+/** The trees standing in the sidewalk, each in its own pit. */
+export const STREET_TREES: readonly Vec2[] = [[-20, 5.6], [9, -5.6], [46, -5.6]];
 
 /** Plants a tree. Tree-line trees set `clearOfStreets`; street trees stand in the sidewalk on purpose. */
 type Plant = (x: number, z: number, scale: number, clearOfStreets?: boolean) => void;
@@ -74,6 +78,7 @@ export function buildDowntown(ctx: ZoneContext): void {
 
   // Step 4.1: the laundromat's room, and everything that fills downtown out to its bounds.
   const dm = createDowntownMaterials(ctx.textures);
+  for (const at of STREET_TREES) ctx.add(treePit(at, dm.soil, dm.pitEdge));
   buildLaundromat(ctx, dm);
   buildDowntownBlocks(ctx, dm);
 }
@@ -297,6 +302,8 @@ function streetProps({ add, materials: m }: ZoneContext): void {
 
 /** Street trees, then the dark tree lines where the town ends. */
 function treeLines(plant: Plant): void {
+  // The one at x = −11, outside the laundromat, isn't planted (D60). Asking for it keeps the
+  // turn of every tree after it.
   plant(-20, 5.6, 0.85);
   plant(-11, -5.6, 0.8);
   plant(9, -5.6, 0.75);

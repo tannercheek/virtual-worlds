@@ -11,6 +11,7 @@ There's no gameplay. You pick a place (a **shot**), pick a **mood**, adjust the 
 - [What you need](#what-you-need) · [Install](#install-first-time-only) · [Run](#run-the-app)
 - [Moving around](#moving-around) · [Shots](#shots) · [Moods](#moods)
 - [The settings](#the-settings) · [Saving a still or a loop](#saving-a-still-or-a-loop)
+- [Posting to social media](#posting-to-social-media-frame-guides)
 - [From the loop to YouTube (DaVinci Resolve)](#from-the-loop-to-youtube-davinci-resolve)
 - [Your shots and moods: back up and restore](#your-shots-and-moods-back-up-and-restore)
 - [Adding model packs](#adding-model-packs-optional) · [Your own textures](#use-your-own-textures-optional)
@@ -48,15 +49,39 @@ Or skip all of this and open the website version from the Virtual Worlds map: se
 - **W A S D** to move, **Q / E** to go down and up, hold **Shift** to go faster.
 - **Arrow keys** to turn and tilt. The **scroll wheel** moves forwards and backwards.
 
+### Walking
+
+Press **V** to walk instead of fly, and again to fly. (The same choice is at the top of the **Camera** section.)
+
+- You stay at eye height, follow the hills, kerbs and stairs, and stop at walls, fences, trees and parked cars. **Shift** runs.
+- **Space** jumps, high enough to get onto a bench, a picnic table or a car's hood, but not over a fence. Walk off the edge to get down. (While you're walking, **P** plays and pauses instead.)
+- Walk straight at the door to go into the **diner**, the **laundromat**, the **gas station store**, the **motel's room 1** and the **school**. The door swings open as you come near and shuts once you've gone. The apartment is four floors up with no stairs: open one of its shots to get in.
+- Pressing V over a building puts you outside its door. Pressing it to fly again leaves the camera where it is.
+- Saving a view, stills and loops work as they do when flying. The slight bob as you walk is never in a saved picture. A door standing open is, in a still or a loop you export while walking. Opening a shot, or flying, shuts it.
+
 Other keys:
 
 | Key | What it does |
 |---|---|
-| **Space** | Play or pause the loop |
+| **P** | Play or pause the loop |
+| **Space** | The same when flying. When walking, jump |
 | **H** | Hide the panels (and the "Worlds" link), for a clean view |
+| **M** | Open or close the town map |
+| **V** | Walk or fly |
 | **F** | Show or hide a small readout: frames per second, draw calls, triangles, lights in use |
 
 Keys are ignored while you're typing in a box (a name, say).
+
+### The town map
+
+Press **M** for the whole town from above, with an orange mark for every shot (your own are pale). The pointed side of a mark shows which way its camera looks, and the ring shows where you are.
+
+- **Click a spot** to go there, at eye height and looking the same way as before. If a car or a tree is in the way, you land a step beside it.
+- **Click a building** to land outside its door, facing it. At the motel, that's the door of the room you clicked.
+- **Click a mark** to open its shot, the same as clicking its thumbnail. Hold the mouse over it to see the name.
+- **Scroll** (or **+** and **−**) to zoom, **drag** to move the map. **M**, **Esc** or **Close** shuts it.
+
+The map is always in plain daylight, whatever the mood, and never shows in a still or a loop. Hidden shots have no mark. The Model check, Prop gallery and Water check areas are far outside town, so their shots are only in the Shots list. The map doesn't open during an export.
 
 ## Shots
 
@@ -64,8 +89,8 @@ A **shot** is a saved camera position. The **Shots** section of the side panel w
 
 1. Choose an **area** from the dropdown. Below it is a grid of thumbnails, one per shot in that area.
 2. Click a thumbnail to jump there. The shot you opened last also shows in a strip above the grid.
-3. **Save this view** adds wherever the camera is now as "View 1", "View 2", … in the area being shown. It keeps the mood and the Lone figure setting you have on.
-4. Every shot can be **renamed** (✎), given a **default mood** (opening the shot then applies it), and **moved** within its area (◀ ▶, or drag its thumbnail). Your own shots can be deleted with ×.
+3. **Save this view** adds wherever the camera is now as "View 1", "View 2", … in the area being shown. It keeps the mood, the person and the camera move you have on.
+4. Every shot can be **renamed** (✎), given a **default mood** (opening the shot then applies it), given a **camera move** (**Keep this move**), and **moved** within its area (◀ ▶, or drag its thumbnail). Your own shots can be deleted with ×.
 5. Deleting a built-in shot only hides it: **Show N hidden** (N is how many) brings them back. Built-ins you've changed show **Reset**, which puts them back as shipped.
 
 Thumbnails are drawn the first time you open an area, then kept in your browser. They redraw by themselves when a shot's view or mood changes.
@@ -77,20 +102,28 @@ The town has nine areas joined by roads (Main St / Route 9, Elm St, Lake Rd, Map
 | Area | What's there |
 |---|---|
 | **Downtown** | Main Street shops, the diner (with an interior to look into), a walk-in laundromat, back alleys, a closed bank, a hall, a car park, a signal and power lines |
-| **Gas station** | A canopy of fluorescent tubes over four pumps, a small store, a payphone, an ice chest |
+| **Gas station** | A canopy of fluorescent tubes over four pumps, a walk-in store (shelves, coolers, a counter), a payphone, an ice chest |
 | **Motel** | An L of twelve rooms, a neon VACANCY sign, and room 1 to look into: a bed, a flickering TV |
 | **Apartments** | Four five-storey blocks round a courtyard, with a 4th-floor apartment (desk, CRT, lamp) |
 | **Park** | A two-lobed pond with a footbridge, a gazebo, globe lamps, benches, a trail head |
 | **Suburbs** | 21 houses along Main St and Maple Ct, with porch lamps, fences, a basketball hoop and a cul-de-sac |
-| **School** | A brick school and gym, a flagpole, a car park, a chalked field with bleachers |
+| **School** | A brick school and gym with a walk-in hallway (lockers, a lobby, one open classroom), a flagpole, a car park, a chalked field with bleachers |
 | **Forest** | A trail, the power-line cut, an old yard lamp and a rotting bench |
 | **Lakeside** | A wet pad at the end of Lake Rd, a low wall, an old car, and the lake |
 
 Three more areas sit far outside the town, hidden by fog, and are for checking things rather than for pictures: **Prop gallery** (every street prop on a grid), **Model check** (each imported model beside its stand-in) and **Water check** (a pond with lamps).
 
-### The lone figure
+### A person in the picture
 
-**Lone figure** (in **Detail**) puts a single still figure in the lakeside shot. It's **Off** by default and no mood changes it. It never appears within 15 m of the camera. The figure is a placeholder that's due a rework (PLAN 7.5).
+One person can stand or sit anywhere in town. There's nobody by default, and no mood changes that.
+
+1. In the **Person** section, press **Place person**, then click where he should be.
+2. Hold and drag to turn him, or press ← →. Click again to move him. WASD still moves the camera.
+3. Choose **Person** (a man in a hoodie or in a suit) and **Pose** (standing, hands in pockets, looking up, sitting). To seat him, choose **Sitting**, then click the seat of a bench or chair, or the top of a low wall.
+4. Choose how he's **Resting**: **Breathing** (how he starts), **Shifting his weight** from foot to foot, or **Still**. Sitting, he only breathes. Loops of 8 s or more give the slowest, calmest movement.
+5. Press **Done** or Esc, then **Save this view**. The shot keeps who he is, his place, facing, pose and how he rests, and so does the backup.
+
+To take him out, set **Person** to **Nobody**. The lakeside overlook keeps a place for him at its wall: choose a person there and he appears.
 
 ## Moods
 
@@ -109,22 +142,40 @@ A **mood** is a preset of light, fog, weather and colour. Click one in **Atmosph
 | **Cold snow** | Heavy snow with warm windows (reference 1) |
 | **Amber dusk rain** | Wet amber horizon over the lake (reference 2) |
 | **Warm window** | A warm lit room against a cold night (reference 4) |
+| **Christmas Eve** | A dark, snowy night with warm lamps and windows. It doesn't switch the decorations on: that's **Detail → Holiday** |
 
 **Save as mood…** keeps the current settings under a name you type. Your own moods can be deleted; the built-in ones can't. **Copy settings** and **Paste settings** move the whole set of settings (and the camera) between shots or browsers as text.
 
 ## The settings
 
-Everything in the side panel's sections. Hover or drag a slider to see it work:
+Everything in the side panel's sections. **Expand all** and **Collapse all**, at the top, open or fold them all at once. Hover or drag a slider to see it work:
 
 - **Atmosphere:** fog density and colour, sky colour, horizon glow, ambient and moon/sun light, ground mist and its height.
-- **Weather:** rain, snow, snow on the ground, wet streets, wind, drops on window glass.
-- **Lights:** streetlight colour, strength and flicker; lit windows; interior lights and flicker; signs.
-- **Detail:** **Clutter** (cracks, stains, puddles, leaves, litter, weeds and extra props, from none at 0 up to a lot at 1) and the lone figure.
+- **Weather:** rain, snow, snow on the ground, wet streets, wind, lightning, drops on window glass.
+- **Lights:** streetlight colour, strength and flicker; lit windows; interior lights and flicker; signs; holiday lights.
+- **Detail:** **Clutter** (cracks, stains, puddles, leaves, litter, weeds and extra props, from none at 0 up to a lot at 1) and **Holiday**.
+- **Person:** who's in the picture, his pose, how he rests and which way he faces, and **Place person**.
 - **PSX look:** render resolution, vertex wobble, texture warp, colour depth, dither, grain, vignette, saturation, contrast, brightness and black lift.
-- **Camera:** field of view.
-- **Loop & export:** loop length, frame rate, output size, and the saving buttons.
+- **Camera:** field of view, camera move, move amount, moves per loop.
+- **Loop & export:** loop length, frame rate, animation step, output size, and the saving buttons.
 
 Everything animated (rain, snow, flicker, wind, water, the radio mast's beacon) repeats exactly over the loop length, so a loop never jumps.
+
+**Lightning** adds far-off flashes at fixed moments in the loop: the higher the slider, the more of them, up to about one every 4 seconds. Any amount above 0 gives at least one. Choosing a built-in mood turns it off. The same flashes come round every loop, so a longer loop (15 or 20 s) hides the repeat better. The app makes no sound, so add thunder in Resolve.
+
+**Animation step** makes motion choppy, like a PS1 game: at 2, 3 or 4, each picture is held for that many frames. The video keeps its normal frame rate, so nothing changes in Resolve. At 24 fps it works with every loop length. At 30 fps, 3 always works, 2 needs a whole number of seconds and 4 an even number; if it doesn't fit, **Export loop** says which length to use.
+
+### Camera moves
+
+**Camera → Camera move** moves the camera during the loop and brings it back exactly to where it started, so the loop still repeats without a jump: **Handheld drift** (barely moving, as if held by hand), **Dolly in and back**, **Truck side to side**, **Orbit swing** and **Crane up and back**. **Move amount** sets how far it goes and **Moves per loop** how many times. For a slower move, use a longer loop.
+
+- The move belongs to the shot. Click **Keep this move** in the strip above the thumbnails, and the shot opens with it from then on. Shots without one open with the camera still.
+- Near walls the move is made smaller, so the camera never goes through them. A line under the sliders says when that happens.
+- You can still fly around while it's on. **Save this view** saves where the camera stands, not where the move has it.
+
+### Christmas
+
+Set **Detail → Holiday** to **Christmas** for a few quiet decorations. Outdoors: wreaths, short strings of bulbs, garlands on lamp posts, a small tree in a window. Indoors: a tree and paper snowflakes in the diner, a tiny tree beside the motel's TV, a string round the apartment's window and a card on its desk. A few always show, and more come in as you raise **Clutter**. **Lights → Holiday lights** sets how bright the bulbs are. The setting stays as it is when you change shots or moods, so remember to turn it off again. A few bulbs outdoors fade slowly (indoors they're steady); in loops shorter than about 5 seconds they stay steady.
 
 ## Saving a still or a loop
 
@@ -140,6 +191,12 @@ Sizes: **3840 × 2160** (default) or **1920 × 1080**. The app draws a small pic
 Files are named with the date and time, the shot (or `view` if you've moved away from every shot) and the mood, e.g. `2026-12-16_143005_diner-booth_rain-late_6s_24fps_3840x2160.zip`.
 
 Post them, then delete them whenever you like. The app needs nothing from Downloads.
+
+## Posting to social media (frame guides)
+
+Social apps often crop a picture. To line a shot up for that, pick a shape in the **Frame guide** menu under the picture: **9:16**, **4:5**, **1:1** or **4:3**. Faint lines show what a centred crop of that shape keeps. They're only there to help you aim: stills, loops and thumbnails never contain them, and the video itself stays 16:9, so you crop it in Resolve. The guide stays as you set it while you change shots and moods, and **H** hides it with the panels.
+
+For vertical posts, export at **3840 × 2160**. A 9:16 crop of that is 1215 × 2160, against only 608 × 1080 from a 1080p export.
 
 ## From the loop to YouTube (DaVinci Resolve)
 
@@ -169,7 +226,7 @@ The town works without any downloaded models: everything has a procedural stand-
 3. Run `npm run assets:report`. It rewrites `assets/ASSETS.md`: every model used, its pack, where it came from and its licence (all CC0).
 4. Reload the app. Models are recoloured and resized to fit the town's look automatically. The **Model check** area shows each beside its stand-in.
 
-Only CC0 packs are allowed. Remove a pack's folder to go back to the stand-ins. To show a pack on the website, its files must be committed to git (only the files the town uses are published).
+Only CC0 packs are allowed. Remove a pack's folder to go back to the stand-ins. To show a pack on the website, its files must be committed to git (only the files the town uses are published). This project keeps only the files in use, plus each pack's licence, so to try another model from a pack, download that pack again.
 
 ## Use your own textures (optional)
 

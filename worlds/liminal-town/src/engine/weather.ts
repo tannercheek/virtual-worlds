@@ -7,7 +7,6 @@ import {
   Points,
   ShaderMaterial,
   Vector3,
-  type Camera,
 } from 'three';
 import { cycles, mulberry32 } from './clock';
 import { MAX_IN, MAX_OUT, psxGlobals } from './psx-material';
@@ -122,12 +121,15 @@ export class Weather {
     this.glasses.push(material);
   }
 
-  /** Call every frame, before drawing. The shaders take `t01` from the shared values. */
-  update(camera: Camera, settings: WeatherSettings): void {
+  /**
+   * Call every frame, before drawing. The shaders take `t01` from the shared values. `eye` is
+   * the still view's place: a camera move must not drag the box of rain along (step 7.2).
+   */
+  update(eye: Vector3, settings: WeatherSettings): void {
     const { loop, rain, snow, wind } = settings;
-    const { x, z } = camera.position;
+    const { x, z } = eye;
 
-    const nearest = selectNearestDry(this.volumes, camera.position, MAX_DRY);
+    const nearest = selectNearestDry(this.volumes, eye, MAX_DRY);
     for (let i = 0; i < MAX_DRY; i++) {
       const box = nearest[i]?.box;
       this.dryMin[i]?.copy(box ? box.min : NOWHERE_MIN);

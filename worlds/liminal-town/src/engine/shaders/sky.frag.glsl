@@ -11,6 +11,7 @@ varying vec3 vDirection;
 void main() {
   vec3 dir = normalize(vDirection);
   vec3 sky = mix(uFogColor, uSky, smoothstep(0.02, 0.5, clamp(dir.y, 0., 1.)));
+  sky = lightningSky(dir, sky);
   vec2 onMast;
   vec3 colour = farLand(dir, sky, onMast);
 

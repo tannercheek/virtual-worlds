@@ -1,15 +1,18 @@
+import { CAMERA_MOVES, sameMove, type ShotMove } from '../engine/camera-move';
 import { MAX_SHOT_NAME, type Mood, type Shot } from '../engine/io';
 import { sortMoods } from '../state/moods';
 
 /**
  * The strip above the thumbnails for the shot last opened (step 5.1): its name (✎ renames
- * it), its default mood, moving it earlier or later, Reset for a changed built-in, and ×,
- * which deletes the owner's own shots and hides built-ins.
+ * it), its default mood, the camera move it keeps, moving it earlier or later, Reset for a
+ * changed built-in, and ×, which deletes the owner's own shots and hides built-ins.
  */
 
 export interface EditorActions {
   rename(shot: Shot, name: string): void;
   setMood(shot: Shot, mood: string | undefined): void;
+  /** Makes the shot open with the camera move the panel shows, or still if that's Off. */
+  keepMove(shot: Shot): void;
   move(shot: Shot, step: -1 | 1): void;
   reset(shot: Shot): void;
   remove(shot: Shot): void;
@@ -20,7 +23,9 @@ export interface EditorState {
   moods: readonly Mood[];
   earlier: boolean;
   later: boolean;
-  /** A built-in whose name, mood or place differs from how it shipped. */
+  /** The camera move the panel shows. Undefined when it's off. */
+  panelMove: ShotMove | undefined;
+  /** A built-in whose name, mood, camera move or place differs from how it shipped. */
   changed: boolean;
 }
 
@@ -84,6 +89,31 @@ function moodPicker(shot: Shot, moods: readonly Mood[], actions: EditorActions):
   return label;
 }
 
+/** `Dolly in and back, amount 1.5, 2 per loop`. */
+export function moveText(move: ShotMove | undefined): string {
+  if (!move) return 'Still camera';
+  const label = CAMERA_MOVES.find(({ kind }) => kind === move.kind)?.label ?? move.kind;
+  return `${label}, amount ${move.amount}, ${move.cycles} per loop`;
+}
+
+/** What the shot keeps, and a button that's only live while the panel shows something else. */
+function moveRow(shot: Shot, panelMove: ShotMove | undefined, actions: EditorActions): HTMLElement {
+  const row = document.createElement('div');
+  row.className = 'shot-move';
+  const kept = document.createElement('span');
+  kept.textContent = moveText(shot.move);
+  const text = panelMove ? 'Keep this move' : 'Keep it still';
+  const keep = button(text, `${text} for ${shot.name}`, () => actions.keepMove(shot));
+  keep.disabled = sameMove(shot.move, panelMove);
+  row.append(kept, keep);
+  return row;
+}
+
+/** Shows the strip's camera move again after the panel's changed, leaving the rest alone. */
+export function refreshMove(box: HTMLElement, shot: Shot, panelMove: ShotMove | undefined, actions: EditorActions): void {
+  box.querySelector('.shot-move')?.replaceWith(moveRow(shot, panelMove, actions));
+}
+
 export function drawEditor(box: HTMLElement, state: EditorState | undefined, actions: EditorActions): void {
   box.hidden = state === undefined;
   if (!state) {
@@ -120,5 +150,10 @@ export function drawEditor(box: HTMLElement, state: EditorState | undefined, act
     moves.append(button('Reset', `Reset ${shot.name}`, () => actions.reset(shot)));
   }
 
-  box.replaceChildren(head, moodPicker(shot, state.moods, actions), moves);
+  box.replaceChildren(
+    head,
+    moodPicker(shot, state.moods, actions),
+    moveRow(shot, state.panelMove, actions),
+    moves,
+  );
 }

@@ -1,6 +1,7 @@
 import type { Group } from 'three';
 import type { FallbackName } from '../assets/manifest';
 import { bed, chair, crtTv, desk, nightstand, tableLamp } from './furniture';
+import { lightStrand, smallTree } from './holiday';
 import type { PropMaterials } from './materials';
 import { bush, pine, rock } from './nature';
 import { pickup, sedan, suv, van } from './vehicles';
@@ -25,4 +26,6 @@ export const FALLBACKS: Readonly<Record<FallbackName, (m: PropMaterials) => Grou
   rock,
   bush,
   pine,
+  smallTree,
+  lightStrand,
 };

@@ -1,10 +1,11 @@
 import { Color, type Material } from 'three';
 import { mulberry32 } from '../../engine/clock';
-import { boxBetween as between, box, ground, quad, WindowBatch } from '../kit';
+import { boxBetween as between, box, ground, panel, quad, WindowBatch, withoutFaces } from '../kit';
 import { KERB_HEIGHT, type Rect } from '../layout';
 import { constant } from './downtown';
 import { broadleafCrowns } from './park-plants';
 import { buildField } from './school-field';
+import { CEILING_Y as HALL_CEILING } from './school-hall-layout';
 import {
   BAY,
   BAY_LINES,
@@ -52,7 +53,8 @@ import type { ZoneContext } from './zone';
  * field beyond with its bleachers, goals and a blank scoreboard. The bus shelter stands on
  * Elm's sidewalk. Lights: the school's mercury lamps over the lot and at the field gate, a
  * tube under the entrance canopy, one classroom left lit upstairs, and Elm's sodium
- * streetlights. Where everything stands is in `school-layout.ts`; the field is `school-field.ts`.
+ * streetlights. Where everything stands is in `school-layout.ts`; the field is `school-field.ts`,
+ * and the hallway behind the glass doors (step 7.9) is `school-hall.ts`, a piece of its own.
  * It is merged into downtown's piece (D52, `town.ts`).
  */
 
@@ -119,7 +121,9 @@ function wing(ctx: ZoneContext, windows: WindowBatch): void {
   const { add, materials: m, props } = ctx;
   const { x0, x1, z0, z1, top } = WING;
   const brick = m.redBrick;
-  add(between(x0, x1, 0, top, z0, z1, [brick, brick, m.gravel, brick, brick, brick], WALL_SEG));
+  // Open behind the entrance bay, where the lobby is (step 7.9): the bay hides the gap.
+  add(withoutFaces(between(x0, x1, 0, top, z0, z1, [brick, brick, m.gravel, brick, brick, brick], WALL_SEG), 'pz'));
+  for (const along of [[x0, BAY.x0], [BAY.x1, x1]] as const) add(panel('pz', z1, along, [0, top], brick, { ...WALL_SEG, origin: [x0, 0] }));
   caps(add, m.trim, WING);
   for (const [floor, y] of FLOOR_Y.entries()) {
     for (const room of SOUTH_ROOMS) {
@@ -140,14 +144,21 @@ function wing(ctx: ZoneContext, windows: WindowBatch): void {
 function entrance(ctx: ZoneContext, sm: SchoolMaterials, windows: WindowBatch): void {
   const { add, materials: m, params } = ctx;
   const { x0, x1, z0, z1, top } = BAY;
-  add(between(x0, x1, 0, top, z0 - 0.3, z1, m.redBrick));
+  // Its front is in three pieces round the doors, which the lobby is seen through (step 7.9),
+  // and it has no back but the bit that shows over the wing's roof.
+  const brick = m.redBrick;
+  add(withoutFaces(between(x0, x1, 0, top, z0 - 0.3, z1, [brick, brick, brick, brick, brick, brick]), 'pz', 'nz'));
+  const wall = { origin: [x0, 0] } as const;
+  add(panel('pz', z1, [x0, DOORS.x0], [0, top], brick, wall));
+  add(panel('pz', z1, [DOORS.x1, x1], [0, top], brick, wall));
+  add(panel('pz', z1, [DOORS.x0, DOORS.x1], [HALL_CEILING, top], brick, wall));
+  add(panel('nz', z0 - 0.3, [x0, x1], [WING.top, top], brick, wall));
   add(between(x0 - 0.06, x1 + 0.06, top, top + 0.4, z0 - 0.3, z1 + 0.06, m.trim));
-  // Glass double doors in a dark frame, a transom over them, and push-bars.
+  // The doors' dark frame, with a transom over them, and push-bars. Their glass is the hall's.
   const front = z1 + 0.02;
   const mid = (DOORS.x0 + DOORS.x1) / 2;
-  add(quad(mid, PAVED_Y + DOORS.top / 2, front, DOORS.x1 - DOORS.x0, DOORS.top, 'pz', m.carGlass));
-  add(quad(mid, PAVED_Y + DOORS.top + 0.3, front, DOORS.x1 - DOORS.x0, 0.5, 'pz', m.carGlass));
-  for (const x of [DOORS.x0, mid, DOORS.x1]) add(between(x - 0.05, x + 0.05, PAVED_Y, PAVED_Y + DOORS.top + 0.6, front - 0.03, front + 0.04, m.darkMetal));
+  for (const x of [DOORS.x0, mid, DOORS.x1]) add(between(x - 0.05, x + 0.05, PAVED_Y, HALL_CEILING, front - 0.03, front + 0.04, m.darkMetal));
+  add(between(DOORS.x0 - 0.05, DOORS.x1 + 0.05, HALL_CEILING - 0.05, HALL_CEILING + 0.03, front - 0.03, front + 0.04, m.darkMetal));
   add(between(DOORS.x0, DOORS.x1, PAVED_Y + DOORS.top, PAVED_Y + DOORS.top + 0.06, front - 0.03, front + 0.04, m.darkMetal));
   for (const x of [mid - 0.8, mid + 0.8]) add(between(x - 0.5, x + 0.5, PAVED_Y + 1.0, PAVED_Y + 1.05, front + 0.02, front + 0.06, m.metal));
   // The name on a concrete lintel, and the stair window over it.

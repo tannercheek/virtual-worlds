@@ -1,5 +1,5 @@
 import type { CameraView } from '../engine/camera';
-import { FRAME_RATES } from '../engine/clock';
+import { ANIM_STEPS, FRAME_RATES } from '../engine/clock';
 import {
   exportLoop,
   exportStill,
@@ -12,6 +12,9 @@ import { BUILTIN_SHOTS, getShots, type Snapshot } from '../engine/io';
 import type { Params } from '../state/params';
 import { toast } from './toast';
 import type { Transport } from './transport';
+
+// A problem says what to do about it, which takes longer to read than a file name.
+const PROBLEM_SHOWN_FOR_MS = 7000;
 
 export interface ExportButtonsOptions {
   transport: Transport;
@@ -88,7 +91,7 @@ export function mountExportButtons(options: ExportButtonsOptions): ExportButtons
     try {
       toast(await action());
     } catch (error) {
-      toast(error instanceof Error ? error.message : String(error));
+      toast(error instanceof Error ? error.message : String(error), PROBLEM_SHOWN_FOR_MS);
     }
   }
 
@@ -127,6 +130,7 @@ export function mountExportButtons(options: ExportButtonsOptions): ExportButtons
             ...(await naming()),
             seconds: params.loop,
             fps,
+            animStep: ANIM_STEPS.find((step) => step === params.animStep) ?? ANIM_STEPS[0],
             outHeight: outHeight(),
             snapshot: options.snapshot(),
           },

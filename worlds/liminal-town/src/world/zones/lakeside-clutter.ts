@@ -1,7 +1,7 @@
 import { decalMeshes, scatter, type Keepout, type ScatterRules, type Surface } from '../decals';
 import { GROUND_Y } from '../layout';
 import type { PropId, PropPlacement } from '../props';
-import { BIN, CAR, FIGURE, LAMPS, PAD, VIEWER, WALL, WALL_FACE_Z } from './lakeside-layout';
+import { BIN, CAR, LAKE_WALL, LAMPS, PAD, VIEWER, WALL, WALL_FACE_Z } from './lakeside-layout';
 import type { ClutterContext } from './zone';
 
 /**
@@ -48,7 +48,7 @@ const KEEPOUTS: readonly Keepout[] = [
   { x: LAMPS.wall.x, z: LAMPS.wall.z - 0.85, r: 0.4 },
   { x: VIEWER.x, z: VIEWER.z, r: 0.5 },
   { x: BIN.x, z: BIN.z, r: 0.6 },
-  { x: FIGURE.x, z: FIGURE.z, r: 0.5 },
+  { x: LAKE_WALL.x, z: LAKE_WALL.z, r: 0.5 },
   ...LAKESIDE_PROPS.map(({ x, z }) => ({ x, z, r: 1.2 })),
 ];
 

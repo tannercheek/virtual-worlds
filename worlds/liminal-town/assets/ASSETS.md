@@ -13,6 +13,8 @@ missing uses its procedural stand-in, so the app works with none of them.
 | Kenney — Car Kit | https://kenney.nl/assets/car-kit | `assets/models/kenney/car-kit/` | CC0 | 4 | 4 of 4 |
 | Kenney — Furniture Kit | https://kenney.nl/assets/furniture-kit | `assets/models/kenney/furniture-kit/` | CC0 | 6 | 6 of 6 |
 | Kenney — Nature Kit | https://kenney.nl/assets/nature-kit | `assets/models/kenney/nature-kit/` | CC0 | 3 | 3 of 3 |
+| Kenney — Holiday Kit | https://kenney.nl/assets/holiday-kit | `assets/models/kenney/holiday-kit/` | CC0 | 2 | 2 of 2 |
+| Quaternius — Ultimate Modular Men | https://quaternius.com/packs/ultimatemodularcharacters.html | `assets/models/quaternius/ultimate-modular-men-feb-2022/` | CC0 | 3 | 3 of 3 |
 
 ## Models
 
@@ -31,6 +33,11 @@ missing uses its procedural stand-in, so the app works with none of them.
 | rock | Kenney — Nature Kit | `kenney/kenney_nature-kit/Models/GLTF format/stone_largeA.glb` | — | rock |
 | bush | Kenney — Nature Kit | `kenney/kenney_nature-kit/Models/GLTF format/plant_bushDetailed.glb` | — | bush |
 | pine | Kenney — Nature Kit | `kenney/kenney_nature-kit/Models/GLTF format/tree_pineTallA.glb` | — | pine |
+| holiday-tree | Kenney — Holiday Kit | `kenney/kenney_holiday-kit/Models/GLB format/tree.glb` | `kenney/kenney_holiday-kit/Models/GLB format/Textures/colormap.png` | smallTree |
+| holiday-lights | Kenney — Holiday Kit | `kenney/kenney_holiday-kit/Models/GLB format/lights-colored.glb` | `kenney/kenney_holiday-kit/Models/GLB format/Textures/colormap.png` | lightStrand |
+| person-hoodie | Quaternius — Ultimate Modular Men | `quaternius/Ultimate Modular Men- Feb 2022/Individual Characters/glTF/Casual_Hoodie.gltf` | — | figure |
+| person-trousers | Quaternius — Ultimate Modular Men | `quaternius/Ultimate Modular Men- Feb 2022/Individual Characters/glTF/Casual_2.gltf` | — | figure |
+| person-suit | Quaternius — Ultimate Modular Men | `quaternius/Ultimate Modular Men- Feb 2022/Individual Characters/glTF/Suit.gltf` | — | figure |
 
 ## Files the site needs
 
@@ -48,6 +55,12 @@ show the models online, these must be committed. The rest of each pack can stay 
 - `assets/models/kenney/kenney_furniture-kit/Models/GLTF format/desk.glb`
 - `assets/models/kenney/kenney_furniture-kit/Models/GLTF format/lampRoundTable.glb`
 - `assets/models/kenney/kenney_furniture-kit/Models/GLTF format/televisionVintage.glb`
+- `assets/models/kenney/kenney_holiday-kit/Models/GLB format/Textures/colormap.png`
+- `assets/models/kenney/kenney_holiday-kit/Models/GLB format/lights-colored.glb`
+- `assets/models/kenney/kenney_holiday-kit/Models/GLB format/tree.glb`
 - `assets/models/kenney/kenney_nature-kit/Models/GLTF format/plant_bushDetailed.glb`
 - `assets/models/kenney/kenney_nature-kit/Models/GLTF format/stone_largeA.glb`
 - `assets/models/kenney/kenney_nature-kit/Models/GLTF format/tree_pineTallA.glb`
+- `assets/models/quaternius/Ultimate Modular Men- Feb 2022/Individual Characters/glTF/Casual_2.gltf`
+- `assets/models/quaternius/Ultimate Modular Men- Feb 2022/Individual Characters/glTF/Casual_Hoodie.gltf`
+- `assets/models/quaternius/Ultimate Modular Men- Feb 2022/Individual Characters/glTF/Suit.gltf`

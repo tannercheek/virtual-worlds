@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import type { Mood, Shot } from '../../src/engine/io';
 import { NOT_IN_MOODS } from '../../src/state/moods';
-import { DEFAULT_PARAMS, SCHEMA, isBuilt, type Entry } from '../../src/state/params';
+import { DEFAULT_PARAMS, SCHEMA, isShown, type Entry } from '../../src/state/params';
 import builtinShots from '../../presets/shots.json' with { type: 'json' };
 import { openApp, watchForProblems } from './helpers';
 
@@ -18,7 +18,7 @@ const MOODS = readdirSync('presets/moods')
   (name) => JSON.parse(readFileSync(`presets/moods/${name}`, 'utf8')) as Mood,
 );
 const DINER_BOOTH = (builtinShots as Shot[])[0];
-const SHOWN = SCHEMA.filter(isBuilt);
+const SHOWN = SCHEMA.filter(isShown);
 
 let problems: string[] = [];
 
@@ -78,7 +78,11 @@ test('moving each control changes what the shaders get, and moving it back undoe
   // drops and wind show.
   await page.getByRole('button', { name: 'Diner booth', exact: true }).click();
   // The smallest picture, since every control is drawn twice.
-  await setParams(page, { rain: 0.5, snow: 0.3, res: 216 });
+  // Holiday lights only does something at Christmas: the diner's window has a string.
+  // Move amount and Moves per loop only do something while the camera moves.
+  // Pose and Facing only do something to someone in view: he's in the aisle.
+  const person = { person: 'suit', personX: -1.6, personY: 0, personZ: 8.9 };
+  await setParams(page, { rain: 0.5, snow: 0.3, res: 216, holiday: 'christmas', camMove: 'dolly', ...person });
   // Some sections start folded, and a hidden control can't be moved.
   await page.evaluate(() => {
     for (const section of document.querySelectorAll('details')) section.open = true;
@@ -180,6 +184,20 @@ test('copied settings paste back exactly, camera included', async ({ page, conte
   expect(camera).toEqual({ ...view, fov: changed.fov });
   await expect(page.locator('#p-fog')).toHaveValue(String(changed.fog));
   await expect(page.locator('#screen')).toHaveAttribute('width', String(((changed.res as number) * 16) / 9));
+});
+
+test('Expand all opens every section and Collapse all folds them, Shots included', async ({ page }) => {
+  const sections = page.locator('#rail details');
+  const open = page.locator('#rail details[open]');
+  const count = await sections.count();
+  expect(count).toBeGreaterThan(8);
+  await page.getByRole('button', { name: 'Expand all' }).click();
+  await expect(open).toHaveCount(count);
+  await page.getByRole('button', { name: 'Collapse all' }).click();
+  await expect(open).toHaveCount(0);
+  // One can still be opened on its own.
+  await page.locator('summary', { hasText: 'Weather' }).click();
+  await expect(open).toHaveCount(1);
 });
 
 test('pasting something that is not settings says so and changes nothing', async ({ page }) => {

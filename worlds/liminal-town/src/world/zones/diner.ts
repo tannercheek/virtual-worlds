@@ -4,10 +4,14 @@ import { psxGlobals } from '../../engine/psx-material';
 import { glassMaterial } from '../../engine/special-materials';
 import { boxBetween as between, quad } from '../kit';
 import { glowing } from '../materials';
+import { fadingRoom } from '../room-fog';
 import type { ZoneContext } from './zone';
 
 // The room: walls, floor height, ceiling height, then the front window's opening.
-const ROOM = { x0: -5.75, x1: 5.75, z0: 7.3, z1: 12 } as const;
+/** The whole building, kitchen included. */
+export const DINER = { x0: -6, x1: 6, z0: 7, z1: 17 } as const;
+/** The dining room inside its walls. */
+export const DINER_ROOM = { x0: -5.75, x1: 5.75, z0: 7.3, z1: 12 } as const;
 const FLOOR_Y = 0.15;
 const CEILING_Y = 3.3;
 const WINDOW = { x0: -4.8, x1: 2.8, y0: 1.0, y1: 2.9 } as const;
@@ -22,7 +26,9 @@ const TUBES = [
  * front window, with booths, a counter and stools, lit by two fluorescent tubes. An exact
  * port of the prototype.
  */
-export function buildDiner(ctx: ZoneContext): void {
+export function buildDiner(town: ZoneContext): void {
+  // Seen from the street, the room fades with its building (D76).
+  const ctx = fadingRoom(town, DINER);
   const { add, materials: m } = ctx;
   const outside = m.dinerStucco;
   const inside = m.dinerWall;
@@ -30,7 +36,7 @@ export function buildDiner(ctx: ZoneContext): void {
   const face = (px = outside, nx = outside, py = outside, ny = outside, pz = outside, nz = outside) =>
     [px, nx, py, ny, pz, nz] as const;
 
-  const { x0, x1, z0, z1 } = ROOM;
+  const { x0, x1, z0, z1 } = DINER_ROOM;
   add(between(x0, x1, 0, FLOOR_Y, z0, z1, face(outside, outside, m.checkerFloor)));
   // Its underside is the ceiling.
   add(between(-6, 6, CEILING_Y, 4.6, z0, z1, face(outside, outside, m.gravel, m.ceilingTiles)));

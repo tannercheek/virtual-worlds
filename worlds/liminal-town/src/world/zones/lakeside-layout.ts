@@ -49,11 +49,10 @@ export const BIN = { x: 29.2, z: -308.4 } as const;
 export const NOTICE = { x: 30.2, z: -304.6, turn: 0 } as const;
 
 /**
- * The optional lone figure (DESIGN §11): standing at the wall left of the viewer, looking out
- * over the water, his back to the pad. Off unless the shot turns him on, and never drawn closer
- * than 15 m to the camera.
+ * Where the person stands in the overlook's shots until he's placed elsewhere (DESIGN §11): at
+ * the wall left of the viewer, looking out over the water, his back to the pad.
  */
-export const FIGURE = { x: 42.4, z: WALL_FACE_Z + 0.4, turn: Math.PI, height: 1.78, nearest: 15 } as const;
+export const LAKE_WALL = { x: 42.4, z: WALL_FACE_Z + 0.4, turn: Math.PI } as const;
 
 /* ---------------------------------------------------------------- Lake Rd's guardrail */
 

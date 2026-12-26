@@ -44,10 +44,13 @@ function groupOf(entry: ModelEntry): CheckGroup {
   return entry.placement === 'interior' ? 'furniture' : 'nature';
 }
 
-/** Every model in the manifest, in the order it's listed, placed in its group's row. */
+/**
+ * Every model in the manifest, in the order it's listed, placed in its group's row. Not the
+ * holidays': with no holiday on, nothing of theirs is built anywhere (D58).
+ */
 export function modelCheckPairs(): CheckPair[] {
   const counts: Record<CheckGroup, number> = { cars: 0, furniture: 0, nature: 0 };
-  return MODELS.map((entry) => {
+  return MODELS.filter((entry) => entry.pack !== 'kenney-holiday-kit').map((entry) => {
     const group = groupOf(entry);
     const row = ROWS[group];
     const x = row.x + row.step * counts[group]++;

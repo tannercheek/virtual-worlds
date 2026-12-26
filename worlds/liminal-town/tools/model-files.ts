@@ -6,9 +6,10 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { findModelFile, referencedFiles } from '../src/world/assets/find.ts';
 import { MODELS, PACKS, type ModelEntry } from '../src/world/assets/manifest.ts';
+import { PERSON_FILES, type PersonFile } from '../src/world/assets/people-files.ts';
 
 export interface UsedModel {
-  entry: ModelEntry;
+  entry: ModelEntry | PersonFile;
   /** The model file, relative to the models folder. Null when the pack or file is missing. */
   file: string | null;
   /** The model file and every file it loads, relative to the models folder. */
@@ -24,11 +25,11 @@ export function listFiles(folder: string): string[] {
     .sort();
 }
 
-/** Each manifest entry's file, and the files it needs, that exist in `folder`. */
+/** Each manifest entry's file and each of the person's, and the files they need, that exist in `folder`. */
 export function findUsedModels(folder: string): UsedModel[] {
   const files = listFiles(folder);
   const present = new Set(files);
-  return MODELS.map((entry) => {
+  return [...MODELS, ...PERSON_FILES].map((entry) => {
     const file = findModelFile(files, entry, PACKS[entry.pack]);
     if (file === null) return { entry, file, files: [] };
     const needed = new Set<string>();
@@ -47,6 +48,7 @@ export function addressOf(...parts: string[]): string {
   return parts
     .flatMap((part) => part.split('/'))
     .filter((part) => part !== '')
-    .map(encodeURIComponent)
+    // Vite's own server doesn't find a file whose `@` is written as %40, and `@` is allowed as it is.
+    .map((part) => encodeURIComponent(part).replaceAll('%40', '@'))
     .join('/');
 }

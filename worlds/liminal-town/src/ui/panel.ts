@@ -2,7 +2,7 @@ import type { Mood } from '../engine/io';
 import {
   GROUPS,
   SCHEMA,
-  isBuilt,
+  isShown,
   setFromText,
   type Entry,
   type Group,
@@ -74,7 +74,7 @@ export function mountPanel(
   const inputs = new Map<ParamKey, HTMLInputElement | HTMLSelectElement>();
 
   for (const group of GROUPS) {
-    const entries = SCHEMA.filter((entry) => entry.group === group && isBuilt(entry));
+    const entries = SCHEMA.filter((entry) => entry.group === group && isShown(entry));
     if (entries.length === 0) continue;
     const details = document.createElement('details');
     details.open = OPEN.includes(group);

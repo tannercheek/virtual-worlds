@@ -2,7 +2,7 @@ import type { Shot, ShotEdits } from '../engine/io';
 
 /**
  * The shot list the rail shows (SPEC §6.9, step 5.1): the built-ins as shipped, with the
- * owner's new names and default moods laid over them, then the owner's own shots, in the
+ * owner's new names, default moods and camera moves laid over them, then the owner's own shots, in the
  * order the owner arranged them. Pure, so the rules are unit-tested without a browser.
  */
 
@@ -100,7 +100,7 @@ export function shippedPlace(all: readonly Shot[], builtins: readonly Shot[], id
   return ids;
 }
 
-/** Whether a built-in differs from how it shipped: its name, its mood or its place. */
+/** Whether a built-in differs from how it shipped: its name, its mood, its camera move or its place. */
 export function isChanged(all: readonly Shot[], builtins: readonly Shot[], edits: ShotEdits, id: string): boolean {
   if (edits[id]) return true;
   const area = all.find((shot) => shot.id === id)?.area;

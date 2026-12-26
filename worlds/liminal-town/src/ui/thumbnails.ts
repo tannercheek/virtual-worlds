@@ -1,3 +1,4 @@
+import { personOf } from '../state/person';
 import type { Mood, Settings, Shot } from '../engine/io';
 import { encodePng, type Picture } from '../engine/png';
 import { getThumbnail, keepThumbnailsOf, putThumbnail } from '../engine/thumbnail-store';
@@ -6,7 +7,7 @@ import { getThumbnail, keepThumbnailsOf, putThumbnail } from '../engine/thumbnai
  * Shot thumbnails (step 5.1). Each is the shot drawn in its own default mood (Sodium night
  * when it has none) at the start of the loop, with every other setting at its default, so
  * the grid doesn't change while the owner moves sliders. One is drawn again only when
- * something it was drawn from changes: the shot's view, its lone figure, its mood's values,
+ * something it was drawn from changes: the shot's view, its person, its mood's values,
  * or the town itself.
  */
 
@@ -44,7 +45,7 @@ const sorted = (values: Settings): [string, number | string][] =>
  * moving a shot keeps its picture. `world` changes when the town does (main.ts).
  */
 export function thumbnailKey(shot: Shot, mood: Mood | undefined, world: string): string {
-  const view = [shot.p, shot.yaw, shot.pitch, shot.fov, shot.figure === true];
+  const view = [shot.p, shot.yaw, shot.pitch, shot.fov, personOf(shot) ?? false];
   return hash(JSON.stringify([THUMBNAIL_VERSION, world, view, mood?.id, mood && sorted(mood.values)]));
 }
 

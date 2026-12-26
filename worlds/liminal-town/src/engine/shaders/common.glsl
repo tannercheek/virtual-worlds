@@ -13,6 +13,9 @@ uniform float uLRange[MAX_OUT];
 uniform vec3 uIPos[MAX_IN], uICol[MAX_IN];
 uniform float uIRange[MAX_IN];
 
+// Lightning: the light it throws on the town, and the way it comes from. Black between flashes.
+uniform vec3 uFlashLight, uFlashDir;
+
 uniform float uT, uWind;
 uniform vec2 uWindK;
 

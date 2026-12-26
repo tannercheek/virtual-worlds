@@ -3,8 +3,10 @@ import { describe, expect, test } from 'vitest';
 import { mulberry32 } from '../../src/engine/clock';
 import { crc32 } from '../../src/engine/crc32';
 import {
+  exportLoop,
   fileStamp,
   loopName,
+  loopProblem,
   scaleFor,
   secondsLabel,
   shotAt,
@@ -109,6 +111,7 @@ describe('file names', () => {
     mood: 'rain-late',
     seconds: 6,
     fps: 24,
+    animStep: 1,
     outHeight: 2160,
     snapshot,
   };
@@ -140,6 +143,32 @@ describe('file names', () => {
   test('number frames with five digits from zero', () => {
     expect(frameName(0)).toBe('frame_00000.png');
     expect(frameName(47)).toBe('frame_00047.png');
+  });
+});
+
+describe('an animation step that does not fit the loop', () => {
+  test('is refused in words, with a loop length that works', () => {
+    expect(loopProblem({ seconds: 2.5, fps: 30, animStep: 2 })).toBe(
+      "Animation step 2 doesn't fit a 2.5 s loop at 30 fps. Set Loop length to 3 s, or Animation step to Off.",
+    );
+    expect(loopProblem({ seconds: 2.5, fps: 30, animStep: 3 })).toBeUndefined();
+    expect(loopProblem({ seconds: 2.5, fps: 24, animStep: 4 })).toBeUndefined();
+  });
+
+  test('stops the export before a single frame is drawn', async () => {
+    let drawn = 0;
+    const source = { draw: () => drawn++, read: () => testPicture(480, 270) };
+    const request: LoopRequest = {
+      shot: 'view',
+      mood: 'rain-late',
+      seconds: 3,
+      fps: 30,
+      animStep: 4,
+      outHeight: 1080,
+      snapshot: {} as Snapshot,
+    };
+    await expect(exportLoop(source, request)).rejects.toThrow('Set Loop length to 4 s');
+    expect(drawn).toBe(0);
   });
 });
 

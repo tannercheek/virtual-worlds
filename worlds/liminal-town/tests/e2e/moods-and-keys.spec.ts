@@ -65,7 +65,7 @@ test('H hides and shows the panels', async ({ page }) => {
   await expect(rail).toBeVisible();
 });
 
-test('Space plays and pauses, even after clicking a button, but not while typing', async ({
+test('flying, Space plays and pauses, even after clicking a button, but not while typing', async ({
   page,
 }) => {
   const play = page.getByRole('button', { name: 'Play or pause' });

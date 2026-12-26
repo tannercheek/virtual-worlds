@@ -7,6 +7,7 @@ import {
   type PerspectiveCamera,
   type Scene,
 } from 'three';
+import { topDownCamera, type MapArea } from './map-camera';
 import type { Picture } from './png';
 import { PostPass } from './post';
 import { psxGlobals } from './psx-material';
@@ -70,6 +71,8 @@ export class TownRenderer {
   private readonly webgl: WebGLRenderer;
   private readonly target: WebGLRenderTarget;
   private size = renderSize(DEFAULT_RENDER_HEIGHT);
+  /** Made the first time the town map opens. */
+  private mapTarget: WebGLRenderTarget | undefined;
 
   constructor(options: TownRendererOptions) {
     this.options = options;
@@ -127,6 +130,26 @@ export class TownRenderer {
     const gl = this.webgl.getContext();
     this.webgl.setRenderTarget(null);
     gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    return { width, height, pixels };
+  }
+
+  /**
+   * The town from straight above, for the map (step 7.4), to a picture of its own: the preview
+   * on the canvas stays as it is. Call `prepare` first. There's no fog and nothing wobbles,
+   * until the next `prepare` sets both again.
+   */
+  readFromAbove(area: MapArea, { width, height }: Size): Picture {
+    this.mapTarget ??= new WebGLRenderTarget(width, height, { minFilter: NearestFilter, magFilter: NearestFilter });
+    this.mapTarget.setSize(width, height);
+    psxGlobals.uFogDensity.value = 0;
+    psxGlobals.uSnap.value = 0;
+    psxGlobals.uAffine.value = 0;
+    psxGlobals.uRes.value.set(width, height);
+    this.webgl.setRenderTarget(this.mapTarget);
+    this.webgl.render(this.options.scene, topDownCamera(area));
+    const pixels = new Uint8Array(width * height * 4);
+    this.webgl.readRenderTargetPixels(this.mapTarget, 0, 0, width, height, pixels);
+    this.webgl.setRenderTarget(null);
     return { width, height, pixels };
   }
 

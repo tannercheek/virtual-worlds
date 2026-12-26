@@ -3,6 +3,8 @@ import { flicker } from '../../engine/lights';
 import { psxGlobals } from '../../engine/psx-material';
 import { glassMaterial } from '../../engine/special-materials';
 import { boxBetween as between, quad } from '../kit';
+import type { Rect } from '../layout';
+import { fadingRoom } from '../room-fog';
 import { EAVE_Y, FLOOR_Y, WINDOW, WEST_WING, doorAt, windowAt, type Room } from './motel-layout';
 import type { MotelMaterials } from './motel-materials';
 import type { ZoneContext } from './zone';
@@ -32,7 +34,14 @@ export function roomInside(room: Room): RoomInside {
   return { x0: WEST_WING.x0 + WALL, x1: WEST_WING.x1 - WALL, z0: room.span[0] + WALL, z1: room.span[1] - WALL };
 }
 
-export function buildMotelRoom(ctx: ZoneContext, mm: MotelMaterials, room: Room): void {
+/** The room with its walls: its slice of the west wing. */
+export function roomOutside(room: Room): Rect {
+  return { x0: WEST_WING.x0, x1: WEST_WING.x1, z0: room.span[0], z1: room.span[1] };
+}
+
+export function buildMotelRoom(motel: ZoneContext, mm: MotelMaterials, room: Room): void {
+  // Seen from the lot, the room fades with its building (D76).
+  const ctx = fadingRoom(motel, roomOutside(room));
   const inside = roomInside(room);
   shell(ctx, room, inside, mm.wallpaper, mm.carpet);
   furniture(ctx, room, inside);

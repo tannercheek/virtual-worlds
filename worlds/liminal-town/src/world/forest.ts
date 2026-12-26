@@ -1,5 +1,6 @@
 import { BufferGeometry, Float32BufferAttribute, Mesh, type Material } from 'three';
 import { hash1 } from '../engine/clock';
+import { setSolidPart } from '../engine/surface-index';
 import { WORLD_HALF, distanceToTown } from './layout';
 import { LAND_SQUARE, terrain, valueNoise } from './terrain';
 import { inClearing } from './zones/forest-layout';
@@ -79,6 +80,9 @@ const CARD_ROWS = 3;
 /** The texture holds the side view in its left half and the view from above at bottom right. */
 const SIDE_U = [0.004, 0.496] as const;
 const TOP_UV = [0.504, 0.004, 0.996, 0.496] as const;
+/** The painted trunk's half width compared with the tree's height, and how far up it matters. */
+const TRUNK_WIDTH = 0.0156;
+const TRUNK_TOP = 3;
 
 /** Vertices for every pine in one square of ground. */
 class PineSquare {
@@ -87,8 +91,10 @@ class PineSquare {
   readonly uvs: number[] = [];
   readonly bases: number[] = [];
   readonly indices: number[] = [];
+  private readonly pines: Pine[] = [];
 
   add(pine: Pine): void {
+    this.pines.push(pine);
     const { x, z, y, height } = pine;
     const half = (height * CARD_WIDTH) / 2;
     for (let k = 0; k < 3; k++) {
@@ -145,8 +151,22 @@ class PineSquare {
     const mesh = new Mesh(geometry, material);
     // It sways, so batching must leave it alone. It's already one mesh per square.
     mesh.userData.static = false;
+    setSolidPart(mesh, () => trunks(this.pines));
     return mesh;
   }
+}
+
+/** Two crossed uprights where each trunk is painted: what someone walking bumps into (step 7.10). */
+function trunks(pines: readonly Pine[]): BufferGeometry {
+  const corners = pines.flatMap(({ x, y, z, height }) => {
+    const half = height * TRUNK_WIDTH;
+    const top = y + TRUNK_TOP;
+    return ([[half, 0], [0, half]] as const).flatMap(([dx, dz]) => [
+      x - dx, y, z - dz, x + dx, y, z + dz, x + dx, top, z + dz,
+      x - dx, y, z - dz, x + dx, top, z + dz, x - dx, top, z - dz,
+    ]);
+  });
+  return new BufferGeometry().setAttribute('position', new Float32BufferAttribute(corners, 3));
 }
 
 /** Some pines as one mesh, each swaying from its own foot: a grove inside an area (step 4.5). */

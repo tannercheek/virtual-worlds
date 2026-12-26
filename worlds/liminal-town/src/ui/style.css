@@ -54,6 +54,11 @@ body {
   cursor: grabbing;
 }
 
+/* While the person is being placed (step 7.5), a click puts him there. */
+.view.placing {
+  cursor: crosshair;
+}
+
 /* The one line of UI allowed over the picture (DESIGN §16), at its edge. */
 .hint {
   position: absolute;
@@ -88,6 +93,7 @@ body {
 
 .hide-ui .hud,
 .hide-ui .hint,
+.hide-ui .guide,
 .hide-ui .rail,
 .hide-ui .bar {
   display: none;
@@ -113,6 +119,27 @@ body {
   font-size: 17px;
   font-weight: 600;
   margin: 0 0 2px;
+}
+
+.fold-all {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+.fold-all button {
+  flex: 1;
+  font-size: 13px;
+  padding: 4px 10px;
+  min-height: 28px;
+}
+
+.get-about button {
+  flex: 1;
+}
+
+.get-about [aria-pressed='true'] {
+  border-color: var(--acc);
 }
 
 /* Controls, from the prototype (DESIGN §16). */
@@ -283,6 +310,20 @@ details[open] summary::after {
   margin-top: 6px;
 }
 
+.shot-move {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.shot-move button {
+  flex: none;
+}
+
 .shot-editor .btns {
   margin-top: 8px;
 }
@@ -421,6 +462,40 @@ input[type='color'] {
   width: 9.5em;
 }
 
+.guide-menu {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--mute);
+  white-space: nowrap;
+}
+
+.guide-menu select {
+  width: auto;
+  margin: 0;
+}
+
+/* Frame guide (step 6.1b): a faint light line with a dark one each side, so it reads over
+   night and snow alike. Nothing outside it is dimmed. */
+/* One cell for the picture and the guide, so both are centred the same way. */
+#screen,
+.guide {
+  grid-area: 1 / 1;
+}
+
+.guide {
+  border: 1px solid rgba(216, 211, 200, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+.guide[hidden] {
+  display: none;
+}
+
 /* Messages at the bottom edge of the picture. */
 .toast {
   position: fixed;
@@ -484,6 +559,198 @@ dialog.ask input {
   .toast {
     transition: none;
   }
+}
+
+/* The town map (step 7.4): nearly the whole window, over everything. */
+dialog.town-map {
+  width: calc(100vw - 32px);
+  height: calc(100dvh - 32px);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  background: var(--rail);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+dialog.town-map:focus-visible {
+  outline: none;
+}
+
+dialog.town-map[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+dialog.town-map::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.map-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.map-bar h2 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 8px 0 0;
+  white-space: nowrap;
+}
+
+.map-bar p {
+  flex: 1;
+  font-size: 13px;
+  color: var(--mute);
+  margin: 0;
+}
+
+.map-bar button {
+  flex: none;
+}
+
+.map-field {
+  position: relative;
+  overflow: hidden;
+  background: #040404;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.map-field.dragging {
+  cursor: grabbing;
+}
+
+.map-field canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.map-names,
+.map-marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.map-names span {
+  position: absolute;
+  white-space: nowrap;
+  text-shadow:
+    0 0 3px #000,
+    0 0 3px #000,
+    0 1px 2px #000;
+}
+
+.map-names .area {
+  font-size: 13px;
+  font-weight: 600;
+  transform: translate(-50%, calc(-100% - 4px));
+}
+
+.map-names .area.below {
+  transform: translate(-50%, 4px);
+}
+
+.map-names .road {
+  font-size: 11px;
+  color: var(--mute);
+  letter-spacing: 0.06em;
+  transform: translate(-50%, calc(-100% - 7px));
+}
+
+.map-names .road.upright {
+  transform: translate(-50%, -50%) rotate(-90deg) translateY(-14px);
+}
+
+/* A shot: a dot with a point on the side the camera looks. The owner's own are pale. */
+.mark {
+  --colour: var(--acc);
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+
+.mark.mine {
+  --colour: var(--ink);
+}
+
+.mark::before,
+.here::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  background: var(--colour);
+  border: 1px solid #000;
+  /* Three round corners and a sharp one, turned so that the sharp one starts at the top. */
+  border-radius: 50% 0 50% 50%;
+  transform: rotate(calc(var(--turn) - 45deg));
+}
+
+.mark span {
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 3px 8px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--rail);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.mark.name-left span {
+  left: auto;
+  right: 20px;
+}
+
+.mark:hover,
+.mark:focus-visible {
+  z-index: 1;
+}
+
+.mark:hover::before {
+  background: var(--ink);
+}
+
+.mark:hover span,
+.mark:focus-visible span {
+  visibility: visible;
+}
+
+/* The camera: a ring round the place, so a mark under it still shows. */
+.map-names .here {
+  --colour: transparent;
+  width: 30px;
+  height: 30px;
+  transform: translate(-50%, -50%);
+  font-size: 12px;
+  line-height: 78px;
+  text-indent: -20px;
+}
+
+.here::before {
+  inset: 2px;
+  border: 2px solid var(--ink);
 }
 
 /* Export progress: a thin line along the picture's bottom edge, as in the prototype. */

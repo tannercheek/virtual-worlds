@@ -1,17 +1,15 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import type { Shot } from '../../src/engine/io';
 import builtinShots from '../../presets/shots.json' with { type: 'json' };
 import { AREA_MOODS, LAKESIDE_LOOKS, LAKESIDE_SHOTS } from './area-moods';
 import { openApp, watchForProblems } from './helpers';
 
-/** Step 4.9: the lakeside overlook (PLAN Phase 4's tests for every area), and the lone figure. */
+/** Step 4.9: the lakeside overlook (PLAN Phase 4's tests for every area). The person is in person.spec.ts. */
 
 const DOWNTOWN_MODULE = '/tests/e2e/fixtures/downtown.ts';
 const WEATHER_MODULE = '/tests/e2e/fixtures/weather.ts';
-const PIXELS_MODULE = '/tests/e2e/fixtures/pixels.ts';
 type FrameFixture = typeof import('./fixtures/downtown');
 type WeatherFixture = typeof import('./fixtures/weather');
-type Pixels = typeof import('./fixtures/pixels');
 
 const shot = (id: string): Shot => {
   const found = (builtinShots as Shot[]).find((candidate) => candidate.id === id);
@@ -59,60 +57,3 @@ for (const id of ['lakeside-overlook-with-car', 'lakeside-lake-rd-through-pines'
     expect(result.midway.pixels).toBeGreaterThan(500);
   });
 }
-
-/* ---------------------------------------------------------------- the lone figure */
-
-/** The frame from `view` with the lone figure off, then on: how many pixels he changes. */
-function figureDifference(page: Page, view: Pick<Shot, 'p' | 'yaw' | 'pitch' | 'fov'>): Promise<number> {
-  return page.evaluate(
-    async ({ module, view }) => {
-      const pixels = (await import(module)) as Pixels;
-      const town = window.__town;
-      const canvas = document.querySelector<HTMLCanvasElement>('#screen');
-      if (!town || !canvas) throw new Error('The app has no test hooks.');
-      town.fly.setView(view);
-      const draw = (figure: number) => {
-        town.params.figure = figure;
-        town.renderer.render(0.37, 0);
-        return pixels.readPixels(canvas);
-      };
-      const off = draw(0);
-      const on = draw(1);
-      town.params.figure = 0;
-      return pixels.compare(off, on).pixels;
-    },
-    { module: PIXELS_MODULE, view },
-  );
-}
-
-test('the lone figure shows at the wall in the hero shot only when turned on, and never closer than 15 m', async ({ page }) => {
-  expect(await page.evaluate(() => window.__town?.params.figure)).toBe(0);
-  expect(await figureDifference(page, shot('lakeside-overlook-with-car'))).toBeGreaterThan(20);
-  // From 8 m off, at the wall beside the viewer, he isn't drawn at all.
-  expect(await figureDifference(page, shot('lakeside-lake-and-mountains'))).toBe(0);
-  const near = { p: [42.4, 1.66, -320] as Shot['p'], yaw: 0, pitch: -0.1, fov: 55 };
-  expect(await figureDifference(page, near)).toBe(0);
-});
-
-test('a saved view keeps the lone figure; a built-in shot turns him off again', async ({ page }) => {
-  const figure = page.getByLabel('Lone figure');
-  await page.locator('details[aria-label="Detail"] > summary').click();
-  await expect(figure).toHaveValue('0');
-  await page.getByLabel('Area', { exact: true }).selectOption('lakeside');
-  await page.locator('[data-shot="lakeside-overlook-with-car"] .go').click();
-  await figure.selectOption('1');
-  await page.getByRole('button', { name: 'Save this view' }).click();
-  await expect(page.locator('[data-shot="view-1"]')).toContainText('View 1');
-
-  await page.locator('[data-shot="lakeside-lake-and-mountains"] .go').click();
-  await expect(figure).toHaveValue('0');
-  await page.locator('[data-shot="view-1"] .go').click();
-  await expect(figure).toHaveValue('1');
-
-  // And after a reload, from the browser's storage.
-  await openApp(page);
-  await page.locator('details[aria-label="Detail"] > summary').click();
-  await page.getByLabel('Area', { exact: true }).selectOption('lakeside');
-  await page.locator('[data-shot="view-1"] .go').click();
-  await expect(page.getByLabel('Lone figure')).toHaveValue('1');
-});

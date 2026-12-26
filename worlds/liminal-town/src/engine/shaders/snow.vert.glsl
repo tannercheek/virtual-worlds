@@ -22,7 +22,7 @@ void main() {
   vAlpha = smoothstep(0., 0.12, s) * smoothstep(1., 0.88, s);
 
   // Lit orange under sodium lamps.
-  vec3 light = uAmbient * 1.1 + uSunCol * 0.4 + outdoorLight(point) * 1.5;
+  vec3 light = uAmbient * 1.1 + uSunCol * 0.4 + uFlashLight * 0.9 + outdoorLight(point) * 1.5;
   vColor = vec3(0.92, 0.94, 0.98) * light + uFogColor * 0.25;
   vec4 view = viewMatrix * vec4(point, 1.);
   vFog = fogAmount(length(view.xyz), 1., point);

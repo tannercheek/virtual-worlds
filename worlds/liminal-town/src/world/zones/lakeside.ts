@@ -1,5 +1,4 @@
-import { Group, Mesh, type BufferGeometry, type Material } from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { Group } from 'three';
 import { pineGrove } from '../forest';
 import { box, boxBetween as between, ground, quad } from '../kit';
 import { GROUND_Y, type Vec2 } from '../layout';
@@ -8,7 +7,6 @@ import { TRAIL_LIFT } from './forest-layout';
 import {
   BIN,
   CAR,
-  FIGURE,
   GUARDRAIL,
   LAMPS,
   NOTICE,
@@ -31,15 +29,12 @@ import type { ZoneContext } from './zone';
  * second lamp stands where the road meets the pad. A coin-operated viewer looks out over the
  * wall, a litter bin and a weathered notice board stand by the road's end, a guardrail runs along
  * Lake Rd's lake side, and pines close in round it all. The forest's trail comes in from the
- * south. The optional lone figure stands at the wall, hidden unless the shot asks for him.
+ * south. The person can stand at the wall (step 7.5): he isn't built here.
  * Where everything stands is in `lakeside-layout.ts`.
  */
 
 /** The pad's paving is named this, so a test can tell it from what stands on it. */
 export const LOT_PAD = 'lot-pad';
-
-/** The lone figure's mesh is named this, so the town can show or hide him. */
-export const LONE_FIGURE = 'lone-figure';
 
 export function buildLakeside(ctx: ZoneContext): void {
   const lm = createLakesideMaterials(ctx.textures);
@@ -55,7 +50,6 @@ export function buildLakeside(ctx: ZoneContext): void {
   ctx.add(drape(TRAIL, -TRAIL_WIDTH / 2, TRAIL_WIDTH / 2, TRAIL_LIFT, lm.earth));
   const pines = lakesidePines();
   ctx.add(pineGrove(pines.map((p) => ({ ...p, y: landAt(p.x, p.z) - 0.15 })), ctx.materials.pine));
-  ctx.add(loneFigure(lm.figure));
 }
 
 /* ---------------------------------------------------------------- the pad and the wall */
@@ -151,48 +145,4 @@ function guardrail({ add, materials: m }: ZoneContext, lm: LakesideMaterials): v
       add(box(x + lx * 0.12, GROUND_Y, z + lz * 0.12, 0.1, RAIL.bottom + RAIL.height - 0.04, 0.12, m.darkMetal));
     }
   });
-}
-
-/* ---------------------------------------------------------------- the lone figure */
-
-/**
- * One still silhouette (DESIGN §11): a man in a long coat, hands in his pockets, head a little
- * bowed, looking out over the water with his back to the pad. Blocky, with no face or detail,
- * and one mesh, so he's shown or hidden whole. He never moves.
- */
-function loneFigure(material: Material): Mesh {
-  const parts: Mesh[] = [];
-  const part = (x: number, y: number, z: number, w: number, h: number, d: number, tilt: [number, number] = [0, 0]) => {
-    const piece = box(x, y, z, w, h, d, material, { seg: 10 });
-    piece.rotation.set(tilt[0], 0, tilt[1]);
-    parts.push(piece);
-  };
-  // Legs and shoes, feet a little apart.
-  for (const side of [-1, 1]) {
-    part(side * 0.1, 0, 0, 0.14, 0.84, 0.17, [0, side * -0.03]);
-    part(side * 0.11, 0, 0.04, 0.13, 0.08, 0.27);
-  }
-  // The coat, flaring a little below the waist, and the shoulders.
-  part(0, 0.56, 0, 0.46, 0.4, 0.29);
-  part(0, 0.94, 0, 0.44, 0.48, 0.27);
-  part(0, 1.38, -0.01, 0.52, 0.08, 0.28);
-  // Arms down, hands in the pockets.
-  for (const side of [-1, 1]) part(side * 0.27, 0.8, 0.01, 0.11, 0.64, 0.14, [0, side * 0.07]);
-  // Neck and head, bowed a touch towards the water.
-  part(0, 1.45, 0, 0.11, 0.08, 0.11);
-  part(0, 1.53, 0.02, 0.19, FIGURE.height - 1.53, 0.21, [0.12, 0]);
-  const geometries: BufferGeometry[] = parts.map((piece) => {
-    piece.updateMatrix();
-    return piece.geometry.clone().applyMatrix4(piece.matrix);
-  });
-  const merged = mergeGeometries(geometries);
-  if (!merged) throw new Error('The lone figure could not be built.');
-  const figure = new Mesh(merged, material);
-  figure.name = LONE_FIGURE;
-  // Shown and hidden per shot, so never merged into the overlook's still meshes.
-  figure.userData.static = false;
-  figure.visible = false;
-  figure.position.set(FIGURE.x, PAD.top, FIGURE.z);
-  figure.rotation.y = FIGURE.turn;
-  return figure;
 }

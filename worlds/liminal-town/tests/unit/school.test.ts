@@ -1,6 +1,6 @@
-import { Box3, DataTexture, Group, Mesh, type Object3D } from 'three';
+import { Box3, Color, DataTexture, Group, Mesh, Vector3, type Object3D } from 'three';
 import { describe, expect, test, vi } from 'vitest';
-import { LightRegistry } from '../../src/engine/lights';
+import { LightRegistry, selectNearest } from '../../src/engine/lights';
 import { psxMaterial } from '../../src/engine/psx-material';
 import { PixelBuffer } from '../../src/world/textures/pixel-buffer';
 import { defaultParams } from '../../src/state/params';
@@ -12,11 +12,30 @@ import builtinShots from '../../presets/shots.json' with { type: 'json' };
 import { buildSchool } from '../../src/world/zones/school';
 import { SCHOOL_CLUTTER_SEED, SCHOOL_PROPS, SCHOOL_RULES, buildSchoolClutter } from '../../src/world/zones/school-clutter';
 import { BLEACHERS, FENCE, FOOTPRINTS, LOT, PITCH, SHELTER, TREES } from '../../src/world/zones/school-layout';
-import { SCHOOL_SHOTS } from '../../src/world/zones/school-shots';
+import { roomFogShare } from '../../src/world/room-fog';
+import { buildSchoolHall } from '../../src/world/zones/school-hall';
+import {
+  CEILING_Y,
+  CLASSROOM,
+  CORRIDOR,
+  DOORWAY,
+  FLOOR_Y,
+  FRONT_DOORS,
+  LOBBY,
+  LOCKERS,
+  LOCKER,
+  SCHOOL_WING,
+  SHUT_DOORS,
+  canSeeHall,
+} from '../../src/world/zones/school-hall-layout';
+import type { HallMaterials } from '../../src/world/zones/school-hall-materials';
+import { HALL_TEXTURES, drawHallTexture } from '../../src/world/zones/school-hall-textures';
+import { buildHallThings } from '../../src/world/zones/school-hall-things';
+import { HALL_SHOTS, SCHOOL_SHOTS } from '../../src/world/zones/school-shots';
 import { SCHOOL_TEXTURES, drawSchoolTexture } from '../../src/world/zones/school-textures';
 import type { ClutterContext, ZoneContext } from '../../src/world/zones/zone';
 
-/** The school (step 4.7). */
+/** The school (step 4.7) and its hallway (step 7.9). */
 
 // Words on signs need a web page to draw in. Any texture will do for sizes.
 vi.mock('../../src/world/textures/labels', () => ({ labelTexture: () => new DataTexture(new Uint8Array(4), 1, 1) }));
@@ -146,7 +165,7 @@ describe('the layout', () => {
   });
 
   test('the built-in shots are in presets/shots.json, under the school', () => {
-    for (const view of SCHOOL_SHOTS) {
+    for (const view of [...SCHOOL_SHOTS, ...HALL_SHOTS]) {
       const shot = (builtinShots as { id: string }[]).find((candidate) => candidate.id === view.id);
       expect(shot).toMatchObject({ ...view, p: [...view.p], area: 'school', builtin: true });
     }
@@ -173,12 +192,82 @@ describe('the clutter (DESIGN §8)', () => {
   });
 });
 
-describe("step 4.7's textures (DESIGN §7)", () => {
-  test.each(SCHOOL_TEXTURES)('%s is a PS1 size, the same every time, and within the brightness range', (name) => {
-    const { width, height, data } = drawSchoolTexture(name);
+describe('inside the school (step 7.9)', () => {
+  const things = footprints(buildWith((ctx) => buildHallThings(ctx, anything<HallMaterials>())));
+  const rooms = [CORRIDOR, LOBBY, CLASSROOM, { x0: DOORWAY.x0, x1: DOORWAY.x1, z0: CORRIDOR.z1, z1: CLASSROOM.z0 }];
+  /** What stands in a stretch of floor, but for papers and mats lying flat on it. */
+  const standingIn = ({ x0, x1, z0, z1 }: Rect) =>
+    things.filter(({ box }) => box.max.y > FLOOR_Y + 0.02 && box.min.y < FLOOR_Y + 1.9 && box.max.x > x0 && box.min.x < x1 && box.max.z > z0 && box.min.z < z1);
+
+  test('everything stands inside one of its rooms, between floor and ceiling', () => {
+    expect(things.length).toBeGreaterThan(250);
+    const e = 1e-3;
+    for (const { box } of things) {
+      const { min, max } = box;
+      const where = `${min.x.toFixed(2)},${min.y.toFixed(2)},${min.z.toFixed(2)}`;
+      expect(rooms.some((r) => min.x >= r.x0 - e && max.x <= r.x1 + e && min.z >= r.z0 - e && max.z <= r.z1 + e), where).toBe(true);
+      expect(min.y >= FLOOR_Y - e && max.y <= CEILING_Y + e, where).toBe(true);
+    }
+  });
+
+  test('the middle of the corridor, the front doors and the classroom doorway are clear', () => {
+    expect(standingIn({ ...CORRIDOR, x1: CORRIDOR.x1 - 0.5, z0: 54.7, z1: 56.3 })).toEqual([]);
+    expect(standingIn({ x0: FRONT_DOORS.x0, x1: FRONT_DOORS.x1, z0: LOBBY.z0, z1: LOBBY.z1 })).toEqual([]);
+    expect(standingIn({ x0: DOORWAY.x0 + 0.03, x1: DOORWAY.x1, z0: CORRIDOR.z1 - 1, z1: CLASSROOM.z0 + 1 })).toEqual([]);
+  });
+
+  test('no lockers stand across a door, and every row is whole lockers', () => {
+    for (const side of ['north', 'south'] as const) {
+      const doors = [...SHUT_DOORS[side], ...(side === 'south' ? [(DOORWAY.x0 + DOORWAY.x1) / 2] : [])];
+      for (const [x0, x1] of LOCKERS[side]) {
+        expect((x1 - x0) / LOCKER.width).toBeCloseTo(Math.round((x1 - x0) / LOCKER.width), 6);
+        for (const door of doors) expect(x1 <= door - 0.55 || x0 >= door + 0.55, `${side} ${x0} and ${door}`).toBe(true);
+      }
+    }
+  });
+
+  test('it all fits within the school, and is the same every time', () => {
+    const build = () => footprints(buildWith(buildSchoolHall)).map(({ box }) => box);
+    const hall = build();
+    for (const { min, max } of hall) {
+      expect(min.x >= SCHOOL_WING.x0 && max.x <= SCHOOL_WING.x1 && min.z >= SCHOOL_WING.z0 && max.z <= SCHOOL_WING.z1 + 1e-6).toBe(true);
+    }
+    expect(build()).toEqual(hall);
+  });
+
+  test("it's seen from inside and from in front of its doors, and from nowhere else", () => {
+    const from = (x: number, z: number, y = 1.6) => canSeeHall({ x, y, z });
+    expect([from(0, 55.5), from(8, 62.8), from(8, 70), from(-10, 79), from(10, 200)]).toEqual([true, true, true, true, true]);
+    expect([from(8, 45), from(0, 0), from(-40, 55), from(40, 62), from(8, 55, 30)]).toEqual([false, false, false, false, false]);
+  });
+
+  test('it takes the usual thin fog from inside, and up to 70 % from the car park (D77)', () => {
+    expect(roomFogShare({ x: 8, z: 62.9 }, SCHOOL_WING)).toBeCloseTo(0.22, 10);
+    const walkingAway = [0, 1, 3, 10, 40].map((away) => roomFogShare({ x: 8, z: SCHOOL_WING.z1 + away }, SCHOOL_WING));
+    expect(walkingAway).toEqual([...walkingAway].sort((a, b) => a - b));
+    expect(walkingAway.at(-1)).toBe(0.7);
+  });
+
+  test("its lights take no slots from rooms in view elsewhere", () => {
+    const lights = new LightRegistry();
+    const plainLight = { kind: 'tube', interior: true, range: 8, color: () => new Color(), intensity: () => 1 } as const;
+    const shut = lights.add({ ...plainLight, pos: [0, 0, 1], seenFrom: ({ z }) => z > 0 });
+    const open = lights.add({ ...plainLight, pos: [0, 0, -30] });
+    expect(selectNearest(lights.lights, new Vector3(0, 0, -1), 4)).toEqual([open]);
+    expect(selectNearest(lights.lights, new Vector3(0, 0, 2), 4)).toEqual([shut, open]);
+  });
+});
+
+describe("steps 4.7's and 7.9's textures (DESIGN §7)", () => {
+  const all = [
+    ...SCHOOL_TEXTURES.map((name) => [name, () => drawSchoolTexture(name)] as const),
+    ...HALL_TEXTURES.map((name) => [name, () => drawHallTexture(name)] as const),
+  ];
+  test.each(all)('%s is a PS1 size, the same every time, and within the brightness range', (_, draw) => {
+    const { width, height, data } = draw();
     expect([16, 32, 64, 128]).toContain(width);
     expect([16, 32, 64, 128]).toContain(height);
-    expect(drawSchoolTexture(name).data).toEqual(data);
+    expect(draw().data).toEqual(data);
     for (let i = 0; i < data.length; i += 4) {
       const brightest = Math.max(data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0);
       expect(brightest).toBeLessThanOrEqual(0.85 * 255);

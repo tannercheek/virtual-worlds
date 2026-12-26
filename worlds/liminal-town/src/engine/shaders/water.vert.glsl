@@ -10,7 +10,7 @@ varying float vFog;
 
 void main() {
   vec4 world = modelMatrix * vec4(position, 1.);
-  vLight = uAmbient + uSunCol * (max(uSunDir.y, 0.) * 0.9 + 0.1);
+  vLight = uAmbient + uSunCol * (max(uSunDir.y, 0.) * 0.9 + 0.1) + uFlashLight;
   vPool = vec3(0.);
   for (int i = 0; i < MAX_OUT; i++) {
     vec3 offset = uLPos[i] - world.xyz;

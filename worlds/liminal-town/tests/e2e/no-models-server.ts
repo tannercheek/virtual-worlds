@@ -6,5 +6,5 @@ export const NO_MODELS_DIR = 'node_modules/.liminal-no-models';
 
 /** The warning the app gives, once per pack, when a pack isn't downloaded. */
 export function isMissingPackWarning(text: string): boolean {
-  return /isn't in assets\/models\/.+ so \d+ models use procedural stand-ins/.test(text);
+  return /isn't in assets\/models\/.+ so (\d+ models use|the person uses) (the )?procedural stand-ins?/.test(text);
 }

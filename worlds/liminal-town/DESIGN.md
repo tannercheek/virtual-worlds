@@ -86,7 +86,7 @@ Common thread: **soft, low-contrast, lifted blacks, limited palettes, one or two
 
 ### 4.4 Built-in moods
 
-`lift`, `mist` and `horizonGlow` are all built (Phase 3) and every built-in mood lists them. One difference from the table: `sodium-night` ships with `lift` 0, not 0.02, so it stays exactly the prototype look the parity images are drawn with (SPEC D38, open for the owner). Moods marked † are new and come from the references.
+`lift`, `mist` and `horizonGlow` are all built (Phase 3) and every built-in mood lists them. One difference from the table: `sodium-night` ships with `lift` 0, not 0.02, so it stays exactly the prototype look the parity images are drawn with (SPEC D38, open for the owner). Moods marked † are new and come from the references. Christmas Eve (step 6.2) is made only from values the other moods use. It doesn't turn the Holiday setting on (SPEC D58).
 
 | id / name | fog | fogColor | skyColor | ambientColor @ amb | moonColor @ moon | lampColor @ lamp | windows | interiorColor @ int | weather | sat / contrast / lift | extras |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -101,8 +101,9 @@ Common thread: **soft, low-contrast, lifted blacks, limited palettes, one or two
 | `cold-snow` † Cold snow (ref 1) | 0.05 | `#5a6270` | `#3b424e` | `#7a8496` @0.85 | `#9aa8c0` @0.35 | `#ffa04a` @0.7 | 0.35 | `#ffc890` @1 | snow 0.8, snowCover 0.9, wind 0.3 | 0.55 / 0.9 / 0.05 | — |
 | `amber-dusk-rain` † Amber dusk rain (ref 2) | 0.035 | `#59605a` | `#6e6a5c` | `#6a716a` @0.85 | `#d8b080` @0.25 | `#ff9a3c` @0.2 | 0.08 | `#ffc890` @0.8 | rain 0.6, wet 0.9, wind 0.4 | 0.7 / 0.95 / 0.04 | horizonColor `#d9a35a`, horizonGlow 0.6, mist 0.5, mistHeight 3 |
 | `warm-window` † Warm window (ref 4) | 0.045 | `#2c3240` | `#121722` | `#3a4458` @0.7 | `#7a8cb0` @0.3 | `#ffa04a` @0.9 | 0.5 | `#ffc890` @1.2 | snow 0.6, snowCover 0.8 | 0.8 / 1.0 / 0.03 | interiorFlicker 0 |
+| `christmas-eve` Christmas Eve | 0.045 | `#3c404b` | `#15171e` | `#59617a` @0.7 | `#8d9cc0` @0.3 | `#ffa04a` @1 | 0.5 | `#ffc890` @1.2 | snow 0.6, snowCover 0.9, wind 0.2 | 0.8 / 0.95 / 0.05 | — |
 
-A mood that lists no weather sets rain, snow, snowCover and wet to 0.
+A mood that lists no weather sets rain, snow, snowCover and wet to 0. Every built-in mood sets lightning to 0.
 
 ---
 
@@ -182,6 +183,7 @@ Per-area clutter lists are in §14.
 | Snow | 1–4 px square flakes, bigger near the camera. Lit orange under sodium lamps. With snow cover, roofs, ledges, car tops and ground turn soft white-grey (not pure white). |
 | Window glass | A faint tint plus droplets that catch interior light. Drops are only visible when it rains or snows. |
 | Fog | Always present. Colour sets the mood. Distant geometry fades fully into `fogColor`. |
+| Lightning | Far-off sheet lightning, never a bolt. The sky lights up behind dark clouds, the fog and wet streets catch it, and lamps keep their own colour. Its colour is `#9aa8c0`, Cold snow's moonlight. Plain on dark nights, barely there by day. |
 | Ground mist | Low white-grey layer: field, lake, park pond, forest floor. |
 | Horizon glow | A warm band low in one direction. Mostly for dusk moods and the lake. |
 
@@ -190,7 +192,7 @@ Per-area clutter lists are in §14.
 ## 11. People and vehicles
 
 - **Empty by default.** No people anywhere in built-in shots.
-- Optional **lone figure**: one static, posed silhouette, rendered dark (unlit colour close to the fog-shadowed ambient), with no face or detail, at least 15 m from the camera, standing still. Off by default, toggled per shot. Never more than one. (PLAN 7.5 lets the owner place it anywhere and gives it a better model; 7.11 may let it walk. Any change to these rules is decided in those steps.)
+- Optional **lone figure**: one posed person, off by default and saved with the shot. A man in a hoodie or a man in a suit, in dim, muted clothes, with no eyes or mouth. He stays where he is, standing, with his hands in his pockets, looking up or sitting. The town's lamps and fog light him like anything else, so far off or against a light he's still a silhouette. The owner places him and chooses how close the camera gets: there's no minimum distance (D70, D71). Never more than one. At rest he breathes, shifts his weight from foot to foot, or is quite still (§13, D73); he never walks, gestures or looks around. (PLAN 7.11 may let him walk; any change to these rules is decided there.)
 - Vehicles are **parked** only, never driving. Older, boxy shapes. Faded paint from the palette. Some with a light layer of snow or rain sheen per weather. No headlights on.
 
 ---
@@ -199,7 +201,7 @@ Per-area clutter lists are in §14.
 
 - **The window is the hero.** Interior shots are composed so the window and the world outside take a third to a half of the frame.
 - **Warm inside, cold outside** (or the reverse for fluorescent spaces like the diner: green-white inside, warm sodium outside).
-- Interior fog is 22% of exterior, so rooms stay readable.
+- Interior fog is 22% of exterior, so rooms stay readable. Seen from outside, a street-level room takes up to 45% (the school's, across its car park, 70%), so its window fades with its building instead of floating (SPEC D75–D77).
 - Each interior has **one** practical that can flicker (`interiorFlicker`). Everything else is steady.
 - Required clutter per interior is listed in §14.
 - A sign or object that reads backwards from inside (like the diner's CLOSED sign) is encouraged once per interior.
@@ -220,10 +222,12 @@ Subtle and slow. The loop should feel like time passing in a place where nothing
 | Rain | Real speed (about 9–10 m/s) |
 | Snow | About 1 m/s, with drift |
 | Water ripples | Slow, about 1 tile per loop |
-| Camera | Static by default. Camera moves (not built; PLAN 7.2): handheld sway at most 0.02 m and 0.3° unless the owner changes it in that step |
+| Camera | Static by default. Camera moves (SPEC §6.9) are slow and return to the shot. Handheld drift stays within 0.02 m and 0.3° at amount 1; the slider goes to 3 times that, and whether to go past 1 is the owner's to decide (D67) |
+| Lightning | Off by default. A quick double flicker, over in about 1 s, at most about one every 4 s. No more than three flickers in any second |
+| The person at rest | Breathing: about 14 a minute, chest and shoulders up by at most 5 cm. Shifting his weight: about 10 s there and back, hips 4.5 cm to each side, nothing further than 10 cm. His feet never slide. In a short loop he moves less, not faster (D73) |
 | Holiday bulbs | Slow fades only, a few bulbs at a time, whole cycles per loop. No chasing or blinking patterns |
 
-Nothing pops, jumps or changes suddenly. A loop must be pleasant to watch repeat for an hour.
+Nothing pops, jumps or changes suddenly, except lightning, when it's turned on. A loop must be pleasant to watch repeat for an hour.
 
 ---
 
@@ -235,12 +239,16 @@ Each area lists its mood leaning, hero elements, clutter and **three must-have s
 - **Leaning:** sodium night. Prototype layout is the anchor.
 - **Hero:** the diner window, the lit laundromat, the blinking signal at Elm St.
 - **Add:** bus shelter with a timetable board (squiggles), a phone booth, a storm drain on each block, a fire escape on the 3-storey brick building, faded posters, a shopping cart in the alley, leaves in gutters.
+- **Interior (laundromat):** washers along a wall and in an island, a wall of stacked dryers with vent pipes, a folding table with soap and towels, moulded chairs at the window, wheeled carts, a soap machine and a change machine, a notice board, one washer left open, a note on a dead dryer, an OPEN card that reads backwards. The back tubes flicker.
+- **Laundromat shots:** Laundromat window (1.25 m, 58°) · Between the washers (1.3 m, 55°) · Wall of dryers (1.3 m, 55°).
 - **Shots:** Diner booth (1.3 m, 62°) · Across the street (1.6 m, 55°) · Under the lamp (1.0 m, 58°). The four other prototype shots stay as built-ins too.
 
 ### Gas station
 - **Leaning:** fluorescent white canopy as a bright island on dark Route 9; mercury or sodium on the road.
 - **Hero:** the canopy and its bank of tubes (one tube dead, one flickering).
 - **Clutter:** pumps with blank screens, squeegee bucket, oil-stained concrete, ice chest, payphone with a dangling handset, a price sign with numbers only, tyre-air post, a few weeds, a cone.
+- **Interior (store):** three rows of half-stocked shelves, a wall of lit coolers with one dead, a coffee stand, a counter with a till and shelves of small packets behind it, a security screen showing the empty room, a staff door, a mop bucket and a plain yellow floor sign, a basket of shopping left by the till, an ICE sign that reads backwards. Goods have bands of faded colour, never words. The back tubes flicker.
+- **Store shots:** Canopy from the store (1.3 m, 58°) · Aisle to the coolers (1.3 m, 58°) · Nobody at the counter (1.35 m, 55°).
 - **Shots:** Canopy from across Route 9 (1.6 m, 50°) · Payphone close-up with the canopy behind (1.3 m, 60°) · Route 9 leaving town into fog, with the canopy glow in the rear (1.7 m, 45°).
 
 ### Motel
@@ -273,6 +281,8 @@ Each area lists its mood leaning, hero elements, clutter and **three must-have s
 - **Leaning:** overcast day or mercury night; white fog for the field.
 - **Hero:** the empty parking lot with the flagpole (rope only, no flag).
 - **Clutter:** bike racks, bus shelter on Elm, chain-link around the field, bleachers, goalposts, a scoreboard (blank), lines on the field under snow, a single classroom light on, cones.
+- **Interior (hallway, lobby and one classroom):** a long corridor of faded blue lockers and shut classroom doors under a ceiling of tubes that are mostly out, so light falls in pools with dark between them. The tube by the open classroom flickers. A trophy case, a cork board, the office hatch with its blind down, a CLOSED card that reads backwards, dropped papers. A locker left open with a bag under it. In the classroom, chairs up on every desk but one, a board half wiped, and no light but the car park's lamp through the windows. From outside, the front doors glow softly.
+- **Hallway shots:** Down the hallway (1.3 m, 50°) · Front doors from the lobby (1.25 m, 58°) · Locker left open (1.1 m, 55°) · Empty classroom (1.4 m, 60°).
 - **Shots:** Empty lot and flagpole (1.6 m, 50°) · Bleachers and field in fog (1.6 m, 45°) · Bus shelter on Elm (1.3 m, 58°).
 
 ### Forest
@@ -307,7 +317,7 @@ Keep the prototype's look:
 - Near-black panels: `#0b0c0d` background, rail `#121315`, raised `#17181b`, lines `#25272b`.
 - Bone ink `#d8d3c8`, muted `#8d897f`, sodium accent `#e0954a` (primary button, slider accent, focus ring).
 - Font: Archivo, bundled locally. 14 px controls, 13 px labels, 17 px rail title.
-- The viewport is pixelated and letterboxed in near-black. The UI never draws over the image (except the brief hint and toasts at the edges). On the Virtual Worlds site, a small "Worlds" link back to the map sits at the top left and fades out when the mouse is still. H hides everything.
+- The viewport is pixelated and letterboxed in near-black. The UI never draws over the image (except the brief hint and toasts at the edges). The town map (M, SPEC §7) is a window of its own over the whole app, in the same colours: sodium marks for built-in shots, bone ink for the owner's own, faint bone outlines round buildings. On the Virtual Worlds site, a small "Worlds" link back to the map sits at the top left and fades out when the mouse is still. H hides everything.
 
 ---
 
@@ -329,7 +339,7 @@ Added for PLAN Phase 6. A holiday is an optional layer on top of the town (`holi
 
 - **Amount follows Clutter.** A handful of anchor pieces show at any Clutter. The rest come in as Clutter rises, and at Clutter 1 it's still restrained: at most about one decorated house in three, and one or two pieces per storefront.
 - **Mostly warm, some colour.** Most strings are incandescent warm white (`#ffc890`). About one string in three is coloured, mixing only §4.2's colours (neon red-pink, TV blue, signal amber, mercury green), a little dimmer and more faded than the warm ones, the way old bulbs go. Every area with strings has at least one coloured string, and one of the anchor pieces (shown even at Clutter 0) is a coloured string, so Christmas always reads as Christmas. Some bulbs are dead. Bulbs are small points of light, never a bright outline round a whole building. A decoration never outshines a shot's hero light.
-- **Worn and real.** Wreaths are dark green with a muted red bow, slightly lopsided. Garlands sag. Strings droop between their hooks and stop short of the corner. Paper snowflakes are taped to glass. A dried tree waits at the kerb. Snow settles on all of it.
+- **Worn and real.** Wreaths are dark green with a muted red bow, slightly lopsided. Garlands sag. Strings droop between their hooks and stop short of the corner. Paper snowflakes are taped to glass. A thrown-out tree waits at the kerb. Snow settles on all of it.
 
 **Christmas pieces**
 
@@ -339,9 +349,9 @@ Added for PLAN Phase 6. A holiday is an optional layer on top of the town (`holi
 | Gas station | One string along the canopy's front edge, a few bulbs dead |
 | Motel | Wreath on the office door, one faded multi-colour string along part of the walkway rail |
 | Apartment blocks | Wreaths on a few entrance canopies, a small lit tree or a string of bulbs in a few windows |
-| Suburbs | Strings along a few eaves and porch rails, wreaths on some doors, a small lit tree in one front window, a dried tree at the kerb on Maple Ct |
+| Suburbs | Strings along a few eaves and porch rails, wreaths on some doors, a small lit tree in one front window, a thrown-out tree at the kerb on Maple Ct |
 | School | Paper snowflakes in the one lit classroom's window |
 | Park, forest, lake | Nothing, or at most a single wreath on the gazebo. Wild places stay wild |
-| Interiors | Diner: a small tree with bulbs in a corner, snowflakes on the glass. Motel room: a tiny tabletop tree on the dresser. Apartment: a string round the window, one card on the desk |
+| Interiors | Diner: a small tree with coloured bulbs in the corner behind the far booth, a few snowflakes on the glass, clear of the laundromat's sign. Motel room: a tiny tabletop tree beside the TV on the dresser. Apartment: a short string of small warm bulbs round the window, one card on the desk. Bulbs indoors are steady or dead, never fading (§12) |
 
 **Never:** inflatables, light-up figures, reindeer or sleighs, Santa or any character, candy canes as decoration, nativity scenes or religious symbols, legible text (no MERRY CHRISTMAS), music, blinking or chasing lights, or snow globes. No brands, as everywhere (§9, §17).

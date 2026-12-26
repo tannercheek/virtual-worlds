@@ -1,5 +1,6 @@
 import type { Mood, Snapshot } from '../engine/io';
 import type { CameraView } from '../engine/camera';
+import { personOf, personParams } from './person';
 import { SCHEMA, isBuilt, readSettings, type Params } from './params';
 
 /**
@@ -7,8 +8,33 @@ import { SCHEMA, isBuilt, readSettings, type Params } from './params';
  * lists, so a mood never moves the camera or changes the loop.
  */
 
-/** A mood can't set these: they belong to the shot or the export, not the look. */
-export const NOT_IN_MOODS: readonly string[] = ['mood', 'res', 'fov', 'loop', 'fps', 'out', 'figure'];
+/**
+ * A mood can't set these: they belong to the shot or the export, not the look. A holiday stays
+ * as set while moods and shots change (D58). The animation step goes with the loop's length and
+ * frame rate, which it has to fit (D66). A camera move belongs to the shot (D67), and so does
+ * the person (step 7.5).
+ */
+export const NOT_IN_MOODS: readonly string[] = [
+  'mood',
+  'res',
+  'fov',
+  'camMove',
+  'camAmt',
+  'camCycles',
+  'loop',
+  'fps',
+  'animStep',
+  'out',
+  'person',
+  'personPose',
+  'personResting',
+  'personFacing',
+  'personX',
+  'personY',
+  'personZ',
+  'holiday',
+  'holidayLights',
+];
 
 /** The built-ins in the order of DESIGN §4.4, which the mood list follows. */
 const BUILTIN_ORDER = [
@@ -23,6 +49,7 @@ const BUILTIN_ORDER = [
   'cold-snow',
   'amber-dusk-rain',
   'warm-window',
+  'christmas-eve',
 ];
 
 /** Built-ins first, in their design order, then the owner's own by name. */
@@ -98,6 +125,13 @@ export function snapshot(params: Params, view: CameraView): Snapshot {
   };
 }
 
+/** Settings copied before step 7.5 had `figure` for the lakeside figure, 0 or 1. */
+function withoutOldFigure(settings: unknown): unknown {
+  if (typeof settings !== 'object' || settings === null || !('figure' in settings)) return settings;
+  const { figure, ...rest } = settings;
+  return { ...personParams(personOf({ figure: figure === 1 })), ...rest };
+}
+
 export interface Pasted {
   values: Partial<Params>;
   camera?: CameraView;
@@ -134,9 +168,11 @@ export function readPasted(text: string): Pasted {
     throw new Error("That doesn't look like copied settings.");
   }
   const record = data as Record<string, unknown>;
-  const settings = 'settings' in record ? record.settings : record;
+  const settings = withoutOldFigure('settings' in record ? record.settings : record);
   const { values, unknown, invalid } = readSettings(settings);
   if (Object.keys(values).length === 0) throw new Error('No settings found in that text.');
+  // Copied before he could breathe (step 7.5b).
+  if (values.person !== undefined && values.personResting === undefined) values.personResting = 'still';
   const camera = isCamera(record.camera)
     ? { ...record.camera, fov: record.camera.fov ?? values.fov ?? 55 }
     : undefined;

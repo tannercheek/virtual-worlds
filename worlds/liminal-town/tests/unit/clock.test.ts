@@ -1,14 +1,18 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import {
+  ANIM_STEPS,
   FRAME_RATES,
   LOOP_SECONDS,
   cycles,
   frameAt,
   frameCount,
   hash1,
+  heldT01,
   mulberry32,
+  nextLoopThatFits,
   pnoise,
+  stepFits,
   t01,
 } from '../../src/engine/clock';
 
@@ -69,6 +73,53 @@ describe('frames', () => {
     expect(frameAt(1.001 / 144, 144)).toBe(1);
     expect(frameAt(143.999 / 144, 144)).toBe(143);
     expect(frameAt(1, 144)).toBe(0);
+  });
+});
+
+describe('the animation step', () => {
+  test('Off gives back exactly the same place, between frames too', () => {
+    for (const place of [0, 0.123456789, 0.5, 0.999999, 1]) {
+      expect(heldT01(place, 144, 1)).toBe(place);
+    }
+  });
+
+  test('holds each group of frames at its first, in every loop the step fits', () => {
+    const wrong: string[] = [];
+    for (const { seconds, fps } of LOOPS) {
+      const count = frameCount(seconds, fps);
+      for (const step of ANIM_STEPS) {
+        if (!stepFits(seconds, fps, step)) continue;
+        // Up to and including `count`, the frame after the last, which has to be exactly 1.
+        for (let frame = 0; frame <= count; frame++) {
+          const held = heldT01(t01(frame, count), count, step);
+          if (held !== t01(Math.floor(frame / step) * step, count)) {
+            wrong.push(`${seconds} s at ${fps} fps, step ${step}: frame ${frame}`);
+          }
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  test('every step fits every loop at 24 fps. At 30, only 3 always does', () => {
+    for (const seconds of LENGTHS) {
+      for (const step of ANIM_STEPS) expect(stepFits(seconds, 24, step)).toBe(true);
+      expect(stepFits(seconds, 30, 3)).toBe(true);
+      expect(stepFits(seconds, 30, 2)).toBe(Number.isInteger(seconds));
+      expect(stepFits(seconds, 30, 4)).toBe(seconds % 2 === 0);
+    }
+  });
+
+  test('the loop suggested instead always fits, and is allowed', () => {
+    for (const { seconds, fps } of LOOPS) {
+      for (const step of ANIM_STEPS) {
+        const longer = nextLoopThatFits(seconds, fps, step);
+        expect(LENGTHS).toContain(longer);
+        expect(longer).toBeGreaterThanOrEqual(seconds);
+        expect(stepFits(longer, fps, step)).toBe(true);
+      }
+    }
+    expect(nextLoopThatFits(2.5, 30, 4)).toBe(4);
   });
 });
 

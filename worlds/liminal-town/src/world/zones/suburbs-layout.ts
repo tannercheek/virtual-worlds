@@ -139,6 +139,17 @@ function doorAt(h: House, x0: number, x1: number): number {
   return middle - h.garage * 1.1;
 }
 
+/** Where windows can go along the front, in local x: evenly spaced, about every 2.5 m. */
+export function frontSlots(h: House): number[] {
+  const { body } = spans(h);
+  const width = body.x1 - body.x0;
+  const slots = Math.max(2, Math.floor(width / 2.5));
+  return Array.from({ length: slots }, (_, i) => body.x0 + ((i + 0.5) * width) / slots);
+}
+
+/** On the ground floor, a window nearer the door than this would run into its frame. */
+export const DOOR_CLEARANCE = 1.35;
+
 /** A point in the house's frame, out in the town. */
 export function toWorld(h: House, lx: number, lz: number): Vec2 {
   switch (h.facing) {

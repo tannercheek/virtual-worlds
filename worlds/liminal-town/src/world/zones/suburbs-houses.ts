@@ -5,6 +5,7 @@ import { boxBetween as between, cyl, gable, quad, type BoxMaterial, type Facing,
 import type { TownMaterials } from '../materials';
 import type { SuburbsMaterials } from './suburbs-materials';
 import {
+  DOOR_CLEARANCE,
   DRIVE_Y,
   FLOOR_Y,
   GARAGE,
@@ -14,6 +15,7 @@ import {
   TURN,
   TV_HOUSE,
   WINDOW,
+  frontSlots,
   spans,
   toWorld,
   turnFacing,
@@ -182,14 +184,11 @@ function houseWindows(ctx: ZoneContext, g: Group, sm: SuburbsMaterials, windows:
   };
 
   const width = body.x1 - body.x0;
-  const slots = Math.max(2, Math.floor(width / 2.5));
-  const slotAt = (i: number) => body.x0 + ((i + 0.5) * width) / slots;
   // Nearest the door first, so the TV house's TV is in the window by the door.
-  const order = [...Array(slots).keys()].sort((a, b) => Math.abs(slotAt(a) - door) - Math.abs(slotAt(b) - door));
+  const order = frontSlots(h).sort((a, b) => Math.abs(a - door) - Math.abs(b - door));
   for (let floor = 0; floor < h.storeys; floor++) {
-    for (const i of order) {
-      const along = slotAt(i);
-      if (floor === 0 && Math.abs(along - door) < 1.35) continue;
+    for (const along of order) {
+      if (floor === 0 && Math.abs(along - door) < DOOR_CLEARANCE) continue;
       add('pz', along, floor);
     }
     for (const along of [body.x0 + width * 0.3, body.x1 - width * 0.3]) add('nz', along, floor);

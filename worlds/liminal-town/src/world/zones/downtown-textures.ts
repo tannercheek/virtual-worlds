@@ -104,6 +104,40 @@ function noticeBoard(rng: Rng): PixelBuffer {
   return buffer;
 }
 
+/** A wall machine selling small boxes of soap: three shelves behind glass, knobs underneath. */
+function soapMachine(rng: Rng): PixelBuffer {
+  const buffer = new PixelBuffer(32, 32);
+  buffer.fill([112, 116, 114], 6, rng);
+  buffer.rect(3, 9, 26, 21, [44, 46, 48]);
+  // Faded boxes, in the parked cars' colours (DESIGN §4.3). Two slots are sold out.
+  const boxes: readonly Rgb[] = [[122, 52, 56], [62, 74, 86], [106, 102, 80], [90, 106, 92]];
+  for (let row = 0; row < 3; row++) {
+    for (let column = 0; column < 5; column++) {
+      if ((row === 0 && column === 3) || (row === 2 && column === 1)) continue;
+      const [x, y] = [4 + column * 5, 10 + row * 7];
+      buffer.rect(x, y, 4, 5, boxes[(column + row) % boxes.length] ?? ENAMEL, 8, rng);
+      buffer.rect(x + 1, y + 2, 2, 1, [160, 156, 140]);
+    }
+    buffer.rect(3, 9 + row * 7, 26, 1, CHROME);
+  }
+  for (let column = 0; column < 5; column++) buffer.rect(5 + column * 5, 5, 2, 2, [150, 150, 146]);
+  buffer.rect(6, 1, 20, 2, [40, 40, 42]);
+  return buffer;
+}
+
+/** The change machine's face: a slot for notes, a small panel of squiggles and a coin cup. */
+function changeMachine(rng: Rng): PixelBuffer {
+  const buffer = new PixelBuffer(16, 32);
+  buffer.fill([98, 102, 104], 6, rng);
+  buffer.rect(2, 21, 12, 8, [150, 146, 126], 6, rng);
+  for (const y of [23, 25, 27]) for (let x = 3; x < 13; x++) if (rng() < 0.7) buffer.px(x, y, [70, 70, 74]);
+  buffer.rect(4, 16, 8, 2, [40, 40, 42]);
+  buffer.rect(12, 13, 2, 2, [150, 120, 70]);
+  buffer.rect(5, 6, 6, 5, [40, 42, 44]);
+  buffer.rect(5, 5, 6, 1, CHROME);
+  return buffer;
+}
+
 /**
  * A tall hall window: small square panes of dark, slightly tinted glass in lead, under a
  * pointed head. Plain glass, no pictures or symbols. 16 × 48 px for a 1 × 3 m window.
@@ -130,6 +164,8 @@ const RECIPES = {
   laundryWall: { seed: 0x4104, draw: laundryWall },
   noticeBoard: { seed: 0x4105, draw: noticeBoard },
   hallWindow: { seed: 0x4106, draw: hallWindow },
+  soapMachine: { seed: 0x4107, draw: soapMachine },
+  changeMachine: { seed: 0x4108, draw: changeMachine },
 } satisfies Record<string, { seed: number; draw: (rng: Rng) => PixelBuffer }>;
 
 export type DowntownTextureName = keyof typeof RECIPES;

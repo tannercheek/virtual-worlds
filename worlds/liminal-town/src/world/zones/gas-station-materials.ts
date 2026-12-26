@@ -14,8 +14,6 @@ export function createGasMaterials() {
     Texture
   >;
   return {
-    /** The store seen through its window, lit by its tubes. */
-    storeWindow: psxMaterial({ map: tex.storeWindow, color: '#000000' }),
     /** The pole sign's two faces, lit from inside: numbers only. */
     priceSign: psxMaterial({ map: tex.priceSign, color: '#000000' }),
     /** The lit strip along the canopy's edge, so the island shows through fog from far off. */

@@ -11,6 +11,10 @@ uniform vec2 uGlowDir;
 uniform vec2 uTower;
 uniform vec2 uMast;
 
+// Lightning (lightning.ts): how bright it is now, its colour, and the way it lies.
+uniform float uFlash;
+uniform vec3 uFlashColor, uFlashDir;
+
 const float TAU = 6.2831853;
 
 float skyHash(float n) { return fract(sin(n * 127.1 + 311.7) * 43758.5453); }
@@ -77,6 +81,31 @@ float glowAmount(vec3 dir) {
 // mood), none by 0.085 (white fog). Eased, so it thins slowly at first.
 float farLandShade() {
   return 1. - smoothstep(0.03, 0.085, uFogDensity);
+}
+
+// Soft blotches between 0 and 1, for clouds.
+float blotches(vec2 p) {
+  vec2 cell = floor(p);
+  vec2 f = smoothstep(0., 1., p - cell);
+  float at = cell.x + cell.y * 57.;
+  return mix(mix(skyHash(at), skyHash(at + 1.), f.x), mix(skyHash(at + 57.), skyHash(at + 58.), f.x), f.y);
+}
+
+// The sky with lightning behind its clouds. They're there only while it flashes: dark shapes
+// against the light, spread flat overhead so they crowd together towards the horizon. Low down
+// it leaves the sky as it was, which there is the fog, already lit.
+vec3 lightningSky(vec3 dir, vec3 sky) {
+  if (uFlash <= 0. || dir.y <= 0.) return sky;
+  vec2 overhead = dir.xz / (dir.y + 0.18) * 1.6;
+  float cover = blotches(overhead + 40.) * 0.55 + blotches(overhead * 2.3 + 90.) * 0.3 +
+    blotches(overhead * 5.1 + 140.) * 0.15;
+  float cloud = smoothstep(0.38, 0.62, cover);
+  // Thick fog hides the clouds, as it hides the far land, and only glows.
+  float gaps = mix(0.45, mix(1., 0.22, cloud), farLandShade());
+  // Brightest low on the side the lightning is, and a little everywhere.
+  float near = 0.5 + 0.5 * dot(dir, normalize(vec3(uFlashDir.x, 0.22, uFlashDir.z)));
+  float light = (0.3 + 0.7 * near * near * near) * gaps * smoothstep(0.02, 0.2, dir.y);
+  return mix(sky, uFlashColor, clamp(uFlash * light, 0., 1.));
 }
 
 // What lies far off along a ray from `eye`, over `behind` (the sky, or the fog). `mastAt`

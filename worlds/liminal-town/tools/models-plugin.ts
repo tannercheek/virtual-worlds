@@ -7,6 +7,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Plugin, ViteDevServer } from 'vite';
 import { addressOf, findUsedModels } from './model-files.ts';
+import { PERSON_FILES, RESTING } from '../src/world/assets/people-files.ts';
+import { keepAnimation } from './keep-animation.ts';
 
 const MODULE = 'virtual:liminal-models';
 const RESOLVED = `\0${MODULE}`;
@@ -37,12 +39,16 @@ export function modelsPlugin(folder = process.env.LIMINAL_MODELS_DIR ?? 'assets/
       return `export const MODEL_FILES = ${JSON.stringify(files, null, 2)};\n`;
     },
     generateBundle() {
-      for (const { files } of findUsedModels(modelsFolder())) {
+      for (const { entry, files } of findUsedModels(modelsFolder())) {
+        const isPerson = PERSON_FILES.some(({ id }) => id === entry.id);
         for (const file of files) {
           this.emitFile({
             type: 'asset',
             fileName: `${pagePath()}/${file}`,
-            source: readFileSync(path.join(modelsFolder(), file)),
+            source:
+              isPerson && file.endsWith('.gltf')
+                ? keepAnimation(readFileSync(path.join(modelsFolder(), file), 'utf8'), RESTING)
+                : readFileSync(path.join(modelsFolder(), file)),
           });
         }
       }

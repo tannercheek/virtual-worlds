@@ -16,7 +16,7 @@ import {
 } from '../engine/io';
 import { DEFAULT_PARAMS } from '../state/params';
 import { allShots, areasOf, isChanged, moveShot, neighbour, shippedPlace, shownShots } from '../state/shot-list';
-import { drawEditor, type EditorActions } from './shot-editor';
+import { drawEditor, moveText, refreshMove, type EditorActions } from './shot-editor';
 import type { Thumbnails } from './thumbnails';
 
 /** Where saved views go before any shot has been picked. */
@@ -43,17 +43,28 @@ export interface ShotsOptions {
   onPick: (shot: Shot, mood: Mood | undefined) => void;
   /** After the open shot was given a default mood, so the picture shows it straight away. */
   onMood: (mood: Mood) => void;
-  /** What else a saved view keeps besides the camera: the lone figure, and the mood. */
-  extras: () => Pick<Shot, 'figure' | 'mood'>;
+  /** What else a saved view keeps besides the camera: the person, its move, and the mood. */
+  extras: () => Pick<Shot, 'person' | 'mood' | 'move'>;
+}
+
+export interface ShotsSection {
+  /** The section's button row, for other parts of the rail to add to. */
+  buttons: HTMLElement;
+  /** Call after the panel's camera move changed, so the strip can offer to keep it. */
+  moveChanged: () => void;
+  /** Every shot in the list, hidden ones left out: the town map marks them (step 7.4). */
+  shown: () => readonly Shot[];
+  /** Opens a shot just as clicking its thumbnail does. */
+  open: (shot: Shot) => void;
 }
 
 /**
  * The rail's Shots section (SPEC §6.9, §7, step 5.1): an area list, a grid of thumbnails for
  * that area's shots, and a strip for the shot last opened. Any shot can be renamed, given a
- * default mood and moved, by its arrows or by dragging its thumbnail. The owner's own shots
+ * default mood, given a camera move and moved, by its arrows or by dragging its thumbnail. The owner's own shots
  * are deleted by ×, built-ins only hidden, and Reset puts a changed built-in back.
  */
-export function mountShots(rail: HTMLElement, options: ShotsOptions): { buttons: HTMLElement } {
+export function mountShots(rail: HTMLElement, options: ShotsOptions): ShotsSection {
   const { fly, thumbnails } = options;
   const section = document.createElement('details');
   section.className = 'shots-section';
@@ -138,7 +149,7 @@ export function mountShots(rail: HTMLElement, options: ShotsOptions): { buttons:
   /** A built-in's edit with `change` laid over it. An undefined value goes back to shipped. */
   function editedBuiltin(id: string, change: ShotEdit): ShotEdits {
     const edit: ShotEdit = { ...edits[id], ...change };
-    for (const key of ['name', 'mood'] as const) if (edit[key] === undefined) delete edit[key];
+    for (const key of ['name', 'mood', 'move'] as const) if (edit[key] === undefined) delete edit[key];
     const { [id]: _old, ...others } = edits;
     return Object.keys(edit).length > 0 ? { ...others, [id]: edit } : others;
   }
@@ -149,6 +160,7 @@ export function mountShots(rail: HTMLElement, options: ShotsOptions): { buttons:
       if (saved.id !== shot.id) return saved;
       const next: Shot = { ...saved, ...what };
       if (next.mood === undefined) delete next.mood;
+      if (next.move === undefined) delete next.move;
       return next;
     });
     return putShotList({ shots: updated });
@@ -167,6 +179,12 @@ export function mountShots(rail: HTMLElement, options: ShotsOptions): { buttons:
         if (!mood) return `"${shot.name}" now keeps the mood as it is.`;
         options.onMood(mood);
         return `"${shot.name}" now opens in ${mood.name}.`;
+      }),
+    keepMove: (shot) =>
+      void run(async () => {
+        const { move } = options.extras();
+        await change(shot, { move });
+        return move ? `"${shot.name}" now opens with: ${moveText(move)}.` : `"${shot.name}" now opens with a still camera.`;
       }),
     move: (shot, step) =>
       void run(async () => {
@@ -242,18 +260,23 @@ export function mountShots(rail: HTMLElement, options: ShotsOptions): { buttons:
     });
     return { element, image };
   }
+
+  const openShot = (): Shot | undefined =>
+    shown.find((candidate) => candidate.id === chosen && candidate.area === area);
+
   /** Marks the open shot and fills the strip, without redrawing the thumbnails. */
   function choose(): void {
     if (areaList.value !== area) draw();
     grid.querySelectorAll<HTMLElement>('.tile').forEach((element) => {
       element.classList.toggle('chosen', element.dataset.shot === chosen);
     });
-    const shot = shown.find((candidate) => candidate.id === chosen && candidate.area === area);
+    const shot = openShot();
     drawEditor(
       editor,
       shot && {
         shot,
         moods,
+        panelMove: options.extras().move,
         earlier: neighbour(shown, shot.id, -1) !== undefined,
         later: neighbour(shown, shot.id, 1) !== undefined,
         changed: Boolean(shot.builtin) && isChanged(all, BUILTIN_SHOTS, edits, shot.id),
@@ -292,13 +315,14 @@ export function mountShots(rail: HTMLElement, options: ShotsOptions): { buttons:
   });
   saveView.addEventListener('click', () => {
     void run(async () => {
-      const { figure, mood } = options.extras();
+      const { person, mood, move } = options.extras();
       // The mood the panel shows becomes the view's default mood, if it's a saved one.
       const shot: Shot = {
         ...nextView(own),
         area,
         ...fly.getView(),
-        ...(figure ? { figure } : {}),
+        ...(person ? { person } : {}),
+        ...(move ? { move } : {}),
         ...(moodById(mood) ? { mood } : {}),
       };
       chosen = shot.id;
@@ -319,5 +343,13 @@ export function mountShots(rail: HTMLElement, options: ShotsOptions): { buttons:
   // Other parts of the rail add their buttons here, such as Copy settings.
   const buttons = saveView.parentElement;
   if (!buttons) throw new Error('The Shots section has no button row.');
-  return { buttons };
+  return {
+    buttons,
+    moveChanged: () => {
+      const shot = openShot();
+      if (shot) refreshMove(editor, shot, options.extras().move, actions);
+    },
+    shown: () => shown,
+    open: go,
+  };
 }

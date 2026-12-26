@@ -1,10 +1,8 @@
 import { Box3, DataTexture, Group, Mesh, Vector3, type Object3D } from 'three';
 import { describe, expect, test, vi } from 'vitest';
-import { isShot } from '../../src/engine/io';
 import { LightRegistry } from '../../src/engine/lights';
 import { psxMaterial } from '../../src/engine/psx-material';
-import { NOT_IN_MOODS } from '../../src/state/moods';
-import { defaultParams, entryFor } from '../../src/state/params';
+import { defaultParams } from '../../src/state/params';
 import type { Models } from '../../src/world/assets/models';
 import { createDecalMaterials } from '../../src/world/decals';
 import { scatterPines } from '../../src/world/forest';
@@ -13,13 +11,13 @@ import { createProps, type PropMaterials } from '../../src/world/props';
 import { PixelBuffer } from '../../src/world/textures/pixel-buffer';
 import builtinShots from '../../presets/shots.json' with { type: 'json' };
 import { TRAIL as FOREST_TRAIL } from '../../src/world/zones/forest-layout';
-import { LONE_FIGURE, LOT_PAD, buildLakeside } from '../../src/world/zones/lakeside';
+import { LOT_PAD, buildLakeside } from '../../src/world/zones/lakeside';
 import { LAKESIDE_CLUTTER_SEED, LAKESIDE_PROPS, LAKESIDE_RULES, buildLakesideClutter } from '../../src/world/zones/lakeside-clutter';
 import {
   CAR,
-  FIGURE,
   GUARDRAIL,
   LAKESIDE_BOUNDS,
+  LAKE_WALL,
   LAMPS,
   PAD,
   RAIL_OFFSET,
@@ -94,7 +92,7 @@ function corners(group: Group): Vector3[] {
 const inside = ({ x, z }: Vector3) => distanceToRect(x, z, LAKESIDE_BOUNDS) === 0;
 
 describe('the overlook stays in its plot (SPEC §9: x −40…120, z −330…−230)', () => {
-  test('everything it builds, the pines and the lone figure included', () => {
+  test('everything it builds, the pines included', () => {
     const points = corners(buildWith(buildLakeside));
     expect(points.length).toBeGreaterThan(1000);
     expect(points.filter((p) => !inside(p)).slice(0, 5).map(({ x, z }) => `${x.toFixed(2)}, ${z.toFixed(2)}`)).toEqual([]);
@@ -125,9 +123,9 @@ describe('the overlook (DESIGN §14)', () => {
     expect(PAD.z0).toBe(LAKESIDE_BOUNDS.z0);
   });
 
-  test('has its things: the low wall, the old car, the viewer, a bin, a sign, a guardrail and the lone figure', () => {
+  test('has its things: the low wall, the old car, the viewer, a bin, a sign and a guardrail', () => {
     const built = buildWith(buildLakeside);
-    for (const id of ['coin-viewer', 'notice-board', 'sedan', 'litter-bin', LONE_FIGURE]) {
+    for (const id of ['coin-viewer', 'notice-board', 'sedan', 'litter-bin']) {
       expect(built.getObjectsByProperty('name', id).length, id).toBe(1);
     }
     expect(built.getObjectsByProperty('name', 'cobra-lamp').length).toBe(2);
@@ -198,37 +196,11 @@ describe('the overlook (DESIGN §14)', () => {
   });
 });
 
-describe('the lone figure (DESIGN §11)', () => {
-  test('is one still mesh, never merged, hidden until a shot turns it on', () => {
-    const figures = buildWith(buildLakeside).getObjectsByProperty('name', LONE_FIGURE);
-    expect(figures.length).toBe(1);
-    const figure = figures[0] as Mesh;
-    expect(figure).toBeInstanceOf(Mesh);
-    expect(figure.visible).toBe(false);
-    expect(figure.userData.static).toBe(false);
-    const box = new Box3().setFromObject(figure);
-    expect(box.max.y - box.min.y).toBeGreaterThan(1.6);
-    expect(box.max.y - box.min.y).toBeLessThan(1.9);
-  });
-
-  test('stands at the wall, at least 15 m from the hero shot he belongs in (nearer, the town hides him)', () => {
-    expect(FIGURE.nearest).toBe(15);
-    expect(FIGURE.z - WALL_FACE_Z).toBeLessThan(0.6);
-    const [x, , z] = LAKESIDE_SHOTS[0].p;
-    expect(Math.hypot(x - FIGURE.x, z - FIGURE.z)).toBeGreaterThanOrEqual(15);
-  });
-
-  test('is a setting that starts off, is no part of a mood, and that a shot can keep', () => {
-    expect(entryFor('figure')).toMatchObject({ type: 'select', default: 0 });
-    expect(defaultParams().figure).toBe(0);
-    expect(NOT_IN_MOODS).toContain('figure');
-    const shot = { id: 'view-1', name: 'View 1', area: 'lakeside', p: [0, 1.6, 0], yaw: 0, pitch: 0, fov: 55 };
-    expect(isShot({ ...shot, figure: true })).toBe(true);
-    expect(isShot({ ...shot, figure: 'yes' })).toBe(false);
-  });
-
-  test('no built-in shot shows him (DESIGN §11: empty by default)', () => {
-    for (const shot of builtinShots as { figure?: boolean }[]) expect(shot.figure).toBeUndefined();
+describe('the person’s place at the wall (step 7.5)', () => {
+  test('is on the pad, right at the wall, in view of the hero shot', () => {
+    expect(distanceToRect(LAKE_WALL.x, LAKE_WALL.z, PAD)).toBe(0);
+    expect(LAKE_WALL.z - WALL_FACE_Z).toBeLessThan(0.6);
+    expect(LAKE_WALL.z - WALL_FACE_Z).toBeGreaterThan(0.2);
   });
 });
 

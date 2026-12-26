@@ -9,7 +9,11 @@ import { NO_MODELS_URL } from './no-models-server';
 const MODELS_MODULE = '/tests/e2e/fixtures/models.ts';
 type ModelsFixture = typeof import('./fixtures/models');
 
-const ON_DISK = findUsedModels('assets/models').filter(({ file }) => file !== null).map(({ entry }) => entry.id);
+const PLACED = new Set<string>(MODELS.map(({ id }) => id));
+/** The person's files aren't placed as props (see person.spec.ts). */
+const ON_DISK = findUsedModels('assets/models')
+  .filter(({ entry, file }) => file !== null && PLACED.has(entry.id))
+  .map(({ entry }) => entry.id);
 
 test('every model whose pack is downloaded is imported, with no errors or warnings', async ({ page }) => {
   test.skip(ON_DISK.length === 0, 'No model packs are downloaded on this computer.');
@@ -35,8 +39,10 @@ test('every model and every stand-in draws, filling a fair part of its own frame
       { module: MODELS_MODULE, id: entry.id },
     );
     // Framed to fit, a model covers a good part of the picture. Nothing drawn covers none.
-    if (ON_DISK.includes(entry.id)) expect(imported, `${entry.id}, imported`).toBeGreaterThan(0.05);
-    expect(standIn, `${entry.id}, stand-in`).toBeGreaterThan(0.05);
+    // A string of lights is mostly the gaps between its bulbs.
+    const least = entry.id === 'holiday-lights' ? 0.025 : 0.05;
+    if (ON_DISK.includes(entry.id)) expect(imported, `${entry.id}, imported`).toBeGreaterThan(least);
+    expect(standIn, `${entry.id}, stand-in`).toBeGreaterThan(least);
   }
   expect(problems).toEqual([]);
 });

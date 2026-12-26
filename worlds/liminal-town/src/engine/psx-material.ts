@@ -80,6 +80,13 @@ export const psxGlobals = {
   uGlowDir: { value: new Vector2(-1, 0) },
   uTower: { value: new Vector2() },
   uMast: { value: new Vector2() },
+
+  /** Lightning (lightning.ts): how bright it is now, 0 between flashes, and its colour. */
+  uFlash: { value: 0 },
+  uFlashColor: { value: new Color() },
+  /** The light it throws on the town, and the way it comes from. */
+  uFlashLight: { value: new Color(0, 0, 0) },
+  uFlashDir: { value: new Vector3(0, 1, 0) },
 };
 
 export interface PsxMaterialOptions {
@@ -112,6 +119,12 @@ export interface PsxMaterialOptions {
   swayBase?: boolean;
   /** Multiplies by the geometry's `color` attribute, as some imported models need. */
   vertexColors?: boolean;
+  /**
+   * How far through its small movements the mesh is (step 7.5b): air breathed in, from 0 to 1,
+   * then which foot the weight is on, from -1 to 1, and that squared. The geometry says how far
+   * each corner goes, in `aBreath`, `aSwing` and `aSettle`.
+   */
+  resting?: { value: Vector3 };
   side?: Side;
 }
 
@@ -135,12 +148,14 @@ export function psxMaterial(options: PsxMaterialOptions = {}): ShaderMaterial {
       uAlphaTest: { value: options.alphaTest ?? 0 },
       uTwoSided: { value: options.twoSided ? 1 : 0 },
       uUnlit: { value: options.unlit ? 1 : 0 },
+      ...(options.resting ? { uResting: options.resting } : {}),
     },
     defines: {
       MAX_OUT,
       MAX_IN,
       ...(options.windows ? { WINDOWS: '' } : {}),
       ...(options.swayBase ? { SWAY_BASE: '' } : {}),
+      ...(options.resting ? { RESTING: '' } : {}),
     },
     vertexShader: common + psxVertex,
     fragmentShader: horizon + psxFragment,
@@ -148,4 +163,16 @@ export function psxMaterial(options: PsxMaterialOptions = {}): ShaderMaterial {
     vertexColors: options.vertexColors ?? false,
     side: options.side ?? FrontSide,
   });
+}
+
+/**
+ * The same material with its own share of the fog in place of every room's (`uIntFog`), for a
+ * room that should fade like the building round it when seen from far outside. Everything else
+ * is still shared with the original.
+ */
+export function withRoomFog(material: ShaderMaterial, fog: { value: number }): ShaderMaterial {
+  const copy = material.clone();
+  // Cloning copies the uniforms, which would cut it off from the globals.
+  copy.uniforms = { ...material.uniforms, uIntFog: fog };
+  return copy;
 }

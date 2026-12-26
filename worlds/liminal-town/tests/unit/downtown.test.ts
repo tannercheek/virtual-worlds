@@ -7,10 +7,13 @@ import type { Models } from '../../src/world/assets/models';
 import { createDecalMaterials } from '../../src/world/decals';
 import { ZONES, distanceToRect, type Rect } from '../../src/world/layout';
 import { createProps, type PropMaterials } from '../../src/world/props';
-import { buildDowntown } from '../../src/world/zones/downtown';
+import { STREET_TREES, buildDowntown } from '../../src/world/zones/downtown';
 import { BACK_ALLEYS, KEEP_CLEAR } from '../../src/world/zones/downtown-blocks';
-import { buildDowntownClutter } from '../../src/world/zones/downtown-clutter';
+import { DOWNTOWN_PROPS, buildDowntownClutter } from '../../src/world/zones/downtown-clutter';
 import { REAR_CLUTTER_SEED, REAR_PROPS, REAR_RULES, buildDowntownRearClutter } from '../../src/world/zones/downtown-rear-clutter';
+import { LAUNDROMAT_ROOM } from '../../src/world/zones/laundromat';
+import { buildLaundryThings } from '../../src/world/zones/laundromat-things';
+import { pitAround } from '../../src/world/zones/tree-pits';
 import { DOWNTOWN_TEXTURES, drawDowntownTexture } from '../../src/world/zones/downtown-textures';
 import { scatter } from '../../src/world/decals';
 import type { ClutterContext, ZoneContext } from '../../src/world/zones/zone';
@@ -123,6 +126,67 @@ describe('downtown stays inside its bounds (SPEC §9, §6.13)', () => {
     for (const box of trunks) {
       const [x, z] = [(box.min.x + box.max.x) / 2, (box.min.z + box.max.z) / 2];
       expect(KEEP_CLEAR.every((plot) => distanceToRect(x, z, plot) >= 1.5), `tree at ${x.toFixed(1)}, ${z.toFixed(1)}`).toBe(true);
+    }
+  });
+});
+
+describe('street trees (D63)', () => {
+  const SIDEWALKS = [{ z0: 4, z1: 7 }, { z0: -7, z1: -4 }];
+  const trunksInSidewalk = () => {
+    const found: [number, number][] = [];
+    buildWith(buildDowntown).traverse((object) => {
+      if (!(object instanceof Mesh) || object.material !== bark) return;
+      const box = new Box3().setFromObject(object);
+      const [x, z] = [(box.min.x + box.max.x) / 2, (box.min.z + box.max.z) / 2];
+      if (Math.abs(z) > 4 && Math.abs(z) < 7) found.push([x, z]);
+    });
+    return found.sort((a, b) => a[0] - b[0]);
+  };
+
+  test('every tree in the sidewalk has a pit, and every pit a tree', () => {
+    const trunks = trunksInSidewalk();
+    expect(trunks).toHaveLength(STREET_TREES.length);
+    STREET_TREES.forEach(([x, z], i) => {
+      expect(trunks[i]?.[0]).toBeCloseTo(x, 3);
+      expect(trunks[i]?.[1]).toBeCloseTo(z, 3);
+    });
+  });
+
+  test('each pit is inside the sidewalk, clear of the kerb, the walls and every prop', () => {
+    for (const tree of STREET_TREES) {
+      const pit = pitAround(tree);
+      expect(SIDEWALKS.some(({ z0, z1 }) => pit.z0 > z0 + 0.5 && pit.z1 < z1 - 0.5)).toBe(true);
+      for (const prop of DOWNTOWN_PROPS) expect(distanceToRect(prop.x, prop.z, pit), prop.id).toBeGreaterThan(0.3);
+    }
+  });
+});
+
+describe("the laundromat's furnishings (step 7.7)", () => {
+  const room = { ...LAUNDROMAT_ROOM, floor: 0.15, ceiling: 3.3 };
+  const things = footprints(buildWith((ctx) => buildLaundryThings(ctx, anything(), room)));
+
+  test('all stay inside the room', () => {
+    expect(things.length).toBeGreaterThan(40);
+    for (const { box } of things) {
+      expect(box.min.x).toBeGreaterThanOrEqual(room.x0);
+      expect(box.max.x).toBeLessThanOrEqual(room.x1 + 1e-6);
+      expect(box.min.z).toBeGreaterThanOrEqual(room.z0);
+      expect(box.max.z).toBeLessThanOrEqual(room.z1);
+      expect(box.min.y).toBeGreaterThanOrEqual(room.floor - 1e-6);
+      expect(box.max.y).toBeLessThanOrEqual(room.ceiling + 1e-6);
+    }
+  });
+
+  test('leave a metre clear inside both doors', () => {
+    const clear = [
+      { x0: -7.4, x1: -6.4, z0: room.z1 - 1, z1: room.z1 },
+      { x0: -8.1, x1: -7.1, z0: room.z0, z1: room.z0 + 1 },
+    ];
+    for (const { box } of things) {
+      for (const plot of clear) {
+        const apart = box.max.x <= plot.x0 || box.min.x >= plot.x1 || box.max.z <= plot.z0 || box.min.z >= plot.z1;
+        expect(apart).toBe(true);
+      }
     }
   });
 });

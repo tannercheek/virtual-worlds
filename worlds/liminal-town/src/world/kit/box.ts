@@ -79,3 +79,26 @@ function uvInMetres(
     first += count;
   }
 }
+
+/** A box's faces, by their number in three.js order. */
+const FACE = { px: 0, nx: 1, py: 2, ny: 3, pz: 4, nz: 5 } as const;
+
+/**
+ * The same box with some faces left out, for a building with a real room behind a wall: the
+ * wall is put back in pieces round its opening. The box must have one material per face.
+ */
+export function withoutFaces(mesh: Mesh, ...faces: (keyof typeof FACE)[]): Mesh {
+  const { geometry } = mesh;
+  const index = geometry.getIndex();
+  if (!index || !Array.isArray(mesh.material)) throw new Error('Only a box with a material per face can lose one.');
+  const gone = new Set<number>(faces.map((face) => FACE[face]));
+  const kept: number[] = [];
+  const groups = geometry.groups.filter(({ materialIndex }) => !gone.has(materialIndex ?? -1));
+  geometry.clearGroups();
+  for (const { start, count, materialIndex } of groups) {
+    geometry.addGroup(kept.length, count, materialIndex);
+    for (let i = start; i < start + count; i++) kept.push(index.getX(i));
+  }
+  geometry.setIndex(kept);
+  return mesh;
+}

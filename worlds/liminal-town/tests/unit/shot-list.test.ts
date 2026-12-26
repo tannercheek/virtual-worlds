@@ -1,3 +1,4 @@
+import type { ShotPerson } from '../../src/engine/person';
 import { describe, expect, it } from 'vitest';
 import type { Mood, Shot } from '../../src/engine/io';
 import { allShots, areasOf, isChanged, moveShot, neighbour, shippedPlace, shownShots } from '../../src/state/shot-list';
@@ -80,6 +81,7 @@ describe('the shot list', () => {
 });
 
 describe('thumbnail keys', () => {
+  const MAN: ShotPerson = { who: 'hoodie', pose: 'standing', p: [1, 0, 2], facing: 0 };
   const rain: Mood = { id: 'rain-late', name: 'Rain, late', values: { rain: 1, fog: 0.06 } };
 
   it('stay the same for a new name or a new place in the list', () => {
@@ -89,14 +91,16 @@ describe('thumbnail keys', () => {
     expect(thumbnailKey(shot('a1', 'town'), { ...rain, values: { fog: 0.06, rain: 1 } }, 'world')).toBe(key);
   });
 
-  it('change with the view, the lone figure, the mood\u2019s values and the town', () => {
+  it('change with the view, the person, the mood\u2019s values and the town', () => {
     const base = shot('a1', 'town');
     const key = thumbnailKey(base, rain, 'world');
     const changed = [
       thumbnailKey({ ...base, yaw: 0.1 }, rain, 'world'),
       thumbnailKey({ ...base, p: [0, 1.7, 0] }, rain, 'world'),
       thumbnailKey({ ...base, fov: 60 }, rain, 'world'),
-      thumbnailKey({ ...base, figure: true }, rain, 'world'),
+      thumbnailKey({ ...base, person: MAN }, rain, 'world'),
+      thumbnailKey({ ...base, person: { ...MAN, facing: 90 } }, rain, 'world'),
+      thumbnailKey({ ...base, person: { ...MAN, pose: 'sitting' } }, rain, 'world'),
       thumbnailKey(base, { ...rain, values: { rain: 0.5, fog: 0.06 } }, 'world'),
       thumbnailKey(base, undefined, 'world'),
       thumbnailKey(base, rain, 'world 2'),

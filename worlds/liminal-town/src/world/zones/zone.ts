@@ -1,4 +1,4 @@
-import type { Object3D } from 'three';
+import type { Object3D, Vector3 } from 'three';
 import type { LightRegistry } from '../../engine/lights';
 import type { Water } from '../../engine/water';
 import type { Weather } from '../../engine/weather';
@@ -27,8 +27,11 @@ export interface ZoneContext {
   water: Pick<Water, 'surface'>;
   /** Read these inside light and glow functions, not while building: they change live. */
   params: Params;
-  /** Runs every frame, after the lights are set, for things that follow them. */
-  onFrame: (update: (t01: number) => void) => void;
+  /**
+   * Runs every frame, after the lights are set, for things that follow them. `eye` is the
+   * shot's still view, so what depends on it holds through a camera move.
+   */
+  onFrame: (update: (t01: number, eye: Vector3) => void) => void;
 }
 
 /**

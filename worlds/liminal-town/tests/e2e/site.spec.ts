@@ -39,7 +39,12 @@ test('the world has a "Worlds" link back to its island on the map', async ({ pag
 
   const back = page.getByRole('link', { name: 'Back to the world map' });
   await expect(back).toHaveAttribute('href', `${SITE_URL}/#liminal-town`);
-  await back.click();
+  // The link fades and lets clicks through after 2.5 s without the mouse moving, and the town can
+  // take that long to load here. Any movement brings it back, so this clicks as a visitor does:
+  // moving there, pressing and letting go in one go, without Playwright's checks in between.
+  const box = await back.boundingBox();
+  if (!box) throw new Error('The link has no place on the page.');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(page).toHaveURL(`${SITE_URL}/#liminal-town`);
 });
 

@@ -10,10 +10,15 @@ import { createProps, type PropMaterials } from '../../src/world/props';
 import { buildGasStation } from '../../src/world/zones/gas-station';
 import { GAS_CLUTTER_SEED, GAS_PROPS, GAS_RULES, buildGasStationClutter } from '../../src/world/zones/gas-station-clutter';
 import { GAS_TEXTURES, drawGasTexture } from '../../src/world/zones/gas-station-textures';
+import { DOOR, STORE, STORE_ROOM } from '../../src/world/zones/gas-store';
+import type { StoreMaterials } from '../../src/world/zones/gas-store-materials';
+import { STORE_TEXTURES, drawStoreTexture } from '../../src/world/zones/gas-store-textures';
+import { buildStoreThings } from '../../src/world/zones/gas-store-things';
 import { scatter } from '../../src/world/decals';
+import { roomFogShare } from '../../src/world/room-fog';
 import type { ClutterContext, ZoneContext } from '../../src/world/zones/zone';
 
-/** The gas station (step 4.2). */
+/** The gas station (step 4.2) and its store (step 7.8). */
 
 // Words on signs need a web page to draw in. Any texture will do for sizes.
 vi.mock('../../src/world/textures/labels', () => ({ labelTexture: () => new DataTexture(new Uint8Array(4), 1, 1) }));
@@ -94,6 +99,58 @@ describe('the gas station stays inside its bounds (SPEC §9)', () => {
     expect(town.getObjectByName('gas-canopy')).toBeDefined();
     expect(town.getObjectsByProperty('name', 'gas-pump').length).toBe(4);
   });
+
+  // Until step 7.8 both stood inside the store's walls, where nobody could see them.
+  test.each(['ice-machine', 'vending-machine'])('the %s stands outside, against the front wall', (name) => {
+    const machine = buildWith(buildGasStation).getObjectByName(name);
+    expect(machine).toBeDefined();
+    const box = new Box3().setFromObject(machine as Object3D, true);
+    expect(box.max.z).toBeLessThanOrEqual(STORE.z0 + 1e-6);
+    expect(box.max.z).toBeGreaterThan(STORE.z0 - 0.15);
+  });
+});
+
+describe("the store's furnishings (step 7.8)", () => {
+  const room = { ...STORE_ROOM, floor: 0.15, ceiling: 3.0 };
+  const things = footprints(buildWith((ctx) => buildStoreThings(ctx, anything<StoreMaterials>(), room)));
+
+  test('all stay inside the room', () => {
+    expect(things.length).toBeGreaterThan(200);
+    for (const { box } of things) {
+      expect(box.min.x).toBeGreaterThanOrEqual(room.x0 - 1e-6);
+      expect(box.max.x).toBeLessThanOrEqual(room.x1 + 1e-6);
+      expect(box.min.z).toBeGreaterThanOrEqual(room.z0 - 1e-6);
+      expect(box.max.z).toBeLessThanOrEqual(room.z1 + 1e-6);
+      // The folding sign's leaves lean, so their feet dip a finger's width into the floor.
+      expect(box.min.y).toBeGreaterThanOrEqual(room.floor - 0.02);
+      expect(box.max.y).toBeLessThanOrEqual(room.ceiling + 1e-6);
+    }
+  });
+
+  test('leave a metre clear inside the door, but for the mat', () => {
+    const clear = { x0: DOOR.x0, x1: DOOR.x1, z0: room.z0, z1: room.z0 + 1 };
+    for (const { box } of things) {
+      if (box.max.y < room.floor + 0.02) continue;
+      const apart = box.max.x <= clear.x0 || box.min.x >= clear.x1 || box.max.z <= clear.z0 || box.min.z >= clear.z1;
+      expect(apart).toBe(true);
+    }
+  });
+
+  test('are the same every time', () => {
+    const again = footprints(buildWith((ctx) => buildStoreThings(ctx, anything<StoreMaterials>(), room)));
+    expect(again.map(({ box }) => box)).toEqual(things.map(({ box }) => box));
+  });
+});
+
+describe("the store's share of the fog (D75)", () => {
+  test("is any room's from inside, and grows smoothly outside to about half", () => {
+    const x = (STORE.x0 + STORE.x1) / 2;
+    expect(roomFogShare({ x, z: 34 }, STORE)).toBeCloseTo(0.22, 10);
+    expect(roomFogShare({ x, z: STORE.z0 - 0.01 }, STORE)).toBeCloseTo(0.22, 2);
+    const walkingAway = [0, 0.5, 1, 1.5, 5, 35, 200].map((away) => roomFogShare({ x, z: STORE.z0 - away }, STORE));
+    expect(walkingAway).toEqual([...walkingAway].sort((a, b) => a - b));
+    expect(walkingAway.at(-1)).toBe(0.45);
+  });
 });
 
 describe('the clutter (DESIGN §8)', () => {
@@ -114,12 +171,16 @@ describe('the clutter (DESIGN §8)', () => {
   });
 });
 
-describe("step 4.2's textures (DESIGN §7)", () => {
-  test.each(GAS_TEXTURES)('%s is a PS1 size, the same every time, and within the brightness range', (name) => {
-    const { width, height, data } = drawGasTexture(name);
+describe("the gas station's textures (DESIGN §7)", () => {
+  const all = [
+    ...GAS_TEXTURES.map((name) => [name, () => drawGasTexture(name)] as const),
+    ...STORE_TEXTURES.map((name) => [name, () => drawStoreTexture(name)] as const),
+  ];
+  test.each(all)('%s is a PS1 size, the same every time, and within the brightness range', (_, draw) => {
+    const { width, height, data } = draw();
     expect([16, 32, 64, 128]).toContain(width);
     expect([16, 32, 48, 64, 128]).toContain(height);
-    expect(drawGasTexture(name).data).toEqual(data);
+    expect(draw().data).toEqual(data);
     for (let i = 0; i < data.length; i += 4) {
       const brightest = Math.max(data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0);
       expect(brightest).toBeLessThanOrEqual(0.85 * 255);

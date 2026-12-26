@@ -1,10 +1,10 @@
 import { mulberry32, type Rng } from '../../engine/clock';
-import { PixelBuffer, randomInt, shade, type Rgb } from '../textures/pixel-buffer';
+import { PixelBuffer, type Rgb } from '../textures/pixel-buffer';
 
 /**
- * Textures only the gas station uses (step 4.2): the store's lit window and the price sign.
- * Drawn pixel by pixel like the town's own (DESIGN §7). Both are lit from behind, so the
- * town's black base keeps only their glow. No letters: the sign is numbers only (DESIGN §14).
+ * The gas station's price sign (step 4.2), and the digits it's written in. Drawn pixel by pixel
+ * like the town's own textures (DESIGN §7). It's lit from behind, so its black base keeps only
+ * the glow. No letters: the sign is numbers only (DESIGN §14).
  */
 
 /** A 3 × 5 pixel digit, top row first. `#` is a lit pixel. */
@@ -59,41 +59,8 @@ function priceSign(rng: Rng): PixelBuffer {
   return buffer;
 }
 
-/**
- * The store seen through its big window, lit by tubes: a pale back wall, two shelves of
- * coloured boxes, a counter and a cold cabinet along the wall. 64 × 32 px.
- */
-function storeWindow(rng: Rng): PixelBuffer {
-  const buffer = new PixelBuffer(64, 32);
-  buffer.fill([176, 180, 166], 6, rng);
-  // The ceiling's shadow, and a darker floor with tiles.
-  buffer.rect(0, 28, 64, 4, [120, 126, 116]);
-  buffer.rect(0, 0, 64, 7, [110, 112, 104], 6, rng);
-  for (let x = 0; x < 64; x += 8) buffer.rect(x, 0, 1, 7, [88, 90, 84]);
-  // Two shelves of goods in faded colours.
-  const goods: readonly Rgb[] = [[150, 64, 52], [62, 92, 130], [186, 160, 76], [70, 118, 84], [168, 168, 156]];
-  for (const shelf of [13, 20]) {
-    buffer.rect(2, shelf, 40, 1, [84, 84, 80]);
-    for (let x = 3; x < 41; x += 3) {
-      const height = 3 + randomInt(rng, 4);
-      buffer.rect(x, shelf + 1, 2, height, shade(goods[randomInt(rng, goods.length)] ?? goods[0] ?? [150, 64, 52], 0));
-    }
-  }
-  // A cold cabinet with a glowing door, and the counter in front of the shelves.
-  buffer.rect(46, 7, 15, 19, [70, 76, 78]);
-  buffer.rect(48, 9, 11, 15, [188, 200, 196], 6, rng);
-  for (let y = 12; y < 24; y += 4) buffer.rect(48, y, 11, 1, [96, 100, 100]);
-  buffer.rect(0, 7, 44, 6, [124, 92, 62]);
-  buffer.rect(0, 12, 44, 1, [160, 130, 96]);
-  // The window's own frame: a dark rim on every side, kept clear of the glow.
-  buffer.rect(0, 0, 64, 1, [44, 46, 44]);
-  buffer.rect(0, 31, 64, 1, [44, 46, 44]);
-  return buffer;
-}
-
 const RECIPES = {
   priceSign: { seed: 0x4201, draw: priceSign },
-  storeWindow: { seed: 0x4202, draw: storeWindow },
 } satisfies Record<string, { seed: number; draw: (rng: Rng) => PixelBuffer }>;
 
 export type GasTextureName = keyof typeof RECIPES;

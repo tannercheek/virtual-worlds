@@ -16,7 +16,6 @@ Before you start, tell me in two lines which step it is and what it will build. 
 
 When the step is built and tested, report as CLAUDE.md asks, then stop and wait for my check.
 
-Tell me if I'm using a model/effort combo that isn't the recommended one for this step.
 ```
 
 **Suggested model and effort.** Every step not yet done has a **Suggested** line. **Opus 5.5** is for steps where the look has to be judged by eye, or the code is hard to get right: shaders, export, layout, new areas. **Sonnet 5.5** is for smaller, well-defined code and docs. Effort: **medium** for small steps, **high** for most, **xhigh** for the biggest or trickiest. A milestone is your own check, so it needs no model unless it leads to changes.
@@ -26,7 +25,7 @@ Tell me if I'm using a model/effort combo that isn't the recommended one for thi
 Every step ends with four boxes:
 
 - **Built:** Claude ticks this when the code for the step is written.
-- **Tests pass:** Claude ticks this when every listed test passes (`npm run check` plus anything step-specific) **and** Claude has looked at the screenshots it generated.
+- **Tests pass:** Claude ticks this when the quick checks and the browser tests for what changed pass (CLAUDE.md step 4; the full `npm run check` is for milestones) **and** Claude has looked at the screenshots it generated.
 - **Owner checked:** ticked **only after the owner says so** in chat. Claude never ticks this on its own.
 - **Done:** ticked when the three boxes above are ticked. Then the next step can start. Claude never commits: you commit when you choose.
 
@@ -42,7 +41,7 @@ The "Your check" list is written for the owner: plain steps, about 5–10 minute
 - [x] Phase 3: Atmosphere upgrades
 - [x] Phase 4: The areas
 - [x] Phase 5: Finish and ship
-- [ ] Phase 6: Holidays (first, for this week's Christmas videos)
+- [x] Phase 6: Holidays (first, for this week's Christmas videos)
 - [ ] Phase 7: More extras, simplest first
 - [ ] Phase 8: More holidays (after Phase 7)
 
@@ -734,10 +733,9 @@ Hero framing follows ref 2. The optional lone figure is added here (DESIGN §11)
 
 ---
 
-
 ## Phase 6: Holidays
 
-Added 2026-12-24 at the owner's request, ahead of everything else, so Christmas videos can be made this week. It's in two steps so that 6.1 on its own is enough to film with.
+Added 2026-12-24 at the owner's request, ahead of everything else, so Christmas videos can be made this week. It's in steps so that 6.1 on its own is enough to film with. Step 6.1b (frame guides) isn't about holidays: the owner added it here so it's ready for the same videos.
 
 The brief is DESIGN §18: **subtle, never tacky.** The town should look like a few people put a few things up and then left. A holiday is a new **Holiday** setting (Off / Christmas, room for more later). How much of it shows follows the **Clutter** slider, so one slider still sets how busy a shot is.
 
@@ -775,10 +773,41 @@ The brief is DESIGN §18: **subtle, never tacky.** The town should look like a f
 3. Choose the **Cold snow** mood and open "End of the cul-de-sac". The wreaths and strings should carry a little snow.
 4. Export a 6 s 1080p loop of any shot with bulbs in it, and check in Resolve that the slow fades loop with no jump.
 
-- [ ] Built
-- [ ] Tests pass
-- [ ] Owner checked
-- [ ] **Done**
+- [x] Built
+- [x] Tests pass
+- [x] Owner checked
+- [x] **Done**
+
+### 6.1b Frame guides for social posts
+
+**Suggested:** Sonnet 5.5 · medium effort (small interface work)
+**Goal:** faint lines over the picture show what a social crop would keep, so a shot can be lined up for it.
+**Build:**
+
+- A **Frame guide** menu in the transport bar, beside Play and the save buttons: Off (default), 9:16, 4:5, 1:1, 4:3. No 16:9, since the picture's own edge is that.
+- The guide is thin, faint lines, centred, as tall as the picture, with nothing dimmed outside them. It must be visible over both a night shot and a snow shot.
+- It's page markup over the canvas, never drawn into the picture, so stills, loops and thumbnails can't contain it.
+- It isn't a setting: not in the settings schema, moods, shots, copied settings or `render.json`. It stays as chosen while shots and moods change. H hides it with the panels.
+- It follows the picture when the window or the render resolution changes.
+- README: a short section on the guide, and that vertical posts should be exported at 4K (a 9:16 crop of 3840 × 2160 is 1215 × 2160, against 608 × 1080 from a 1080p export).
+
+**Claude's tests:**
+
+- Unit: each shape's box has the right proportions, is centred, and fits inside the picture at every render size.
+- e2e: each option shows a box of the right shape over the canvas, also after a window resize and a resolution change. Off and H hide it. It stays through a shot and a mood change. A saved still is identical with the guide on and off. Zero console errors.
+- Screenshots `tests/artifacts/frame-guides.png`: the four shapes over one night shot and one snow shot.
+
+**Your check:**
+
+1. Open "Across the street" and choose each **Frame guide** in turn. Are the lines easy to see but not distracting?
+2. With 9:16 on, click through a few shots. The guide should stay on and stay centred.
+3. Save a still with the guide on and open it. There should be no lines in it.
+4. Press **H**. The guide should disappear with the panels, and come back with them.
+
+- [x] Built
+- [x] Tests pass
+- [x] Owner checked
+- [x] **Done**
 
 ### 6.2 Christmas indoors, and finishing touches
 
@@ -801,20 +830,20 @@ The brief is DESIGN §18: **subtle, never tacky.** The town should look like a f
 1. Open the sheet, then the three interior shots in the app with **Holiday** on **Christmas**. Do the rooms feel lived in, not decorated for a catalogue?
 2. Export one 4K loop of the diner with Christmas on, to check the bulbs in the window survive Resolve and a YouTube upload as crisp pixels.
 
-- [ ] Built
-- [ ] Tests pass
-- [ ] Owner checked
-- [ ] **Done**
+- [x] Built
+- [x] Tests pass
+- [x] Owner checked
+- [x] **Done**
 
 ### ★ Milestone M6: Christmas
 
-- [ ] The owner has made at least one Christmas video with it and is happy with the look.
+- [x] The owner has made at least one Christmas video with it and is happy with the look.
 
 ---
 
 ## Phase 7: More extras, simplest first
 
-The earlier "Later" list plus the owner's new ideas (2026-12-24), in order of how hard they are to build: the smallest and safest first. The old numbers map like this: 6.1 ProRes → 7.6, 6.2 lightning → 7.3, 6.3 camera sway → 7.2, 6.4 animation step → 7.1, 6.5 extra interiors → 7.7–7.9, 6.6 map → 7.4, 6.7 better lone figure → 7.5.
+The earlier "Later" list plus the owner's new ideas (2026-12-24), in order of how hard they are to build: the smallest and safest first. The old numbers map like this: 6.1 ProRes → 7.6 (now last), 6.2 lightning → 7.3, 6.3 camera sway → 7.2, 6.4 animation step → 7.1, 6.5 extra interiors → 7.7–7.9, 6.6 map → 7.4, 6.7 better lone figure → 7.5.
 
 Each step below is a sketch: Claude fills in its detail (tests, exact check) with the owner when the step starts, and records any decision in SPEC §13.
 
@@ -826,10 +855,10 @@ Each step below is a sketch: Claude fills in its detail (tests, exact check) wit
 **Claude's tests:** with Off, every frame is identical to before. With step 2, frames 0 and 1 are identical and the seam still holds. A loop length that doesn't divide is refused with a message.
 **Your check:** set Animation step to 3 with rain and wind on, and watch the motion go chunky. Export a short loop and check it in Resolve.
 
-- [ ] Built
-- [ ] Tests pass
-- [ ] Owner checked
-- [ ] **Done**
+- [x] Built
+- [x] Tests pass
+- [x] Owner checked
+- [x] **Done**
 
 ### 7.2 Camera moves (like Neon Coast)
 
@@ -839,10 +868,10 @@ Each step below is a sketch: Claude fills in its detail (tests, exact check) wit
 **Claude's tests:** with Off, frames are identical to before. Seam test for every move with the amount at maximum. A frame's camera depends only on `t01`, the shot and the three settings.
 **Your check:** open "Down the road", try each move, and export one 6 s loop with Handheld drift to check the seam in Resolve.
 
-- [ ] Built
-- [ ] Tests pass
-- [ ] Owner checked
-- [ ] **Done**
+- [x] Built
+- [x] Tests pass
+- [x] Owner checked
+- [x] **Done**
 
 ### 7.3 Lightning flashes
 
@@ -852,10 +881,10 @@ Each step below is a sketch: Claude fills in its detail (tests, exact check) wit
 **Claude's tests:** with 0, identical to before. Seam test with Lightning 1. No frame's average brightness passes a set limit.
 **Your check:** choose "Rain, late", turn Lightning up, and watch a whole loop.
 
-- [ ] Built
-- [ ] Tests pass
-- [ ] Owner checked
-- [ ] **Done**
+- [x] Built
+- [x] Tests pass
+- [x] Owner checked
+- [x] **Done**
 
 ### 7.4 Town map with click-to-teleport
 
@@ -865,10 +894,10 @@ Each step below is a sketch: Claude fills in its detail (tests, exact check) wit
 **Claude's tests:** clicking a spot puts the camera at that x and z, 1.6 m above the ground. Clicking a shot's mark opens it exactly. No console errors.
 **Your check:** press M, jump to three places, and open two shots from their marks.
 
-- [ ] Built
-- [ ] Tests pass
-- [ ] Owner checked
-- [ ] **Done**
+- [x] Built
+- [x] Tests pass
+- [x] Owner checked
+- [x] **Done**
 
 ### 7.5 A person you can place (and a better-looking one)
 
@@ -878,77 +907,177 @@ Each step below is a sketch: Claude fills in its detail (tests, exact check) wit
 **Build:**
 
 - **Place the person:** a "Place person" button, then click the ground in the view to stand them there; drag or use the arrow keys to turn them. A few poses (standing, hands in pockets, looking up, sitting on a bench edge). Their place, facing and pose are saved with the shot, so the position is always known. This replaces the lakeside-only figure; the lake shot keeps a saved place at the wall.
-- **The look:** the chosen model goes through the PSX importer, dark and faceless as DESIGN §11 asks, with today's figure as the procedural fallback. Still at least 15 m from the camera unless the owner relaxes that rule.
+- **The look:** the chosen model goes through the PSX importer, dark and faceless as DESIGN §11 asks, with today's figure as the procedural fallback. No minimum distance from the camera: the owner dropped the 15 m rule (D70).
 
 **Claude's tests:** a placed person comes back in the same place, facing and pose after a reload and in a backup. Shots without one show nobody. With no packs present, the fallback is used with no errors. Contact sheet of the person in 4 areas × 2 moods.
 **Your check:** open three shots, place a person in each, save the views, reload, and check they're where you put them.
+
+- [x] Built
+- [x] Tests pass
+- [x] Owner checked
+- [x] **Done**
+
+### 7.5b The person breathes (a simple resting animation)
+
+**Suggested:** Opus 5.5 · medium effort (small, but the movement has to be judged by eye and must loop)
+**Goal:** the placed person is no longer frozen. He only ever rests: no walking, gestures or looking around.
+**Build:**
+
+- **Resting**, a new setting in the **Person** section, saved with the shot like his pose: **Still**, **Breathing** (his chest and shoulders rise and fall slightly) or **Shifting his weight** (he leans slowly from one foot to the other and back). Both are slow and slight. His feet stay planted, and sitting he only breathes.
+- Loop-safe: a whole number of breaths, or of shifts there and back, in every loop, at about a real person's pace whatever the loop's length. It depends only on `t01`, and Animation step holds it along with everything else.
+- Works for both men and every pose. The stand-in used without the pack stays still.
+- Views saved before this step stay Still, so they look exactly as they did. The limits on how far he moves go into DESIGN §13, and DESIGN §11's "standing still" is reworded.
+
+**Before starting:** settle with the owner whether a newly placed person starts out Still or Breathing.
+**Claude's tests:** with Still, every frame is identical to before. Seam test for both movements, in each pose, for a short and a long loop. His feet (or his seat) don't move. The setting comes back after a reload and in a backup. Contact sheet of one loop, close up, for each movement.
+**Your check:** place him near the camera, try Breathing and then Shifting his weight, and watch each loop repeat a few times. Then move the camera back to where you'd normally frame him and see whether it still reads. Export a short loop and check it in Resolve.
+
+- [x] Built
+- [x] Tests pass
+- [x] Owner checked
+- [x] **Done**
+
+### 7.7 Laundromat interior
+
+**Suggested:** Opus 5.5 · high effort (a whole interior, judged by eye)
+**Goal:** the lit laundromat becomes a room you can stand in, following the Phase 4 recipe (dry volume, glass, one flickering tube, three shots).
+**Already there:** step 4.1 built the room itself (D43), with its dry volume, glass, failing back tube and one shot, Laundromat window. This step finishes it (D74).
+**Build:**
+
+- Two more shots from inside: **Between the washers** and **Wall of dryers**.
+- Things people left: two wheeled carts, soap, folded towels, a washer standing open, a note on a dead dryer, a soap machine, a proper face on the change machine, vent pipes and a floor drain.
+- Two fixes: the dryers' doors broke up when seen from across the room, and the west side of the washer island was solid black.
+
+**Claude's tests:** the furnishings stay inside the room and clear of both doors (unit). All three shots render with zero errors in the four area moods, under 400 draw calls, with a seam test on each. The street's view still matches the prototype. Contact sheet `tests/artifacts/laundromat.png`.
+**Your check:**
+
+1. Open the sheet, then **Laundromat window**, **Between the washers** and **Wall of dryers** in the app. Try Sodium night and Rain, late.
+2. In Wall of dryers, turn **Interior flicker** up and play the loop: only the back light should falter.
+3. Open **Across the street**. The laundromat should still glow as it did.
+4. Fly round the room. Is it lived in enough, too much, or missing something?
+
+- [x] Built
+- [x] Tests pass
+- [x] Owner checked
+- [x] **Done**
+
+### 7.8 Gas station store interior
+
+**Suggested:** Opus 5.5 · high effort
+**Goal:** the store behind the pumps becomes a room you can stand in, as the laundromat did, looking out at the canopy.
+**Build:**
+
+- Real glass in the window and the double doors, where step 4.2 painted a picture. The building keeps its size and its outside.
+- Three rows of shelves, a wall of seven coolers (one with a dead tube), a coffee stand, a counter with shelves behind it, a small security screen, a staff door and a clock.
+- What somebody was in the middle of: a basket of shopping left by the till, and a floor half mopped. An ICE sign in the window reads backwards from inside.
+- The back ceiling tubes flicker with Interior flicker. Everything else is steady.
+- Three shots: **Canopy from the store**, **Aisle to the coolers** and **Nobody at the counter**.
+- One fix: the ice chest and drinks machine from step 4.2 stood inside the store's walls, where nobody could see them. They're on the walk by the door now.
+
+**Claude's tests:** the furnishings stay inside the room and clear of the door, and the two machines stand outside it (unit). All three shots render with zero errors in the four area moods, under 400 draw calls, with a seam test on each. No rain or snow falls inside. Seen from across the road, the whole room fades together. A click on the store in the town map still lands outside its door. Contact sheet `tests/artifacts/gas-store.png`.
+**Your check:**
+
+1. Open the sheet, then the three shots in the app (area **Gas station**). Try Sodium night, Rain, late and Cold snow.
+2. In Aisle to the coolers, turn **Interior flicker** up and play the loop: only the back ceiling tubes should falter.
+3. Open **Canopy from across Route 9** and **Route 9 leaving town** in White fog, then Sodium night. In White fog the store's window should fade with the canopy, not float. At night it should still glow softly behind the pumps.
+4. Fly round the room. Is it lived in enough, too much, or missing something?
+
+- [x] Built
+- [x] Tests pass
+- [x] Owner checked
+- [x] **Done**
+
+**Added after approval (the owner, 2026-12-25):** the laundromat, the diner and the motel's room 1 fade with their buildings too (SPEC D76). Before and after: `tests/artifacts/room-fade.png`. Owner checked 2026-12-25.
+
+### 7.9 School hallway interior
+
+**Suggested:** Opus 5.5 · high effort
+**Goal:** the school's ground floor becomes a place you can stand in: a long corridor, the lobby behind the front doors, and one open classroom (the owner's choices, 2026-12-25; SPEC D77).
+**Build:**
+
+- Real glass in the front doors, where step 4.7 painted dark panes, with a soft glow from the lobby. The rest of the school looks as it did.
+- A 45 m corridor of lockers and shut doors. Most ceiling tubes are out, so light falls in pools. The tube by the open classroom flickers with Interior flicker. Everything else is steady.
+- A lobby: a trophy case, benches, a cork board, the office hatch with its blind down, a CLOSED card that reads backwards.
+- A classroom lit only by the car park's lamp and the light through its open door: chairs up on every desk but one, a half-wiped board.
+- What somebody left: a locker standing open with a bag under it, papers on the floor.
+- Four shots: **Down the hallway**, **Front doors from the lobby**, **Locker left open** and **Empty classroom**.
+
+**Claude's tests:** the furnishings stay inside their rooms, and the corridor's middle, the front doors and the classroom's doorway are clear (unit). All four shots render with zero errors in the four area moods, under 400 draw calls, with a seam test on each, and look the same merged or not. No rain or snow falls inside. The hallway is drawn only from where it can be seen, and fades with the school. Contact sheet `tests/artifacts/school-hall.png`.
+**Your check:**
+
+1. Open the sheet, then the four shots in the app (area **School**). Try Sodium night, Rain, late and Cold snow.
+2. In Down the hallway, turn **Interior flicker** up and play the loop: only the nearest ceiling tube should falter.
+3. Open **Empty lot and flagpole** in Sodium night, then White fog. The front doors should glow softly at night, and fade with the building in the fog.
+4. Fly round the corridor, the lobby and the classroom. Is it lived in enough, too much, or missing something?
+
+- [x] Built
+- [x] Tests pass
+- [x] Owner checked
+- [x] **Done**
+
+### 7.10 Walk mode (first person)
+
+**Suggested:** Opus 5.5 · xhigh effort (walking on the ground with walls you can't pass through, across the whole town and its interiors)
+**Goal:** walk around the town yourself at eye height, instead of flying.
+**Build:** a **Walk / Fly** toggle (key V). In walk mode the camera stays 1.6 m above the ground, follows hills, kerbs and floors, and stops at walls, fences, trees and parked cars, with a gentle head bob while moving. It's a way of getting around and finding shots: saving a view works as now, and loops stay still (or use a 7.2 camera move), so exports keep looping. The doors into the interiors swing open as you come near and shut behind you. Shots, thumbnails and flying keep them shut, so no shot changes (SPEC D78).
+**Claude's tests:** walking into every building's wall, every fence and the parked cars stops the camera. Walking the length of each road keeps the eye height within a few centimetres. Switching back to Fly leaves the camera where it is. Interiors can be walked into and out of, each door open before you reach it, walking or running, and nothing round it changing as it starts to move. Every shot can be walked away from, and wandering from 1,100 places never ends in a wall or stuck. Contact sheet `tests/artifacts/walking-doors.png`.
+**Your check:**
+
+1. Open **Diner from outside** (area **Downtown**) and press **V**. Hold **W** to walk, **Shift** to run, and drag to look.
+2. Walk straight at the diner's dark door, left of its big window. It should swing open before you get there. Go in, look round, and come out. Does it swing well, at a good moment?
+3. Go west along Main St and Route 9 to the motel, and into room 1 (the door nearest the office, with a 1 on it). Then back, up Elm St and Lake Rd to the lake wall.
+4. On the way, try to walk through a wall, a fence and a parked car. Does anything let you through, or trap you?
+5. Do the pace and the slight bob feel right?
+6. Stand by an open door and save a still. The door should be open in it.
+7. Press **V** again. The camera should stay exactly where it is, and the door shuts.
+
+- [x] Built
+- [x] Tests pass
+- [x] Owner checked
+- [x] **Done**
+
+### 7.10b Jump
+
+**Suggested:** Opus 5.6 · high effort (small, but it opens up new places to get stuck, all over the town)
+**Goal:** Space jumps while you're walking. Asked for by the owner at 7.10's check (2026-12-25).
+**Build:** a jump half a metre high, about two thirds of a second long, that you can steer. It gets you onto things up to about table height, such as benches, picnic tables and a car's hood, but never over a fence or through a wall. You walk off an edge and fall instead of stopping at it. Space only jumps in walk mode. Flying, it still plays and pauses, and **P** now plays and pauses in both (SPEC D79). No shot, export or thumbnail changes.
+**Claude's tests:** the same height and length at any frame rate. Every fence in the town jumped at from both sides, walking and running, and none crossed. Jumping about from 1,100 places never ends in a wall, trapped or left hanging. Every walk-in room jumped into and out of. Space and P in both modes, after clicking a button, held down, while typing, with the map open and during an export. Contact sheet `tests/artifacts/walking-jump.png`.
+**Your check:**
+
+1. Open any street shot, such as **Diner from outside** (area **Downtown**), and press **V**. Press **Space**, standing still, then walking, then running. Do the height and the landing feel right?
+2. Press **P**: the loop should pause, and you can still walk and jump. Press **P** again to play it.
+3. Open **Bench by the pond** (area **Park**). Jump onto the bench about 4 m to your left, then walk off its edge. Then turn right round: there's a picnic table 20 m away, a little to the left. Jump onto that too.
+4. Open **Main St houses fading into fog** (area **Suburbs**) and try to jump the picket fence ahead on the left. Then open **Car park** (area **Downtown**) and try the red car from its side, then from its hood.
+5. Go into the diner and jump about in there. Does anything trap you?
+6. Press **V** to fly. **Space** should play and pause, as before.
+
+- [x] Built
+- [x] Tests pass
+- [x] Owner checked
+- [x] **Done**
+
+### 7.11 Third-person view (walk as the person)
+
+**Suggested:** Opus 5.5 · xhigh effort (an animated character in the PSX shader, a following camera, and keeping loops seamless)
+**Goal:** see the person from behind as they walk the town, using the model from 7.5 and the walking from 7.10.
+**Build:** a third view mode: the camera follows a little behind and above the person, who walks and stands with simple animations (walking, and 7.5b's breathing when he stops). The PSX material learns to bend with an animated model's skeleton. The model has no jumping animation, so in this view Space (7.10b) either does nothing or needs a simple pose made for it: ask which. **Ask the owner first:** a person walking can't make a seamless loop, since they'd end somewhere else. Options: they stand still (breathing, from 7.5b) during loop exports, they walk in a closed path that ends where it began, or a new "take" export that doesn't loop. Bringing in walking, animated people changes SPEC §2.3 and DESIGN §11, so that's recorded in the decision log too.
+**Claude's tests:** the animation is deterministic for a given `t01`. Seam test with the person idling. Contact sheet of the walk cycle at the export frame rate.
+**Your check:** walk the person down Main St in Rain, late, then stop them under a lamp and export a still and a loop.
 
 - [ ] Built
 - [ ] Tests pass
 - [ ] Owner checked
 - [ ] **Done**
 
-### 7.6 ProRes `.mov` export
+### 7.6 ProRes `.mov` export (deferred)
+
+**Deferred to the end of Phase 7** by the owner (2026-12-25). It keeps its number, so other mentions of 7.6 still point here.
 
 **Suggested:** Opus 5.5 · high effort (a small helper program outside the browser, which changes how saving works)
 **Goal:** loops can also come out as one ProRes `.mov`, ready for Resolve, instead of a zip of PNGs.
 **Build:** the browser can't run `ffmpeg`, so this needs a small local helper the owner starts on their Mac (D18). It only works with `npm run dev`, never on the site, and the zip stays the default. **Ask the owner first:** is unzipping frames into Resolve painful enough to be worth a second program to run? Adding `ffmpeg` or any package needs their OK (CLAUDE.md).
 **Claude's tests:** the `.mov` has the right frame count, size and frame rate, and its first frame matches the PNG export's. With the helper not running, the option is greyed out with a short note.
 **Your check:** export the same loop both ways and compare them in Resolve.
-
-- [ ] Built
-- [ ] Tests pass
-- [ ] Owner checked
-- [ ] **Done**
-
-### 7.7 Laundromat interior
-
-**Suggested:** Opus 5.5 · high effort (a whole interior, judged by eye)
-**Goal:** the lit laundromat becomes a room you can stand in, following the Phase 4 recipe (dry volume, glass, one flickering tube, three shots).
-
-- [ ] Built
-- [ ] Tests pass
-- [ ] Owner checked
-- [ ] **Done**
-
-### 7.8 Gas station store interior
-
-**Suggested:** Opus 5.5 · high effort
-
-- [ ] Built
-- [ ] Tests pass
-- [ ] Owner checked
-- [ ] **Done**
-
-### 7.9 School hallway interior
-
-**Suggested:** Opus 5.5 · high effort
-
-- [ ] Built
-- [ ] Tests pass
-- [ ] Owner checked
-- [ ] **Done**
-
-### 7.10 Walk mode (first person)
-
-**Suggested:** Opus 5.5 · xhigh effort (walking on the ground with walls you can't pass through, across the whole town and its interiors)
-**Goal:** walk around the town yourself at eye height, instead of flying.
-**Build:** a **Walk / Fly** toggle (key V). In walk mode the camera stays 1.6 m above the ground, follows hills, kerbs and floors, and stops at walls, fences and parked cars, with a gentle head bob while moving. It's a way of getting around and finding shots: saving a view works as now, and loops stay still (or use a 7.2 camera move), so exports keep looping. Doors into the interiors are open gaps you can walk through.
-**Claude's tests:** walking into every building's wall stops the camera. Walking the length of each road keeps the eye height within a few centimetres. Switching back to Fly leaves the camera where it is. Interiors can be walked into and out of.
-**Your check:** walk from the diner to the lake overlook, going into the diner and the motel room on the way.
-
-- [ ] Built
-- [ ] Tests pass
-- [ ] Owner checked
-- [ ] **Done**
-
-### 7.11 Third-person view (walk as the person)
-
-**Suggested:** Opus 5.5 · xhigh effort (an animated character in the PSX shader, a following camera, and keeping loops seamless)
-**Goal:** see the person from behind as they walk the town, using the model from 7.5 and the walking from 7.10.
-**Build:** a third view mode: the camera follows a little behind and above the person, who walks and stands with simple animations (walk and idle). The PSX material learns to bend with an animated model's skeleton. **Ask the owner first:** a person walking can't make a seamless loop, since they'd end somewhere else. Options: they stand still (with a slow breathing idle) during loop exports, they walk in a closed path that ends where it began, or a new "take" export that doesn't loop. Bringing in walking, animated people changes SPEC §2.3 and DESIGN §11, so that's recorded in the decision log too.
-**Claude's tests:** the animation is deterministic for a given `t01`. Seam test with the person idling. Contact sheet of the walk cycle at the export frame rate.
-**Your check:** walk the person down Main St in Rain, late, then stop them under a lamp and export a still and a loop.
 
 - [ ] Built
 - [ ] Tests pass

@@ -2,7 +2,8 @@ import { Group } from 'three';
 import { box, cyl } from '../kit';
 import { decalMeshes, scatter, type Edge, type Keepout, type ScatterRules, type Surface, type Wall } from '../decals';
 import type { PropId, PropPlacement } from '../props';
-import { LOT, PAD, PAD_Y, STORE, WALK, WALK_Y } from './gas-station';
+import { LOT, PAD, PAD_Y, WALK, WALK_Y } from './gas-station';
+import { STORE } from './gas-store';
 import type { ClutterContext } from './zone';
 
 /**

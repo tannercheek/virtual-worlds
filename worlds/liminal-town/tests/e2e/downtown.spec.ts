@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Shot } from '../../src/engine/io';
 import builtinShots from '../../presets/shots.json' with { type: 'json' };
-import { AREA_MOODS, NEW_DOWNTOWN_SHOTS } from './area-moods';
+import { AREA_MOODS, LAUNDROMAT_SHOTS, NEW_DOWNTOWN_SHOTS } from './area-moods';
 import { openApp, watchForProblems } from './helpers';
 
 /** Step 4.1: downtown, completed (PLAN Phase 4's tests for every area). */
@@ -28,7 +28,7 @@ test.afterEach(() => {
   expect(problems).toEqual([]);
 });
 
-for (const id of NEW_DOWNTOWN_SHOTS) {
+for (const id of new Set([...NEW_DOWNTOWN_SHOTS, ...LAUNDROMAT_SHOTS])) {
   test(`${shot(id).name} renders in all four moods, never black or blown out`, async ({ page }) => {
     for (const [mood, look] of Object.entries(AREA_MOODS)) {
       const stats = await page.evaluate(
@@ -49,7 +49,7 @@ for (const id of NEW_DOWNTOWN_SHOTS) {
 
 // The hero shots: the laundromat (DESIGN §14), from across the street and from inside, where
 // its failing tube flickers.
-for (const id of ['across-the-street', 'laundromat-window']) {
+for (const id of ['across-the-street', ...LAUNDROMAT_SHOTS]) {
   test(`${shot(id).name}: with rain, snow and wind at full, the frame at t01 = 0 equals t01 = 1`, async ({ page }) => {
     const result = await page.evaluate(
       async ({ module, view }) => ((await import(module)) as WeatherFixture).weatherSeam(view),

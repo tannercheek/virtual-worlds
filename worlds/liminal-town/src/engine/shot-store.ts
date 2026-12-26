@@ -1,10 +1,12 @@
 /**
  * Shots in the browser's storage (SPEC §6.9, §6.11). The built-ins ship inside the app and
  * never change. The owner's own shots are kept whole. What the owner changes about a built-in
- * (its name and default mood) and the order shots are listed in are kept beside them, so
+ * (its name, default mood and camera move) and the order shots are listed in are kept beside them, so
  * the built-in's record itself always stays as shipped (step 5.1).
  */
+import { isShotMove, sameMove, type ShotMove } from './camera-move';
 import { isSafeName, safeName } from './names';
+import { isShotPerson, type ShotPerson } from './person';
 import { announce, isObject, keepBrowser, oneAtATime, readBrowser } from './store';
 import builtinShotsFile from '../../presets/shots.json';
 
@@ -20,8 +22,12 @@ export interface Shot {
   fov: number;
   /** The mood the shot opens in. Left out, opening it keeps the mood as it is. */
   mood?: string;
-  /** Shows the lone figure (DESIGN §11). Left out, he's hidden. */
+  /** The person, where he was placed (DESIGN §11). Left out, nobody's there. */
+  person?: ShotPerson;
+  /** Only in views saved before step 7.5: the figure at the lake's wall (state/person.ts). */
   figure?: boolean;
+  /** How the camera moves over the loop. Left out, it stays still. */
+  move?: ShotMove;
   builtin?: boolean;
 }
 
@@ -29,6 +35,7 @@ export interface Shot {
 export interface ShotEdit {
   name?: string;
   mood?: string;
+  move?: ShotMove;
 }
 
 /** By built-in shot id. */
@@ -65,7 +72,9 @@ export function isShot(value: unknown): value is Shot {
     value.fov > 0 &&
     value.fov < 180 &&
     (value.mood === undefined || isSafeName(value.mood)) &&
+    (value.person === undefined || isShotPerson(value.person)) &&
     (value.figure === undefined || typeof value.figure === 'boolean') &&
+    (value.move === undefined || isShotMove(value.move)) &&
     (value.builtin === undefined || typeof value.builtin === 'boolean')
   );
 }
@@ -84,9 +93,10 @@ const isShotName = (value: unknown): value is string =>
 function isShotEdit(value: unknown): value is ShotEdit {
   return (
     isObject(value) &&
-    Object.keys(value).every((key) => key === 'name' || key === 'mood') &&
+    Object.keys(value).every((key) => key === 'name' || key === 'mood' || key === 'move') &&
     (value.name === undefined || isShotName(value.name)) &&
-    (value.mood === undefined || isSafeName(value.mood))
+    (value.mood === undefined || isSafeName(value.mood)) &&
+    (value.move === undefined || isShotMove(value.move))
   );
 }
 
@@ -114,7 +124,7 @@ export function checkShotEdits(edits: unknown): asserts edits is ShotEdits {
     safeName(id);
     if (!BUILTIN_SHOT_IDS.has(id)) throw new Error(`"${id}" isn't a built-in shot.`);
     if (!isShotEdit(edit)) {
-      throw new Error(`A shot's name must be 1 to ${MAX_SHOT_NAME} characters, and its mood a mood's id.`);
+      throw new Error(`A shot's name must be 1 to ${MAX_SHOT_NAME} characters, its mood a mood's id, and its camera move one of the app's.`);
     }
   }
 }
@@ -123,11 +133,12 @@ export function checkShotEdits(edits: unknown): asserts edits is ShotEdits {
 function tidyEdits(edits: ShotEdits): ShotEdits {
   const tidy: ShotEdits = {};
   for (const id of Object.keys(edits).sort()) {
-    const { name, mood } = edits[id] ?? {};
+    const { name, mood, move } = edits[id] ?? {};
     const shipped = BUILTIN_SHOTS.find((shot) => shot.id === id);
     const edit: ShotEdit = {
       ...(name !== undefined && name !== shipped?.name ? { name } : {}),
       ...(mood !== undefined && mood !== shipped?.mood ? { mood } : {}),
+      ...(move !== undefined && !sameMove(move, shipped?.move) ? { move } : {}),
     };
     if (Object.keys(edit).length > 0) tidy[id] = edit;
   }
@@ -185,7 +196,7 @@ export function putHiddenShots(ids: string[]): Promise<string[]> {
   });
 }
 
-/** The owner's changes to built-in shots: new names and default moods. */
+/** The owner's changes to built-in shots: new names, default moods and camera moves. */
 export function getShotEdits(): Promise<ShotEdits> {
   return oneAtATime(async () => browserShotEdits());
 }

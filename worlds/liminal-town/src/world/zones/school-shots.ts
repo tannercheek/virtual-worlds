@@ -36,3 +36,45 @@ export const SCHOOL_SHOTS = [
     ...view([-36.4, 1.3, 97.8], [-30.4, 1.35, 104.6], 58),
   },
 ] as const;
+
+/** Inside the school (step 7.9). Placed by eye, so these are the views themselves. */
+export const HALL_SHOTS = [
+  {
+    id: 'school-hallway',
+    name: 'Down the hallway',
+    // From the window at the corridor's west end, all 45 m of it: the failing tube's pool, a dark
+    // stretch, the lobby's light spilling in from the right, and one more tube before the end.
+    p: [-12.9, 1.45, 55.8],
+    yaw: -1.54,
+    pitch: -0.01,
+    fov: 50,
+  },
+  {
+    id: 'school-front-doors',
+    name: 'Front doors from the lobby',
+    // Just inside, looking out: the canopy's tube, the plaza and the empty lot through the glass,
+    // and the CLOSED card reading backwards.
+    p: [9.1, 1.4, 58.5],
+    yaw: 2.95,
+    pitch: 0.03,
+    fov: 58,
+  },
+  {
+    id: 'school-locker-left-open',
+    name: 'Locker left open',
+    // Books and a coat still in it and the bag on the floor, the corridor's end window beyond.
+    p: [-0.6, 1.25, 56.4],
+    yaw: 0.95,
+    pitch: -0.06,
+    fov: 55,
+  },
+  {
+    id: 'school-empty-classroom',
+    name: 'Empty classroom',
+    // Chairs up on every desk but one, the board half wiped, and the car park's light in the windows.
+    p: [0.2, 1.55, 57.65],
+    yaw: 2.45,
+    pitch: -0.05,
+    fov: 60,
+  },
+] as const;

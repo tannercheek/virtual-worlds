@@ -10,8 +10,8 @@ export interface MapArea {
 }
 
 /**
- * A debug camera that looks straight down on `area` with no perspective, north at the top,
- * for pictures of the whole map. Screenshots only: the app's own view never uses it.
+ * A camera that looks straight down on `area` with no perspective, north at the top: for the
+ * town map (step 7.4) and the tests' plans of each area. The preview and exports never use it.
  */
 export function topDownCamera(area: MapArea, height = 600): OrthographicCamera {
   const halfWidth = (area.x1 - area.x0) / 2;

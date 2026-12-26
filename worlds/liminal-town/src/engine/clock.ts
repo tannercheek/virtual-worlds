@@ -34,6 +34,33 @@ export function frameAt(t01: number, count: number): number {
   return Math.floor(t01 * count + FRAME_TOLERANCE) % count;
 }
 
+/** How many frames each picture can be held for (SPEC §6.2). 1 is off: every frame is new. */
+export const ANIM_STEPS = [1, 2, 3, 4] as const;
+export type AnimStep = (typeof ANIM_STEPS)[number];
+
+/**
+ * The place in the loop to draw when motion moves only every `step` frames, like a PS1 game
+ * running slowly: the start of the group of frames that `t01` falls in. Off gives back `t01`
+ * untouched, so the preview stays as smooth as the screen allows.
+ */
+export function heldT01(t01: number, count: number, step: AnimStep): number {
+  if (step === 1) return t01;
+  const frame = Math.floor(t01 * count + FRAME_TOLERANCE);
+  return (frame - (frame % step)) / count;
+}
+
+/** Whether the loop is made of whole groups. If not, its last picture would be cut short. */
+export function stepFits(loopSeconds: number, fps: FrameRate, step: AnimStep): boolean {
+  return frameCount(loopSeconds, fps) % step === 0;
+}
+
+/** The next longer loop that `step` fits. There always is one: 20 s fits every step. */
+export function nextLoopThatFits(loopSeconds: number, fps: FrameRate, step: AnimStep): number {
+  let seconds = loopSeconds;
+  while (seconds < LOOP_SECONDS.max && !stepFits(seconds, fps, step)) seconds += LOOP_SECONDS.step;
+  return seconds;
+}
+
 /** The whole number of repeats per loop that comes closest to `rate` repeats per second. */
 export function cycles(loopSeconds: number, rate: number): number {
   return Math.max(1, Math.round(loopSeconds * rate));
